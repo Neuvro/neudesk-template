@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "id": 1,
+   "status": "published",
+   "slug": "sample-project-one",
+   "title": "Sample project one",
+   "summary": "Sample summary of the first project, supplied by the owner.",
+   "cover": "projects/sample-project-one.jpg",
+   "cover_alt": "Sample picture, a placeholder of soft shapes.",
+   "body": "<p>Sample text about the first project, supplied by the owner.</p><p>Sample second paragraph, supplied by the owner.</p>",
+   "seo_title": "Sample project one | Sample site name",
+   "seo_description": "Sample description of the first project for search results and sharing, supplied by the owner."
+  },
+  {
+   "id": 2,
+   "status": "published",
+   "slug": "sample-project-two",
+   "title": "Sample project two",
+   "summary": "Sample summary of the second project, supplied by the owner.",
+   "cover": "projects/sample-project-two.jpg",
+   "cover_alt": "Sample picture, a placeholder of soft shapes.",
+   "body": "<p>Sample text about the second project, supplied by the owner.</p>",
+   "seo_title": "Sample project two | Sample site name",
+   "seo_description": "Sample description of the second project for search results and sharing, supplied by the owner."
+  }
+ ]
+}

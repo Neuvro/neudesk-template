@@ -1,0 +1,31 @@
+// The production Worker. Until launch it is behind Cloudflare Access and unindexed, with the Worker in front of every
+// path so nothing is served without a login (the Worker fails closed, 403, until Access is attached). Deployed only by
+// .github/workflows/deploy.yml, whose guard (scripts/guard.mjs) refuses any database name that doesn't start with the
+// Worker's. A site built from the template names its own Worker here (docs/kit/00-setup.md step 5) and its
+// databases after it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nd-template",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": { "ACCESS_REQUIRED": "true", "NOINDEX": "true" },
+  // Consent log: D1, created in the EU jurisdiction by `neudesk d1` (@neudesk-app/cli) at deploy ("local" stands in for the
+  // id under wrangler dev). Empty: the template has no real visitors.
+  "d1_databases": [{ "binding": "CONSENT_DB", "database_name": "nd-template-consent", "database_id": "local", "migrations_dir": "migrations" }],
+  // The consent routes' rate limit (Neudesk's site guide 16.7, a must for format 2): at most 30 a minute from one
+  // network on POST /api/consent, /seen and /stats; over it 429, nothing stored or counted. Cloudflare keeps the counter;
+  // the namespace id is this account's own number for it, unique in the account.
+  "ratelimits": [{ "name": "CONSENT_LIMIT", "namespace_id": "5102", "simple": { "limit": 30, "period": 60 } }],
+  // Daily: the consent log's retention (CONSENT_RETENTION_DAYS) and the banner's counts kept 400 days.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

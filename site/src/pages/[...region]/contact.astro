@@ -1,0 +1,61 @@
+---
+// The contact page: a sample form that posts nowhere and says so, above it and again when sent (Neudesk's site guide
+// 12: a form's words are content, kind "form"; nothing is sent to Neudesk or anywhere else). Its behaviour:
+// src/scripts/parts/form.ts.
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/ui/PageHeader.astro";
+import Field from "../../components/ui/Field.astro";
+import Button from "../../components/ui/Button.astro";
+import { pagesIn, site, metaOf, keyAt, localPath, regionsOf, regionParam, type Region } from "../../lib/content";
+import { webPageLd } from "@neudesk-app/astro/runtime";
+import { nd } from "@neudesk-app/astro/runtime";
+import { ndState } from "@neudesk-app/astro/runtime";
+export function getStaticPaths() {
+  // Off the site (guide 6.9): no route in any build but the review build.
+  return regionsOf("contact").map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const { contact } = pagesIn(region);
+const { data: c, key: k } = contact;
+const f = (name: "name" | "email" | "message") => ({
+  label: { value: c.fields[name].label, key: keyAt(contact, `fields.${name}.label`) },
+  hint: { value: c.fields[name].hint, key: keyAt(contact, `fields.${name}.hint`) },
+  error: { value: c.fields[name].error, key: keyAt(contact, `fields.${name}.error`) },
+});
+---
+<Base meta={metaOf(contact)} path="/contact/" region={region} ref="contact"
+  jsonLd={webPageLd({ name: c.title, url: new URL(localPath("/contact/", region), Astro.site).href, description: c.seo_description })}>
+  <div class="wrap section grid gap-64 md:grid-cols-12">
+    <div class="flex flex-col gap-24 md:col-span-5">
+      <PageHeader title={{ value: c.title, key: k.title }} intro={{ value: c.intro, key: k.intro }} />
+      <p class="max-w-prose rounded-md bg-surface p-24 text-fg" data-reveal {...nd(k.form_note, "form")}>{c.form_note}</p>
+      <p class="flex flex-col gap-4 text-label" data-reveal>
+        <span class="text-fg-muted" {...nd(k.email_intro)}>{c.email_intro}</span>
+        <a class="link" href={`mailto:${site.data.email}`} {...nd(site.key.email, "link")}>{site.data.email}</a>
+      </p>
+    </div>
+    <form class="flex flex-col md:col-span-6 md:col-start-7" method="post" action={localPath("/contact/", region)} novalidate data-sample-form
+      {...ndState("contact-form", ["ready", "errors", "sent"], { kind: "form" })}>
+      <div role="alert" tabindex="-1" hidden data-form-summary>
+        <div class="mb-32 flex flex-col gap-12 rounded-md bg-surface p-24">
+          <p class="text-label" {...nd(k.errors_title, "form")}>{c.errors_title}</p>
+          <ul class="flex list-disc flex-col gap-4 ps-24 text-label" data-form-summary-list></ul>
+        </div>
+      </div>
+      <div class="flex flex-col gap-24" data-reveal-list>
+        <Field id="contact-name" name="name" type="text" autocomplete="name" {...f("name")} />
+        <Field id="contact-email" name="email" type="email" autocomplete="email" {...f("email")} />
+        <Field id="contact-message" name="message" type="textarea" autocomplete="off" {...f("message")} />
+      </div>
+      <div class="pt-32" data-reveal>
+        <Button variant="style-1" type="submit" nd={nd(k.submit_label, "form")}>{c.submit_label}</Button>
+      </div>
+      <div role="status" tabindex="-1" hidden data-form-sent>
+        <div class="mt-32 flex flex-col gap-8 rounded-md bg-surface p-24">
+          <p class="text-lead" {...nd(k.sent_title, "form")}>{c.sent_title}</p>
+          <p class="text-fg-muted" {...nd(k.sent_body, "form")}>{c.sent_body}</p>
+        </div>
+      </div>
+    </form>
+  </div>
+</Base>

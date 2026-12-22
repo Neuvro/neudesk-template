@@ -1,0 +1,58 @@
+---
+// The footer, from globals/footer.json: the site's name and note, then columns of links. Each link's target is a typed
+// link whose kind keeps its target in a field of its own (neudesk.json `links`, guide 3.12). Under them, on every page,
+// the button that reopens the cookie banner (Neudesk's site guide 16.4: the consent runtime sets data-consent-ask on it to
+// the visitor's rule; where the rule offers the choice by a link, it shows the file's `optout` words), and this page in
+// each region (its language named on the link; the code never sends a visitor to a region by their country).
+import { footer, footerHrefOf, pageOff, pageSaysOff, site, keyAt, type Region } from "../../lib/content";
+import { nd, ndConsent, ndHidden, ndLink } from "@neudesk-app/astro/runtime";
+interface Props {
+  /** The cookie banner's words for reopening it (the consent file's `reopen`). */ reopen: string;
+  /** The words for a rule that offers the choice by a link instead of a banner (the file's `optout`), when it has one. */ optout: string | null;
+  region: Region;
+  /** This page in each region, for the region links; none on a page built once. */ regions: { region: Region; href: string }[];
+}
+const { reopen, optout, region, regions } = Astro.props;
+const f = footer.data;
+---
+<footer class="border-t border-line">
+  <div class="wrap grid gap-48 py-64 md:grid-cols-4">
+    <div class="flex flex-col items-start gap-12">
+      <p class="text-label" {...nd(site.key.name)}>{site.data.name}</p>
+      <p class="max-w-prose text-fg-muted" {...nd(footer.key("note"))}>{f.note}</p>
+      <button type="button" class="reopen link text-label" data-consent-open {...ndConsent("reopen")}>
+        <span class="reopen-banner">{reopen}</span>{optout && <span class="reopen-link">{optout}</span>}
+      </button>
+      {regions.length > 0 && (
+        <p class="flex flex-wrap items-center gap-x-12 text-label">
+          <span class="text-fg-muted" {...nd(site.key.regions_label)}>{site.data.regions_label}</span>
+          {regions.map(x => (
+            <a class="link inline-flex min-h-24 items-center" href={x.href} hreflang={x.region.language} lang={x.region.language}
+              aria-current={x.region.code === region.code ? "page" : undefined}
+              {...nd(keyAt(site, `region_names.${x.region.code}`), "link")}>{site.data.region_names[x.region.code]}</a>
+          ))}
+        </p>
+      )}
+    </div>
+    <nav aria-label={f.label} class="grid gap-32 sm:grid-cols-3 md:col-span-3">
+      {f.columns.map((c, ci) => (
+        <div class="flex flex-col gap-12">
+          <p class="text-label text-fg-muted" {...nd(footer.key(`columns.${ci}.heading`))}>{c.heading}</p>
+          <ul class="flex flex-col gap-8">
+            {c.links.map((l, li) => (l.link.type === "page" && pageOff(l.link.page) ? null : (
+              <li {...ndHidden({ hidden: l.link.type === "page" && pageSaysOff(l.link.page) })}>
+                <a class="link" href={footerHrefOf(l.link, region)} {...ndLink(footer.key(`columns.${ci}.links.${li}.link`))}
+                  {...nd(footer.key(`columns.${ci}.links.${li}.label`), "link")}>{l.label}</a>
+              </li>
+            )))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+</footer>
+<style>
+  .reopen-link { display: none; }
+  .reopen[data-consent-ask="link"]:has(.reopen-link) .reopen-banner { display: none; }
+  .reopen[data-consent-ask="link"] .reopen-link { display: inline; }
+</style>

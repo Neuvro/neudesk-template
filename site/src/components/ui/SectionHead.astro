@@ -1,0 +1,15 @@
+---
+// A section's head: its title and, when it has one, a lead; the title's id names the section (aria-labelledby). An
+// optional slot sits beside the title on desktop and under it on phones (docs/kit/06-layout-responsive.md section 2).
+import { nd } from "@neudesk-app/astro/runtime";
+import type { Field } from "../../lib/content";
+interface Props { id: string; title: Field; intro?: Field | undefined }
+const { id, title, intro } = Astro.props;
+---
+<div class="flex flex-wrap items-end justify-between gap-24">
+  <div class="flex max-w-prose flex-col gap-16">
+    <h2 id={id} class="text-h2" data-reveal {...nd(title.key)}>{title.value}</h2>
+    {intro && <p class="text-lead text-fg-muted" data-reveal {...nd(intro.key)}>{intro.value}</p>}
+  </div>
+  <slot />
+</div>

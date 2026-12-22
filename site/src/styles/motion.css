@@ -1,0 +1,48 @@
+/* The motion presets (docs/kit/07-motion.md section 11): what moves for each name an element's data-motion carries.
+   Their durations, eases and delays come from the element's other data-motion attributes, read as variables
+   (src/styles/tokens.css, generated from design/tokens.json motion.preset); every distance and scale is a token.
+   CSS only, no script. Reduced motion: nothing moves; a hover preset keeps its end state, shown at once. */
+
+@keyframes motion-fade { from { opacity: 0; } }
+@keyframes motion-rise { from { opacity: 0; translate: 0 var(--distance-rise); } }
+@keyframes motion-scale { from { opacity: 0; scale: var(--scale-enter); } }
+
+/* Enter: plays once as the page loads, from nothing to the layout (`both`: hidden through its delay, at rest after). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="fade"] { animation: motion-fade var(--motion-duration) var(--motion-ease) var(--motion-delay) both; }
+  [data-motion="rise"] { animation: motion-rise var(--motion-duration) var(--motion-ease) var(--motion-delay) both; }
+  [data-motion="scale"] { animation: motion-scale var(--motion-duration) var(--motion-ease) var(--motion-delay) both; }
+}
+
+/* Scroll reveal: fades and rises as the element enters the window, following the scroll (no duration or delay: the
+   scroll is its clock). A browser without scroll-driven animations shows the element at rest. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion="reveal"] {
+      animation: motion-rise linear both;
+      animation-timing-function: var(--motion-ease);
+      animation-duration: auto;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+/* Hover: on the pointer and on keyboard focus (the element's or something inside it), eased both ways. Lift rises by
+   distance.lift with the raised shadow; glow takes the glow shadow. */
+[data-motion="lift"]:is(:focus-visible, :has(:focus-visible)) { translate: 0 calc(var(--distance-lift) * -1); box-shadow: var(--shadow-raised); }
+[data-motion="glow"]:is(:focus-visible, :has(:focus-visible)) { box-shadow: var(--shadow-glow); }
+@media (hover: hover) {
+  [data-motion="lift"]:hover { translate: 0 calc(var(--distance-lift) * -1); box-shadow: var(--shadow-raised); }
+  [data-motion="glow"]:hover { box-shadow: var(--shadow-glow); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="lift"] {
+    transition: translate var(--motion-duration) var(--motion-ease) var(--motion-delay),
+      box-shadow var(--motion-duration) var(--motion-ease) var(--motion-delay);
+  }
+  [data-motion="glow"] { transition: box-shadow var(--motion-duration) var(--motion-ease) var(--motion-delay); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion="lift"]:is(:hover, :focus-visible, :has(:focus-visible)) { translate: none; }
+}

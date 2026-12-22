@@ -1,0 +1,62 @@
+---
+// Dialog (a building block, docs/kit/05-components.md section 4): a button that opens a modal dialog holding the
+// slot, with a title and a Close button. The browser's own <dialog>: shown modal, everything behind it inert, Escape
+// and a click outside close it. Without JavaScript the button opens it where the browser has invoker commands
+// (`commandfor`, `command="show-modal"`) and Close always works (a dialog form). The site's script
+// (src/scripts/parts/dialog.ts) opens it where invoker commands are missing, keeps Tab inside it and puts focus back on
+// the button that opened it. It fades and rises in and out over the motion tokens; at once under reduced motion.
+// Its words: the button's and the title from props, each with its key; Close from globals/site.json `ui`.
+import Button from "./Button.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import { idOf, uiView } from "../../lib/content";
+interface Props {
+  /** The button's words, with their key. */
+  open: { value: string; key: string };
+  /** The dialog's title (its accessible name), with its key. */
+  title: { value: string; key: string };
+  /** The button's named style (Button's, BUTTON_STYLES in src/lib/schema.ts). */
+  variant?: "style-1" | "style-2";
+  /** The dialog's id; made from the title's key when left out. */
+  id?: string;
+}
+const { open, title, variant = "style-2", id = idOf(title.key) } = Astro.props;
+const ui = uiView();
+---
+<div class="kit-dialog" data-kit-dialog>
+  <Button variant={variant} aria-haspopup="dialog" commandfor={id} command="show-modal" data-dialog-open nd={nd(open.key)}>{open.value}</Button>
+  <dialog id={id} class="kit-dialog-box" aria-labelledby={`${id}-title`} closedby="any">
+    <div class="flex flex-col gap-24 p-32">
+      <h2 id={`${id}-title`} class="text-lead" {...nd(title.key)}>{title.value}</h2>
+      <div class="flex flex-col gap-16 text-fg-muted"><slot /></div>
+      <form method="dialog" class="flex justify-end">
+        <Button variant="style-2" type="submit" nd={nd(ui.close.key)}>{ui.close.value}</Button>
+      </form>
+    </div>
+  </dialog>
+</div>
+<style>
+  .kit-dialog { display: contents; }
+  /* The page behind holds still while a dialog is open. */
+  :global(html:has(.kit-dialog-box[open])) { overflow: hidden; }
+  /* The box: the page's surface, a corner and a shadow from the tokens, at most the prose width. */
+  .kit-dialog-box {
+    inline-size: min(100% - var(--gutter) * 2, var(--spacing-160) * 4); max-block-size: calc(100% - var(--spacing-48) * 2);
+    margin: auto; padding: 0; border: 0; border-radius: var(--radius-lg);
+    background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow-raised);
+    opacity: 0; translate: 0 var(--spacing-16);
+  }
+  .kit-dialog-box[open] { opacity: 1; translate: 0 0; }
+  .kit-dialog-box::backdrop { background: var(--color-scrim); opacity: 0; }
+  .kit-dialog-box[open]::backdrop { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* In from below and out again; display and the top layer wait for the fade out (allow-discrete). */
+    .kit-dialog-box, .kit-dialog-box::backdrop {
+      transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out),
+        overlay var(--dur-base) var(--ease-out) allow-discrete, display var(--dur-base) var(--ease-out) allow-discrete;
+    }
+    @starting-style {
+      .kit-dialog-box[open] { opacity: 0; translate: 0 var(--spacing-16); }
+      .kit-dialog-box[open]::backdrop { opacity: 0; }
+    }
+  }
+</style>

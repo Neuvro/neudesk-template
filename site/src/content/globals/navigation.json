@@ -1,0 +1,12 @@
+{
+ "label": "Main",
+ "items": [
+  { "label": "Work", "link": { "type": "page", "to": "work" } },
+  { "label": "Journal", "link": { "type": "page", "to": "journal" } },
+  { "label": "Documents", "link": { "type": "page", "to": "documents" } },
+  { "label": "Sample landing page", "link": { "type": "page", "to": "landing" } },
+  { "label": "Contact", "link": { "type": "page", "to": "contact" } },
+  { "label": "Sample project one", "link": { "type": "project", "to": 1 } },
+  { "label": "Example link", "link": { "type": "external", "to": "https://www.example.com/" } }
+ ]
+}

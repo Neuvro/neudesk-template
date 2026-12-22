@@ -1,0 +1,154 @@
+---
+// Every page's frame: the head from the page's settings (title, description, canonical address, indexing, Open Graph,
+// JSON-LD), the consent runtime's head script first and its data block (Neudesk's site guide 16.3), the page's language and its other regions' addresses (hreflang), the site-wide parts, and (review build
+// only) the page's entry for Neudesk's manifest, with its region. Structured data says only what the page shows.
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import { REVIEW, nd, ndHidden } from "@neudesk-app/astro/runtime";
+import { shareCard, shareSite } from "@neudesk-app/share-images/astro";
+import { image } from "../lib/images";
+import { consentHeadScript, consentRuntimeJson } from "@neudesk-app/astro/consent";
+import { site, navigation, footer, orderOf, consentFor, consentRaw, localPath, REGIONS, SOURCE, type Meta, type Region } from "../lib/content";
+import Nav from "../components/site/Nav.astro";
+import Footer from "../components/site/Footer.astro";
+import CookieBanner from "../components/site/CookieBanner.astro";
+interface Props {
+  meta: Meta;
+  /** The page's address in the source region (`/work/`); the region's own (`/uk/work/`) is worked out from it. */
+  path: string;
+  /** The region the page is built for (src/config/regions.json); the source region when left out. */
+  region?: Region;
+  /** False for a page built once, at the root (the design system page, the 404): no other regions' addresses. */
+  regional?: boolean;
+  /** The page's ref, for typed links (Neudesk's manifest, guide 7.6). */
+  ref?: string;
+  /** Words a person sees that no content field holds (the manifest's `inCode`). */
+  inCode?: string[];
+  /** Open Graph's type: a post is an article. */
+  ogType?: "website" | "article";
+  jsonLd?: Record<string, unknown> | undefined;
+}
+const { meta, path: sourcePath, region = SOURCE, regional = true, ref, inCode, ogType = "website", jsonLd } = Astro.props;
+const path = localPath(sourcePath, region);
+const v = meta.values;
+const consent = consentFor(region);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const self = abs(path === "/404.html" ? "/404/" : path);
+const canonical = v.canonical ? abs(localPath(v.canonical, region)) : self;
+const alternates = regional ? REGIONS.map(r => ({ lang: r.language, href: abs(localPath(sourcePath, r)) })) : [];
+const noindex = v.noindex || path === "/404.html";
+const shareTitle = v.shareTitle || v.title;
+const shareDescription = v.shareDescription || v.description;
+// The share picture, in one order (Neudesk's share images, guide seo.md 13.11): the page's own share_image; else the card
+// a share image layout draws for it; else the item's own picture (a cover); else the site-wide picture; else none.
+const card = v.shareImage ? null : shareCard({
+  path: sourcePath, region: region.code, collection: meta.collection ?? null, handSet: false, noindex,
+  values: {
+    seo_title: v.title, share_title: v.shareTitle, seo_description: v.description, share_description: v.shareDescription,
+    site_name: site.data.name, share_image_alt: v.shareImageAlt, image: meta.picture ?? null, collection: meta.collection ?? null,
+  },
+});
+const sharedFile = v.shareImage ?? (card ? null : meta.picture ?? shareSite()?.image ?? null);
+const cropped = sharedFile ? await getImage({ src: image(sharedFile), width: 1200, height: 630, fit: "cover", format: "jpg" }) : null;
+const share = card ? { src: card.src, width: card.width, height: card.height } : cropped ? { src: cropped.src, width: 1200, height: 630 } : null;
+const shareUrl = share ? new URL(share.src, Astro.site).href : null;
+const shareAlt = v.shareImageAlt || card?.alt || site.data.name;
+const entry = REVIEW ? JSON.stringify({
+  order: orderOf(path), region: region.code, ref, inCode,
+  units: [
+    ...Object.entries(meta.keys).map(([slot, key]) => ({ key, kind: "meta", slot })),
+    // The nav's and the footer's aria-labels: values with no element of their own.
+    { key: navigation.key("label"), kind: "text" },
+    { key: footer.key("label"), kind: "text" },
+  ],
+}) : null;
+---
+<!doctype html>
+<html lang={region.language} {...ndHidden({ hidden: meta.values.hidden })}>
+  <head>
+    <script is:inline data-own set:html={consentHeadScript(consentRaw)}></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{v.title}</title>
+    <meta name="description" content={v.description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.data.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
+    <meta property="og:locale" content={region.language.replace("-", "_")} />
+    {alternates.map(a => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates[0]!.href} />}
+    {shareUrl && <meta property="og:image" content={shareUrl} />}
+    {share && <meta property="og:image:width" content={String(share.width)} />}
+    {share && <meta property="og:image:height" content={String(share.height)} />}
+    {share && <meta property="og:image:type" content="image/jpeg" />}
+    {share && <meta property="og:image:alt" content={shareAlt} />}
+    <meta name="twitter:card" content={shareUrl ? "summary_large_image" : "summary"} />
+    {share && <meta name="twitter:image:alt" content={shareAlt} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline data-own>document.documentElement.classList.add("js")</script>
+    <script type="application/json" data-nd-consent set:html={consentRuntimeJson(consentRaw)}></script>
+    {entry && <script type="application/json" data-nd-page set:html={entry} />}
+  </head>
+  <body class="bg-bg text-body text-fg">
+    <a href="#main" class="sr-only focus:not-sr-only" {...nd(site.key.skip_link, "link")}>{site.data.skip_link}</a>
+    <CookieBanner consent={consent} />
+    <Nav path={path} region={region} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer reopen={consent.words.reopen} optout={consent.words.optout} region={region} regions={alternates.length ? REGIONS.map(r => ({ region: r, href: localPath(sourcePath, r) })) : []} />
+    <script>
+      import { start } from "../scripts/motion/reveal";
+      import { titles } from "../scripts/motion/title";
+      import { smooth, getLenis } from "../scripts/motion/smooth";
+      import { gsap } from "gsap";
+      import { startMotion, useGsap, useScroller } from "@neudesk-app/motion";
+      import motionFile from "../../design/motion.json";
+      import tokens from "../../design/tokens.json";
+      import { marquees } from "../scripts/parts/marquee";
+      import { tabs } from "../scripts/parts/tabs";
+      import { carousels } from "../scripts/parts/carousel";
+      import { accordions } from "../scripts/parts/accordion";
+      import { dialogs } from "../scripts/parts/dialog";
+      import { popovers } from "../scripts/parts/popover";
+      import { kitTabs } from "../scripts/parts/kit-tabs";
+      import { detailsAccordions } from "../scripts/parts/details";
+      import { kitCarousels } from "../scripts/parts/kit-carousel";
+      import { motionDemos } from "../scripts/parts/motion-demo";
+      import { motionPresets } from "../scripts/parts/motion-presets";
+      import { sampleForms } from "../scripts/parts/form";
+      import { consentBanner } from "../scripts/parts/consent";
+      import { films } from "../scripts/parts/film";
+      smooth();
+      // Neudesk Motion: the recipes in design/motion.json, and the knobs of the site's coded motion (reveal, titles).
+      // Its studio's bridge loads only under astro dev, so no build carries it.
+      useGsap(gsap);
+      const lenis = getLenis();
+      if (lenis) useScroller({ y: () => lenis.scroll, to: y => lenis.scrollTo(y, { immediate: true }) });
+      startMotion({ file: motionFile, tokens });
+      titles();
+      start();
+      marquees();
+      films();
+      tabs();
+      carousels();
+      accordions();
+      dialogs();
+      popovers();
+      kitTabs();
+      detailsAccordions();
+      kitCarousels();
+      motionDemos();
+      motionPresets();
+      sampleForms();
+      consentBanner();
+    </script>
+  </body>
+</html>

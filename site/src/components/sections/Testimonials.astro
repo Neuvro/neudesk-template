@@ -1,0 +1,59 @@
+---
+// Testimonials, in two named variants: "carousel" (one quote at a time, Previous and Next sliding to the others, which
+// wait off screen) and "grid" (one column on phones, two from 640, three from 1024). Every quote is sample content,
+// attributed to "Sample customer", and the section says so above them. The carousel's behaviour: Neudesk's
+// `carousel` part, in src/scripts/parts/carousel.ts; its names and buttons' words: globals/site.json `ui`.
+import SectionHead from "../ui/SectionHead.astro";
+import Button from "../ui/Button.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import { uiView, fill, type testimonialsView } from "../../lib/content";
+interface Props { view: ReturnType<typeof testimonialsView>; variant: "carousel" | "grid" }
+const { view: v, variant } = Astro.props;
+const ui = uiView();
+const count = v.items.length;
+const position = (i: number) => fill(ui.slidePosition.value, { n: i + 1, count });
+---
+<section class="wrap section flex flex-col gap-48" aria-labelledby="testimonials-title" data-section="testimonials" data-variant={variant}>
+  <SectionHead id="testimonials-title" title={v.title} intro={v.note} />
+  {variant === "grid" && (
+    <ul class="grid gap-24 sm:grid-cols-2 md:grid-cols-3" data-reveal-list>
+      {v.items.map(t => (
+        <li>
+          <figure class="flex h-full flex-col gap-32 rounded-lg bg-surface p-32">
+            <blockquote class="text-lead" {...nd(t.quote.key)}>{t.quote.value}</blockquote>
+            <figcaption class="mt-auto flex flex-col gap-4 text-label">
+              <span {...nd(t.name.key)}>{t.name.value}</span>
+              <span class="text-fg-muted" {...nd(t.role.key)}>{t.role.value}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  )}
+  {variant === "carousel" && (
+    <div class="flex flex-col gap-32" role="region" aria-roledescription={ui.carousel.value} aria-labelledby="testimonials-title" data-carousel>
+      <div class="overflow-hidden rounded-lg">
+        <div class="flex gap-24" data-carousel-track>
+          {v.items.map((t, i) => (
+            <div class="w-full shrink-0" role="group" aria-roledescription={ui.slide.value} aria-label={position(i)} inert={i !== 0} data-slide>
+              <figure class="flex h-full flex-col gap-40 rounded-lg bg-surface p-32 sm:p-48 md:p-64">
+                <blockquote class="max-w-prose text-lead md:text-h2" data-reveal {...nd(t.quote.key)}>{t.quote.value}</blockquote>
+                <figcaption class="flex flex-col gap-4 text-label" data-reveal>
+                  <span {...nd(t.name.key)}>{t.name.value}</span>
+                  <span class="text-fg-muted" {...nd(t.role.key)}>{t.role.value}</span>
+                </figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-16">
+        <p class="text-label text-fg-muted" aria-live="polite" data-carousel-status data-template={ui.slidePosition.value} data-reveal>{position(0)}</p>
+        <div class="flex gap-8" data-reveal-list>
+          <Button variant="style-2" data-carousel-prev nd={nd(ui.previous.key)}>{ui.previous.value}</Button>
+          <Button variant="style-2" data-carousel-next nd={nd(ui.next.key)}>{ui.next.value}</Button>
+        </div>
+      </div>
+    </div>
+  )}
+</section>

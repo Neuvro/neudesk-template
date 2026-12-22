@@ -1,0 +1,28 @@
+---
+// From the journal: the published posts the home page's query asks for (newest first, three, by default), as cards
+// (two columns from 640, three from 1024), each with its kind and date, and a link to all of them. The list carries the
+// query's key in the review build (`ndQuery`), so Neudesk's editor shows what it shows.
+import Card from "../ui/Card.astro";
+import { nd, ndQuery } from "@neudesk-app/astro/runtime";
+import type { journalView } from "../../lib/content";
+interface Props { view: ReturnType<typeof journalView>; variant: "grid" }
+const { view: v, variant } = Astro.props;
+---
+<section class="wrap section flex flex-col gap-48" aria-labelledby="journal-title" data-section="journal" data-variant={variant}>
+  <div class="flex flex-wrap items-baseline justify-between gap-16">
+    <h2 id="journal-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+    <a class="link text-label" href={v.link.href} data-reveal {...nd(v.link.label.key, "link")}>{v.link.label.value}</a>
+  </div>
+  <ul class="grid gap-48 sm:grid-cols-2 md:grid-cols-3" data-reveal-list {...ndQuery(v.queryKey)}>
+    {v.posts.map(p => {
+      const type = v.typeLabel(p.data.type);
+      return (
+        <li>
+          <Card href={p.href} title={{ value: p.data.title, key: p.key("title") }} summary={{ value: p.data.summary, key: p.key("summary") }}
+            cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }}
+            eyebrow={[{ value: type.value, key: type.key }, { value: p.data.date, key: p.key("date") }]} />
+        </li>
+      );
+    })}
+  </ul>
+</section>

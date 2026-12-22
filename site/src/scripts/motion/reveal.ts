@@ -1,0 +1,48 @@
+// Load-ins: each block reveals on its own as it enters, in reading order, 60 ms apart, never more than 480 ms after
+// the first. Content already above the window shows at once. Reduced motion: nothing moves, everything shows.
+// Tunable in Neudesk (`reveal` in design/motion.json): the fade's and the rise's durations, the ease, how far it rises
+// and the beat between blocks. The defaults are the design's tokens.
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { defineMotion, knob } from "@neudesk-app/motion";
+import { ease } from "./tokens";
+gsap.registerPlugin(ScrollTrigger);
+
+const easeOf = (name: string) => (ease as Record<string, gsap.EaseFunction>)[name] ?? ease.out;
+const s = (ms: number) => ms / 1000;
+
+const reveal = defineMotion("reveal", {
+  knobs: {
+    fade: knob.duration("reveal"),
+    rise: knob.duration("rise"),
+    ease: knob.ease("out"),
+    distance: knob.distance("rise"),
+    beat: knob.stagger("each"),
+    cap: knob.stagger("cap"),
+  },
+  mount(_page, k, ctx) {
+    if (ctx.reduced()) return;
+    const els = gsap.utils.toArray<HTMLElement>("[data-reveal], [data-reveal-list] > *");
+    const g = gsap.context(() => {
+      gsap.set(els, { autoAlpha: 0, y: k.distance });
+      ScrollTrigger.batch(els, {
+        start: "top 92%",
+        once: true,
+        onEnter: batch => {
+          const past = batch.filter(el => el.getBoundingClientRect().bottom < 0);
+          gsap.set(past, { autoAlpha: 1, y: 0 });
+          const now = batch.filter(el => !past.includes(el));
+          const each = now.length > 1 ? Math.min(s(k.beat), s(k.cap) / (now.length - 1)) : 0;
+          gsap.to(now, { autoAlpha: 1, duration: s(k.fade), ease: easeOf(k.ease), stagger: each });
+          gsap.to(now, { y: 0, duration: s(k.rise), ease: easeOf(k.ease), stagger: each, clearProps: "transform" });
+        },
+      });
+    });
+    return () => { g.revert(); for (const t of ScrollTrigger.getAll()) if (els.includes(t.trigger as HTMLElement)) t.kill(); gsap.set(els, { clearProps: "opacity,visibility,transform" }); };
+  },
+});
+
+export function start() {
+  reveal();
+  document.documentElement.classList.add("motion-ready");
+}

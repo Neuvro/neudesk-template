@@ -1,0 +1,18 @@
+---
+// A landing page, in each region: the same sections as the home page in their other variants, in the order
+// pages/landing.json lists them.
+import Base from "../../layouts/Base.astro";
+import Sections from "../../components/sections/Sections.astro";
+import { pagesIn, metaOf, localPath, regionsOf, regionParam, type Region } from "../../lib/content";
+import { webPageLd } from "@neudesk-app/astro/runtime";
+export function getStaticPaths() {
+  // Off the site (guide 6.9): no route in any build but the review build.
+  return regionsOf("landing").map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const { landing } = pagesIn(region);
+---
+<Base meta={metaOf(landing)} path="/landing/" region={region} ref="landing"
+  jsonLd={webPageLd({ name: landing.data.hero_title, url: new URL(localPath("/landing/", region), Astro.site).href, description: landing.data.seo_description })}>
+  <Sections page={landing} region={region} />
+</Base>

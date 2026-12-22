@@ -1,0 +1,18 @@
+{
+ "seo_title": "Sample legal page | Sample site name",
+ "seo_description": "Sample description of the legal page for search results and sharing, supplied by the owner.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": {
+  "file": null
+ },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "hidden": false,
+ "title": "Legal",
+ "intro": "Sample introduction to the legal documents, supplied by the owner.",
+ "updated_label": "Last updated",
+ "back_label": "All legal documents",
+ "consent_id_label": "Your consent ID"
+}

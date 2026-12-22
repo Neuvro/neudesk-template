@@ -1,0 +1,44 @@
+---
+// A page's sections, in the order its content file lists them (`sections`: each entry names a section and its variant),
+// so the order is content Neudesk can change later; which component draws each section is code. Each section takes
+// its view from the page (src/lib/content.ts) and appears at most once (its fields are named after it). The list and each
+// section carry their keys in the review build (neudesk.json's `sections` rule, guide 3.14), so Neudesk's Editor can add,
+// move and remove them on the canvas. The switch is the loop's own callback, each case returning its section in the
+// item's mark, so what each section draws is read in one place.
+import Hero from "./Hero.astro";
+import Logos from "./Logos.astro";
+import Features from "./Features.astro";
+import Testimonials from "./Testimonials.astro";
+import Pricing from "./Pricing.astro";
+import Faq from "./Faq.astro";
+import Cta from "./Cta.astro";
+import Work from "./Work.astro";
+import Journal from "./Journal.astro";
+import { nd, ndHidden, visibleSections } from "@neudesk-app/astro/runtime";
+import { heroView, logosView, featuresView, testimonialsView, pricingView, faqView, ctaView, workView, journalView, keyAt, type SectionsPage, type Region } from "../../lib/content";
+interface Props { page: SectionsPage; region: Region }
+const { page, region } = Astro.props;
+// A section whose item says `hidden: true` is skipped in every build but the review build (guide 6.9), which keeps each
+// in its place, so its key stays `sections.<n>`, marked (ndHidden) so compare takes it out whole.
+const list: SectionsPage["data"]["sections"] = visibleSections(page.data.sections);
+---
+<div class="sections" {...nd(keyAt(page, "sections"), "list")}>
+  {list.map((s, n) => {
+    const item = { ...nd(keyAt(page, `sections.${n}`), "item"), ...ndHidden(s) };
+    switch (s.section) {
+      case "hero": return <div {...item}><Hero view={heroView(page, region)} variant={s.variant} /></div>;
+      case "logos": return <div {...item}><Logos view={logosView(page)} variant={s.variant} /></div>;
+      case "features": return <div {...item}><Features view={featuresView(page)} variant={s.variant} /></div>;
+      case "testimonials": return <div {...item}><Testimonials view={testimonialsView(page)} variant={s.variant} /></div>;
+      case "pricing": return <div {...item}><Pricing view={pricingView(page, region)} variant={s.variant} /></div>;
+      case "faq": return <div {...item}><Faq view={faqView(page)} variant={s.variant} /></div>;
+      case "cta": return <div {...item}><Cta view={ctaView(page, region)} variant={s.variant} /></div>;
+      case "work": return <div {...item}><Work view={workView(region)} variant={s.variant} /></div>;
+      case "journal": return <div {...item}><Journal view={journalView(region)} variant={s.variant} /></div>;
+    }
+  })}
+</div>
+<style>
+  /* One section's space between two sections, not two: every section after the first starts at its content. */
+  .sections > * + * > :global(section) { padding-top: 0; }
+</style>

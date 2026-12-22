@@ -1,0 +1,27 @@
+---
+// Hero, in two named variants: "split" (the words beside the picture from 640 wide, 7 and 5 columns from 1024) and
+// "centered" (the words centred over a full-width picture). The headline's lines rise from masks; the rest loads in.
+// Its picture may be a video where neudesk.json's `media.video` names the field (Media, guide 11.13).
+import Action from "../ui/Action.astro";
+import Media from "../ui/Media.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import type { heroView } from "../../lib/content";
+interface Props { view: ReturnType<typeof heroView>; variant: "split" | "centered" }
+const { view: v, variant } = Astro.props;
+const split = variant === "split";
+---
+<section class="wrap section" aria-labelledby="hero-title" data-section="hero" data-variant={variant}>
+  <div class:list={split ? "grid items-center gap-40 sm:grid-cols-2 md:grid-cols-12 md:gap-32" : "flex flex-col gap-64"}>
+    <div class:list={["flex flex-col gap-24", split ? "md:col-span-7" : "mx-auto max-w-prose items-center text-center"]}>
+      <p class="text-label text-fg-muted" data-reveal {...nd(v.eyebrow.key)}>{v.eyebrow.value}</p>
+      <h1 id="hero-title" class="text-display" data-split {...nd(v.title.key)}>{v.title.value}</h1>
+      <p class="max-w-prose text-lead text-fg-muted" data-reveal {...nd(v.intro.key)}>{v.intro.value}</p>
+      <div class:list={["flex flex-wrap gap-16", !split && "justify-center"]} data-reveal-list>
+        {v.actions.map(a => <Action action={a} />)}
+      </div>
+    </div>
+    <div class:list={[split && "md:col-span-5"]} data-reveal>
+      <Media class="aspect-video w-full rounded-lg bg-surface" media={v.image} width={1600} loading="eager" />
+    </div>
+  </div>
+</section>

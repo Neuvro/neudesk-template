@@ -1,0 +1,15 @@
+# Dependabot: security updates only, through the same CI. Version updates stay off (limit 0): versions are pinned, and
+# a change of version is a pull request of its own with the checks. Turn on "Dependabot alerts" and "Dependabot
+# security updates" in the repository's Settings, Code security.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

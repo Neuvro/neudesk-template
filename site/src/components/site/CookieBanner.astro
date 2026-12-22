@@ -1,0 +1,75 @@
+---
+// The cookie banner (Neudesk's site guide 16.3 and 16.4; the consent file, src/content/consent.json, format 2, named in
+// neudesk.json `consent`), in the page's language. First layer: Accept, Reject and Choose, the same component at the
+// same weight; Choose opens each category's switch. The markup is the site's, every word the file's row drawn as text;
+// the consent runtime (src/scripts/parts/consent.ts, Neudesk's part) drives the hooks: it opens the banner where the
+// visitor's rule asks with a banner and no current choice is held, sets each switch, hides Accept and Choose and shows
+// the Global Privacy Control words under GPC, and shows the reloading words while the page reloads after a category is
+// turned off. Only the review build marks the root for Neudesk's overlay.
+import Button from "../ui/Button.astro";
+import type { consentFor } from "../../lib/content";
+import { ndOverlay } from "@neudesk-app/astro/runtime";
+interface Props { consent: ReturnType<typeof consentFor> }
+const { consent: c } = Astro.props;
+const w = c.words;
+---
+<div class="consent" role="region" aria-labelledby="consent-title" hidden data-consent {...ndOverlay()}>
+  <div class="consent-panel flex max-w-prose flex-col gap-24 rounded-lg bg-surface p-24 shadow-raised sm:p-32" data-consent-panel>
+    <div class="flex flex-col gap-12">
+      <h2 id="consent-title" class="text-lead">{w.title}</h2>
+      <p class="text-fg-muted">{w.body} <a class="link text-fg" href={c.policy.href}>{c.policy.label}</a></p>
+      <p class="text-label" hidden data-consent-gpc>{w.gpc}</p>
+    </div>
+    <div hidden data-consent-settings>
+      <ul class="flex flex-col">
+        {c.categories.map(cat => (
+          <li class="flex items-start justify-between gap-24 border-t border-line py-16">
+            <label for={`consent-${cat.id}`} class="flex flex-col gap-4">
+              <span class="text-label">{cat.name}</span>
+              <span id={`consent-${cat.id}-about`} class="text-label text-fg-muted">{cat.description}</span>
+            </label>
+            <input type="checkbox" role="switch" id={`consent-${cat.id}`} class="switch" aria-describedby={`consent-${cat.id}-about`}
+              data-category={cat.id} checked={cat.required} disabled={cat.required} />
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="flex flex-wrap gap-12">
+      <Button variant="style-2" data-consent-action="accept">{w.accept}</Button>
+      <Button variant="style-2" data-consent-action="reject">{w.reject}</Button>
+      <Button variant="style-2" data-consent-action="choose" aria-expanded="false">{w.choose}</Button>
+      <Button variant="style-2" data-consent-action="save" hidden>{w.save}</Button>
+    </div>
+  </div>
+  <p class="consent-reloading rounded-lg bg-surface px-24 py-16 text-label shadow-raised" role="status" hidden data-consent-reloading>{w.reloading}</p>
+</div>
+<style>
+  .consent {
+    position: fixed; z-index: 50; inset-inline: var(--gutter); inset-block-end: var(--gutter);
+    max-block-size: calc(100% - var(--gutter) * 2); overflow-y: auto; overscroll-behavior: contain;
+  }
+  /* What the runtime shows by taking away `hidden` fades in: Save once Choose opens the settings, the reloading note. */
+  .consent :global([data-consent-action="save"]), .consent-reloading {
+    transition: opacity var(--dur-fast) var(--ease-out);
+    @starting-style { opacity: 0; }
+  }
+  /* A switch: a track and a knob that slides; on is the accent. Disabled (necessary) stays on, at rest. */
+  .switch {
+    appearance: none; position: relative; flex-shrink: 0; cursor: pointer;
+    inline-size: var(--spacing-40); block-size: var(--spacing-24); border-radius: var(--radius-pill);
+    background: var(--color-fg-muted); transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .switch::before {
+    content: ""; position: absolute; inset-block-start: var(--spacing-4); inset-inline-start: var(--spacing-4);
+    inline-size: var(--spacing-16); block-size: var(--spacing-16); border-radius: var(--radius-pill); background: var(--color-bg);
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+  .switch:hover:not(:disabled) { background: var(--color-fg); }
+  .switch:checked { background: var(--color-accent); }
+  .switch:checked::before { translate: var(--spacing-16) 0; }
+  .switch:active:not(:disabled)::before { scale: 0.9; }
+  .switch:disabled { cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    .switch, .switch::before, .consent :global([data-consent-action="save"]), .consent-reloading { transition: none; }
+  }
+</style>

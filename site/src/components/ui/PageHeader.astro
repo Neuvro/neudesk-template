@@ -1,0 +1,11 @@
+---
+// A page's heading and introduction. The heading's lines rise from masks (data-split); the introduction loads in.
+import { nd } from "@neudesk-app/astro/runtime";
+interface Props { title: { value: string; key: string }; intro?: { value: string; key: string } | undefined }
+const { title, intro } = Astro.props;
+---
+<header class="flex flex-col gap-24">
+  <h1 class="text-display" data-split {...nd(title.key)}>{title.value}</h1>
+  {intro && <p class="max-w-prose text-lead text-fg-muted" data-reveal {...nd(intro.key)}>{intro.value}</p>}
+  <slot />
+</header>

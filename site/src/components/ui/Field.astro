@@ -1,0 +1,28 @@
+---
+// A form field: its label, its hint before it (when it has one), the input, and its error under it, hidden until the
+// form says the value is wrong. Words and their keys come from content (kind "form"); the error is tied to the input
+// by aria-describedby once shown (src/scripts/parts/form.ts).
+import { nd } from "@neudesk-app/astro/runtime";
+import type { Field } from "../../lib/content";
+interface Props {
+  id: string; name: string; type: "text" | "email" | "textarea"; autocomplete: string;
+  label: Field; hint: Field; error: Field;
+}
+const { id, name, type, autocomplete, label, hint, error } = Astro.props;
+const described = hint.value ? `${id}-hint` : undefined;
+const control = "field-control w-full rounded-md border border-fg-muted bg-bg px-16 py-12 text-body";
+---
+<div class="flex flex-col gap-8" data-field>
+  <label for={id} class="text-label" {...nd(label.key, "form")}>{label.value}</label>
+  {hint.value && <p id={`${id}-hint`} class="text-label text-fg-muted" {...nd(hint.key, "form")}>{hint.value}</p>}
+  {type === "textarea"
+    ? <textarea id={id} name={name} rows="6" required autocomplete={autocomplete} aria-describedby={described} class={control}></textarea>
+    : <input id={id} name={name} type={type} required autocomplete={autocomplete} aria-describedby={described} class={control} />}
+  <p id={`${id}-error`} class="field-error text-label" hidden data-error {...nd(error.key, "form")}>{error.value}</p>
+</div>
+<style>
+  .field-control { transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+  .field-control:hover { border-color: var(--color-fg); }
+  .field-control[aria-invalid="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 calc(var(--spacing-2) / 2) var(--color-accent); }
+  .field-error { color: var(--color-accent); }
+</style>

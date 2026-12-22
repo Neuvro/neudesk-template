@@ -1,0 +1,34 @@
+---
+// The legal documents: a collection the site owns, under a lock Neudesk may hand to one group of the owner's people
+// (neudesk.json `locks`: "legal", delegated); their addresses and keys stay locked absolutely.
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/ui/PageHeader.astro";
+import { pagesIn, legalDocuments, metaOf, localPath, regionsOf, regionParam, type Region } from "../../../lib/content";
+import { collectionLd } from "@neudesk-app/astro/runtime";
+import { nd } from "@neudesk-app/astro/runtime";
+export function getStaticPaths() {
+  // Off the site (guide 6.9): no route in any build but the review build.
+  return regionsOf("legal").map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const { legal } = pagesIn(region);
+const { data: l, key: k } = legal;
+const abs = (p: string) => new URL(localPath(p, region), Astro.site).href;
+---
+<Base meta={metaOf(legal)} path="/legal/" region={region} ref="legal"
+  jsonLd={collectionLd({ name: l.title, url: abs("/legal/"), description: l.intro, items: legalDocuments.map(d => ({ name: d.data.title, url: abs(d.path) })) })}>
+  <div class="wrap section flex flex-col gap-64">
+    <PageHeader title={{ value: l.title, key: k.title }} intro={{ value: l.intro, key: k.intro }} />
+    <ul class="flex flex-col" data-reveal-list>
+      {legalDocuments.map(d => (
+        <li class="flex flex-wrap items-baseline justify-between gap-16 border-t border-line py-24">
+          <a class="link text-lead" href={localPath(d.path, region)} {...nd(d.key("title"), "link")}>{d.data.title}</a>
+          <span class="flex gap-8 text-label text-fg-muted">
+            <span {...nd(k.updated_label)}>{l.updated_label}</span>
+            <time datetime={d.data.updated} {...nd(d.key("updated"))}>{d.data.updated}</time>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

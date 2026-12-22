@@ -1,0 +1,49 @@
+---
+// Popover (a building block, docs/kit/05-components.md section 4): a button that shows the slot in a panel beside it,
+// over the page. The browser's own popover (`popover`, `popovertarget`): it works without JavaScript, the button says
+// whether it's open, Escape and a click outside close it, and focus goes back to the button. The panel sits under the
+// button by CSS anchor positioning where the browser has it; the site's script (src/scripts/parts/popover.ts) places it
+// there where it doesn't. It fades and drops in and out over the motion tokens; at once under reduced motion.
+import Button from "./Button.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import { idOf } from "../../lib/content";
+interface Props {
+  /** The button's words, with their key. */
+  open: { value: string; key: string };
+  /** The button's named style (Button's, BUTTON_STYLES in src/lib/schema.ts). */
+  variant?: "style-1" | "style-2";
+  /** The panel's id; made from the button's key when left out. */
+  id?: string;
+}
+const { open, variant = "style-2", id = idOf(open.key) } = Astro.props;
+---
+<div class="kit-popover" data-kit-popover style={`--kit-anchor: --${id}`}>
+  <Button variant={variant} class="kit-popover-button" popovertarget={id} data-popover-open nd={nd(open.key)}>{open.value}</Button>
+  <div id={id} popover="auto" class="kit-popover-panel">
+    <div class="flex max-w-prose flex-col gap-12 p-24"><slot /></div>
+  </div>
+</div>
+<style>
+  .kit-popover { display: inline-flex; }
+  .kit-popover :global(.kit-popover-button) { anchor-name: var(--kit-anchor); }
+  .kit-popover-panel {
+    margin: 0; padding: 0; border: 0; border-radius: var(--radius-md);
+    background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow-raised);
+    opacity: 0; translate: 0 calc(var(--spacing-8) * -1);
+  }
+  .kit-popover-panel:popover-open { opacity: 1; translate: 0 0; }
+  /* Under the button, its start edge on the button's; above it, or toward the start, where there's no room. */
+  @supports (anchor-name: --a) {
+    .kit-popover-panel {
+      position-anchor: var(--kit-anchor); inset: auto; position-area: block-end span-inline-end;
+      margin-block-start: var(--spacing-8); position-try-fallbacks: flip-block, flip-inline;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kit-popover-panel {
+      transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out),
+        overlay var(--dur-base) var(--ease-out) allow-discrete, display var(--dur-base) var(--ease-out) allow-discrete;
+    }
+    @starting-style { .kit-popover-panel:popover-open { opacity: 0; translate: 0 calc(var(--spacing-8) * -1); } }
+  }
+</style>

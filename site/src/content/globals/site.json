@@ -1,0 +1,25 @@
+{
+ "lang": "en-US",
+ "name": "Sample site name",
+ "skip_link": "Skip to content",
+ "email": "hello@example.com",
+ "ui": {
+  "marquee_pause": "Pause the moving logos",
+  "marquee_play": "Play the moving logos",
+  "carousel": "carousel",
+  "slide": "slide",
+  "slide_position": "{n} of {count}",
+  "previous": "Previous",
+  "next": "Next",
+  "slides_pause": "Pause the slides",
+  "slides_play": "Play the slides",
+  "close": "Close",
+  "film_pause": "Pause the video",
+  "film_play": "Play the video"
+ },
+ "regions_label": "Region",
+ "region_names": {
+  "us": "Sample US site",
+  "uk": "Sample UK site (a sample translation)"
+ }
+}

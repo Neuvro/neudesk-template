@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-review/
+.astro/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+.DS_Store
+test-results/
+playwright-report/
+site/wrangler.log
+site/wrangler.*.deploy.json
+.cache/

@@ -1,0 +1,30 @@
+{
+ "label": "Footer",
+ "note": "Sample footer note, supplied by the owner.",
+ "columns": [
+  {
+   "heading": "Site",
+   "links": [
+    { "label": "Home", "link": { "type": "page", "page": "home" } },
+    { "label": "Questions", "link": { "type": "page", "page": "home", "anchor": "questions" } },
+    { "label": "Work", "link": { "type": "page", "page": "work" } },
+    { "label": "Journal", "link": { "type": "page", "page": "journal" } }
+   ]
+  },
+  {
+   "heading": "Legal",
+   "links": [
+    { "label": "Legal", "link": { "type": "page", "page": "legal" } },
+    { "label": "Sample terms of use", "link": { "type": "legal", "document": "terms" } },
+    { "label": "Sample privacy notice", "link": { "type": "legal", "document": "privacy" } },
+    { "label": "Sample cookie policy", "link": { "type": "legal", "document": "cookies" } }
+   ]
+  },
+  {
+   "heading": "Elsewhere",
+   "links": [
+    { "label": "Example link", "link": { "type": "external", "url": "https://www.example.com/" } }
+   ]
+  }
+ ]
+}

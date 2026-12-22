@@ -1,0 +1,23 @@
+---
+// Call to action, in two named variants: "band" (centred on a surface panel) and "split" (the words on the left, the
+// buttons beside them from 640, in 7 and 5 columns from 1024, under them on phones). Each button takes its named style from content.
+import Action from "../ui/Action.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import type { ctaView } from "../../lib/content";
+interface Props { view: ReturnType<typeof ctaView>; variant: "band" | "split" }
+const { view: v, variant } = Astro.props;
+const band = variant === "band";
+---
+<section class="wrap section" aria-labelledby="cta-title" data-section="cta" data-variant={variant}>
+  <div class:list={band
+    ? "flex flex-col items-center gap-24 rounded-lg bg-surface px-24 py-64 text-center sm:px-48 md:py-120"
+    : "grid gap-32 border-t border-line pt-48 sm:grid-cols-2 sm:items-end md:grid-cols-12"}>
+    <div class:list={["flex max-w-prose flex-col gap-16", band ? "items-center" : "md:col-span-7"]}>
+      <h2 id="cta-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+      <p class="text-lead text-fg-muted" data-reveal {...nd(v.intro.key)}>{v.intro.value}</p>
+    </div>
+    <div class:list={["flex flex-wrap gap-16", band ? "justify-center pt-16" : "sm:justify-end md:col-span-5"]} data-reveal-list>
+      {v.actions.map(a => <Action action={a} />)}
+    </div>
+  </div>
+</section>

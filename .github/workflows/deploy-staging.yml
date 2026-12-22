@@ -1,0 +1,96 @@
+# Staging (Neudesk's site guide, developers.md 9.8): on every push to Neudesk's staging branch (production plus the
+# drafts Neudesk sent to staging plus .neudesk/staging.json), builds the site exactly as production is and deploys it to
+# its own Worker (site/wrangler.staging.jsonc, production's name with "-staging"), on the site's account, behind Access
+# and Neudesk's staging password. GitHub records each run as a deployment to `staging` with the address, which is how
+# Neudesk knows staging is live. Nothing runs until the repository variable CLOUDFLARE_ACCOUNT_ID is set.
+# Secrets and variables as the production deploy (deploy.yml), plus the variable STAGING_URL (the staging address); in
+# GitHub's Settings, Environments, staging: deployment branches limited to neudesk/staging.
+name: Deploy staging
+
+on:
+  push:
+    branches: ["neudesk/staging"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  deploy:
+    name: Deploy staging
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_URL }}
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: "Guard: names from the Worker's, behind Access, unindexed"
+        run: node ../scripts/guard.mjs
+      - name: "Guard: the token is set"
+        run: test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN isn't set on this repository"; exit 1; }
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: The staging password's hash (never the password)
+        id: gate
+        run: |
+          hash=$(node -e 'try { const g = require("../.neudesk/staging.json").gate.password.sha256; if (/^[0-9a-f]{64}$/.test(g)) process.stdout.write(g); } catch {}')
+          if [ -z "$hash" ]; then echo "No staging password yet: staging answers 403 until Neudesk makes one."; fi
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - name: Build (as production is)
+        run: npm run build
+      - name: The Worker's name
+        id: worker
+        run: node -e 'const t = require("fs").readFileSync("wrangler.staging.jsonc", "utf8"); const n = /"name":\s*"([a-z0-9-]+)"/.exec(t)[1]; console.log(`name=${n}`); require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `name=${n}\naud=aud_${n.replace(/\W/g, "_")}\n`)'
+      - name: Access app (the allowed emails only)
+        id: access
+        run: npx neudesk access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKERS: ${{ steps.worker.outputs.name }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_LOGIN_METHOD: ${{ vars.ACCESS_LOGIN_METHOD || 'onetimepin' }}
+          ACCESS_POLICY_NAME: ${{ steps.worker.outputs.name }} reviewers
+          ACCESS_ALLOWED_EMAILS: ${{ secrets.ACCESS_ALLOWED_EMAILS }}
+      - name: Its own consent log and gate store (EU) and migrations
+        run: |
+          set -o pipefail
+          npx neudesk d1 wrangler.staging.jsonc wrangler.staging.deploy.json
+          npx wrangler d1 migrations apply CONSENT_DB --remote -c wrangler.staging.deploy.json | sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g'
+          npx wrangler d1 migrations apply GATE_DB --remote -c wrangler.staging.deploy.json | sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy the staging Worker
+        run: |
+          args=()
+          [ -n "$TEAM" ] && args+=(--var "ACCESS_TEAM_DOMAIN:$TEAM")
+          [ -n "$AUD" ] && args+=(--var "ACCESS_AUD:$AUD")
+          [ -n "$HASH" ] && args+=(--var "STAGING_PASSWORD_SHA256:$HASH")
+          npx wrangler deploy -c wrangler.staging.deploy.json "${args[@]}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TEAM: ${{ steps.access.outputs.team }}
+          AUD: ${{ steps.access.outputs[steps.worker.outputs.aud] }}
+          HASH: ${{ steps.gate.outputs.hash }}

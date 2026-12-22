@@ -1,0 +1,63 @@
+---
+// Features, in two named variants: "grid" (one column on phones, two from 640, three from 1024), each with its picture,
+// title and description; and "tabs" (each feature's title a tab, its description and picture the tab's panel: one panel
+// at a time, the others off screen until chosen). The tabs' behaviour: Neudesk's `tabs` part, in src/scripts/parts/tabs.ts.
+import { Image } from "astro:assets";
+import SectionHead from "../ui/SectionHead.astro";
+import { image } from "../../lib/images";
+import { nd } from "@neudesk-app/astro/runtime";
+import type { featuresView } from "../../lib/content";
+interface Props { view: ReturnType<typeof featuresView>; variant: "grid" | "tabs" }
+const { view: v, variant } = Astro.props;
+---
+<section class="wrap section flex flex-col gap-48" aria-labelledby="features-title" data-section="features" data-variant={variant}>
+  <SectionHead id="features-title" title={v.title} intro={v.intro} />
+  {variant === "grid" && (
+    <ul class="grid gap-40 sm:grid-cols-2 md:grid-cols-3" data-reveal-list>
+      {v.items.map(f => (
+        <li class="flex flex-col gap-16">
+          <Image class="aspect-video w-full rounded-md bg-surface object-cover" src={image(f.image.file)} alt={f.image.alt} width={800} {...nd(f.image.key, "image")} />
+          <h3 class="text-lead" {...nd(f.title.key)}>{f.title.value}</h3>
+          <p class="text-fg-muted" {...nd(f.body.key)}>{f.body.value}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+  {variant === "tabs" && (
+    <div class="flex flex-col gap-40" data-tabs>
+      <div class="tab-bar relative">
+        <div role="tablist" aria-labelledby="features-title" class="flex flex-wrap gap-x-8" data-reveal-list>
+          {v.items.map((f, i) => (
+            <button type="button" role="tab" id={`features-tab-${i}`} aria-controls={`features-panel-${i}`} aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1} class="tab min-h-48 px-16 text-label" {...nd(f.title.key)}>{f.title.value}</button>
+          ))}
+        </div>
+        <span class="tab-indicator" aria-hidden="true" data-tab-indicator></span>
+      </div>
+      <div class="tab-panels" data-tab-panels>
+        {v.items.map((f, i) => (
+          <div role="tabpanel" id={`features-panel-${i}`} aria-labelledby={`features-tab-${i}`} tabindex="0" hidden={i !== 0}
+            class="grid items-center gap-32 rounded-lg sm:grid-cols-2 md:grid-cols-12">
+            <p class="max-w-prose text-lead text-fg-muted md:col-span-5" data-reveal {...nd(f.body.key)}>{f.body.value}</p>
+            <Image class="aspect-video w-full rounded-lg bg-surface object-cover md:col-span-7" src={image(f.image.file)} alt={f.image.alt} width={1200}
+              data-reveal {...nd(f.image.key, "image")} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+</section>
+<style>
+  /* The tabs: a hairline under the row, the chosen tab's highlight on it (moved and scaled by the script). */
+  .tab-bar { box-shadow: inset 0 calc(var(--spacing-2) / -2) 0 var(--color-line); }
+  .tab { color: var(--color-fg-muted); transition: color var(--dur-fast) var(--ease-out); }
+  .tab:hover, .tab[aria-selected="true"] { color: var(--color-fg); }
+  .tab:active { color: var(--color-fg-muted); }
+  .tab-indicator {
+    position: absolute; inset-inline-start: 0; inset-block-end: 0; inline-size: var(--spacing-16); block-size: var(--spacing-2);
+    background: var(--color-fg); transform-origin: left center;
+  }
+  /* The panels share one place, so the old and the new crossfade over each other. */
+  .tab-panels { display: grid; }
+  .tab-panels > :global(*) { grid-area: 1 / 1; }
+</style>

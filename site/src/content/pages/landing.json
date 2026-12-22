@@ -1,0 +1,267 @@
+{
+ "share_image": {
+  "file": null
+ },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "hidden": false,
+ "sections": [
+  {
+   "section": "hero",
+   "variant": "centered",
+   "hidden": false
+  },
+  {
+   "section": "features",
+   "variant": "tabs",
+   "hidden": false
+  },
+  {
+   "section": "logos",
+   "variant": "grid",
+   "hidden": false
+  },
+  {
+   "section": "testimonials",
+   "variant": "grid",
+   "hidden": false
+  },
+  {
+   "section": "pricing",
+   "variant": "rows",
+   "hidden": false
+  },
+  {
+   "section": "faq",
+   "variant": "list",
+   "hidden": false
+  },
+  {
+   "section": "cta",
+   "variant": "split",
+   "hidden": false
+  }
+ ],
+ "hero_image": {
+  "file": "films/sample-film.mp4",
+  "autoplay": true,
+  "muted": true,
+  "loop": true,
+  "fade": 0.6,
+  "controls": false,
+  "inline": true,
+  "poster": "films/sample-film-poster.webp",
+  "start": 0,
+  "end": 0,
+  "fit": "cover",
+  "focus": "50% 50%"
+ },
+ "hero_cta": {
+  "link": {
+   "type": "page",
+   "to": "work"
+  },
+  "style": "style-1"
+ },
+ "hero_secondary_href": "/documents/",
+ "hero_secondary_style": "style-2",
+ "logos_items": [
+  {
+   "logo": "logos/sample-logo-1.png"
+  },
+  {
+   "logo": "logos/sample-logo-2.png"
+  },
+  {
+   "logo": "logos/sample-logo-3.png"
+  },
+  {
+   "logo": "logos/sample-logo-4.png"
+  },
+  {
+   "logo": "logos/sample-logo-5.png"
+  },
+  {
+   "logo": "logos/sample-logo-6.png"
+  }
+ ],
+ "features_items": [
+  {
+   "image": "sections/sample-feature-one.jpg"
+  },
+  {
+   "image": "sections/sample-feature-two.jpg"
+  },
+  {
+   "image": "sections/sample-feature-three.jpg"
+  }
+ ],
+ "pricing_href": "/contact/",
+ "pricing_plans": [
+  {
+   "style": "style-2"
+  },
+  {
+   "style": "style-1"
+  },
+  {
+   "style": "style-2"
+  }
+ ],
+ "cta_primary": {
+  "href": "/contact/",
+  "style": "style-1"
+ },
+ "cta_secondary": {
+  "href": "/",
+  "style": "style-2"
+ },
+ "translations": [
+  {
+   "languages_code": "en-US",
+   "seo_title": "Sample landing page | Sample site name",
+   "seo_description": "Sample description of the landing page for search results and sharing, supplied by the owner.",
+   "share_title": "",
+   "share_description": "",
+   "hero_eyebrow": "Sample landing page",
+   "hero_title": "Sample landing page headline, supplied by the owner.",
+   "hero_intro": "Sample introduction to the landing page, supplied by the owner: who it is for and what to do next.",
+   "hero_image_alt": "Sample film: abstract shapes in the site's colors, moving slowly.",
+   "hero_cta": {
+    "label": "See the work"
+   },
+   "hero_secondary_label": "Sample documents",
+   "logos_title": "Sample logos, supplied by the owner with each organization's permission",
+   "logos_items": [
+    {
+     "logo_alt": "Sample logo 1, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 2, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 3, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 4, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 5, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 6, supplied by the owner"
+    }
+   ],
+   "features_title": "Sample landing page features, supplied by the owner",
+   "features_intro": "Sample introduction to the landing page's features, supplied by the owner.",
+   "features_items": [
+    {
+     "title": "Sample landing page feature one",
+     "body": "Sample description of landing page feature one, supplied by the owner: a sentence or two on what it does and who it is for.",
+     "image_alt": "Sample picture for landing page feature one: abstract shapes in the site's colors."
+    },
+    {
+     "title": "Sample landing page feature two",
+     "body": "Sample description of landing page feature two, supplied by the owner: a sentence or two on what it does and who it is for.",
+     "image_alt": "Sample picture for landing page feature two: abstract shapes in the site's colors."
+    },
+    {
+     "title": "Sample landing page feature three",
+     "body": "Sample description of landing page feature three, supplied by the owner: a sentence or two on what it does and who it is for.",
+     "image_alt": "Sample picture for landing page feature three: abstract shapes in the site's colors."
+    }
+   ],
+   "testimonials_title": "Sample testimonials",
+   "testimonials_note": "Sample quotes, supplied by the owner with each person's permission to publish them.",
+   "testimonials_items": [
+    {
+     "quote": "Sample quote one, supplied by the owner with the person's permission to publish it.",
+     "name": "Sample customer",
+     "role": "Sample role, supplied by the owner"
+    },
+    {
+     "quote": "Sample quote two, supplied by the owner with the person's permission to publish it.",
+     "name": "Sample customer",
+     "role": "Sample role, supplied by the owner"
+    },
+    {
+     "quote": "Sample quote three, supplied by the owner with the person's permission to publish it.",
+     "name": "Sample customer",
+     "role": "Sample role, supplied by the owner"
+    }
+   ],
+   "pricing_title": "Sample pricing",
+   "pricing_intro": "Sample introduction to the plans, supplied by the owner.",
+   "pricing_note": "Sample prices, supplied by the owner. No plan or price on this page is real.",
+   "pricing_plans": [
+    {
+     "name": "Sample plan one",
+     "price": "Sample price",
+     "period": "per sample period",
+     "summary": "Sample summary of plan one, supplied by the owner.",
+     "features": [
+      "Sample inclusion one, supplied by the owner",
+      "Sample inclusion two, supplied by the owner"
+     ],
+     "cta_label": "Ask about sample plan one"
+    },
+    {
+     "name": "Sample plan two",
+     "price": "Sample price",
+     "period": "per sample period",
+     "summary": "Sample summary of plan two, supplied by the owner.",
+     "features": [
+      "Sample inclusion one, supplied by the owner",
+      "Sample inclusion two, supplied by the owner",
+      "Sample inclusion three, supplied by the owner"
+     ],
+     "cta_label": "Ask about sample plan two"
+    },
+    {
+     "name": "Sample plan three",
+     "price": "Sample price",
+     "period": "per sample period",
+     "summary": "Sample summary of plan three, supplied by the owner.",
+     "features": [
+      "Sample inclusion one, supplied by the owner",
+      "Sample inclusion two, supplied by the owner",
+      "Sample inclusion three, supplied by the owner",
+      "Sample inclusion four, supplied by the owner"
+     ],
+     "cta_label": "Ask about sample plan three"
+    }
+   ],
+   "faq_title": "Questions",
+   "faq_items": [
+    {
+     "question": "Sample landing page question one, supplied by the owner?",
+     "answer": "Sample landing page answer one, supplied by the owner."
+    },
+    {
+     "question": "Sample landing page question two, supplied by the owner?",
+     "answer": "Sample landing page answer two, supplied by the owner."
+    },
+    {
+     "question": "Sample landing page question three, supplied by the owner?",
+     "answer": "Sample landing page answer three, supplied by the owner."
+    }
+   ],
+   "cta_title": "Sample call to action for the landing page, supplied by the owner.",
+   "cta_intro": "Sample sentence on what happens next, supplied by the owner.",
+   "cta_primary": {
+    "label": "Get in touch"
+   },
+   "cta_secondary": {
+    "label": "Back to the home page"
+   }
+  },
+  {
+   "languages_code": "en-GB",
+   "seo_title": "Sample UK landing page | Sample site name",
+   "hero_title": "Sample UK landing page headline, supplied by the owner.",
+   "hero_image_alt": "Sample film: abstract shapes in the site's colours, moving slowly.",
+   "logos_title": "Sample logos, supplied by the owner with each organisation's permission"
+  }
+ ]
+}

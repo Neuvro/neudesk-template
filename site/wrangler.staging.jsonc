@@ -1,0 +1,31 @@
+// Staging (Neudesk's site guide, developers.md 9.8): the same Worker and build as production, on its own address,
+// deployed from Neudesk's branch neudesk/staging by .github/workflows/deploy-staging.yml. Behind Access as production
+// is before launch, then Neudesk's staging password (@neudesk-app/worker), never indexed. Its own consent
+// log and its own gate store; no form secrets, so its forms send nowhere.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nd-template-staging",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": { "ACCESS_REQUIRED": "true", "NOINDEX": "true", "STAGING_GATE": "password" },
+  "d1_databases": [
+    { "binding": "CONSENT_DB", "database_name": "nd-template-staging-consent", "database_id": "local", "migrations_dir": "migrations" },
+    { "binding": "GATE_DB", "database_name": "nd-template-staging-gate", "database_id": "local", "migrations_dir": "migrations-gate" }
+  ],
+  // At most 5 wrong passwords a minute from one network, and 30 consent calls a minute (Neudesk's site guide 16.7; the
+  // namespace ids are this account's own numbers for them, each unique in the account).
+  "ratelimits": [
+    { "name": "GATE_LIMIT", "namespace_id": "5101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "CONSENT_LIMIT", "namespace_id": "5103", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

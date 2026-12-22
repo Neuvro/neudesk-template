@@ -1,0 +1,278 @@
+{
+ "share_image": {
+  "file": "share/sample-share.jpg"
+ },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "sections": [
+  {
+   "section": "hero",
+   "variant": "split"
+  },
+  {
+   "section": "logos",
+   "variant": "marquee"
+  },
+  {
+   "section": "features",
+   "variant": "grid"
+  },
+  {
+   "section": "work",
+   "variant": "grid"
+  },
+  {
+   "section": "testimonials",
+   "variant": "carousel"
+  },
+  {
+   "section": "pricing",
+   "variant": "cards"
+  },
+  {
+   "section": "journal",
+   "variant": "grid"
+  },
+  {
+   "section": "faq",
+   "variant": "accordion"
+  },
+  {
+   "section": "cta",
+   "variant": "band"
+  }
+ ],
+ "journal_query": {
+  "sort": "newest",
+  "count": 3,
+  "filter": {
+   "type": ""
+  },
+  "featured": ""
+ },
+ "hero_image": "sections/sample-hero.jpg",
+ "hero_cta": {
+  "link": {
+   "type": "page",
+   "to": "work"
+  },
+  "style": "style-1"
+ },
+ "hero_secondary_href": "/documents/",
+ "hero_secondary_style": "style-2",
+ "logos_items": [
+  {
+   "logo": "logos/sample-logo-1.png"
+  },
+  {
+   "logo": "logos/sample-logo-2.png"
+  },
+  {
+   "logo": "logos/sample-logo-3.png"
+  },
+  {
+   "logo": "logos/sample-logo-4.png"
+  },
+  {
+   "logo": "logos/sample-logo-5.png"
+  },
+  {
+   "logo": "logos/sample-logo-6.png"
+  }
+ ],
+ "features_items": [
+  {
+   "image": "sections/sample-feature-one.jpg"
+  },
+  {
+   "image": "sections/sample-feature-two.jpg"
+  },
+  {
+   "image": "sections/sample-feature-three.jpg"
+  }
+ ],
+ "pricing_href": "/contact/",
+ "pricing_plans": [
+  {
+   "style": "style-2"
+  },
+  {
+   "style": "style-1"
+  },
+  {
+   "style": "style-2"
+  }
+ ],
+ "cta_primary": {
+  "href": "/contact/",
+  "style": "style-1"
+ },
+ "cta_secondary": {
+  "href": "/landing/",
+  "style": "style-2"
+ },
+ "translations": [
+  {
+   "languages_code": "en-US",
+   "seo_title": "Sample home page | Sample site name",
+   "seo_description": "Sample description of the home page for search results and sharing, supplied by the owner.",
+   "share_title": "",
+   "share_description": "",
+   "hero_eyebrow": "Sample eyebrow, supplied by the owner",
+   "hero_title": "Sample headline, supplied by the owner.",
+   "hero_intro": "Sample introduction, supplied by the owner: a sentence or two on what the site is for.",
+   "hero_image_alt": "Sample picture: abstract shapes in the site's colors.",
+   "hero_cta": {
+    "label": "See the work"
+   },
+   "hero_secondary_label": "Sample documents",
+   "logos_title": "Sample logos, supplied by the owner with each organization's permission",
+   "logos_items": [
+    {
+     "logo_alt": "Sample logo 1, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 2, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 3, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 4, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 5, supplied by the owner"
+    },
+    {
+     "logo_alt": "Sample logo 6, supplied by the owner"
+    }
+   ],
+   "features_title": "Sample features, supplied by the owner",
+   "features_intro": "Sample introduction to the features, supplied by the owner.",
+   "features_items": [
+    {
+     "title": "Sample feature one",
+     "body": "Sample description of feature one, supplied by the owner: a sentence or two on what it does and who it is for.",
+     "image_alt": "Sample picture for feature one: abstract shapes in the site's colors."
+    },
+    {
+     "title": "Sample feature two",
+     "body": "Sample description of feature two, supplied by the owner: a sentence or two on what it does and who it is for.",
+     "image_alt": "Sample picture for feature two: abstract shapes in the site's colors."
+    },
+    {
+     "title": "Sample feature three",
+     "body": "Sample description of feature three, supplied by the owner: a sentence or two on what it does and who it is for.",
+     "image_alt": "Sample picture for feature three: abstract shapes in the site's colors."
+    }
+   ],
+   "work_title": "Selected work",
+   "work_link_label": "All work",
+   "testimonials_title": "Sample testimonials",
+   "testimonials_note": "Sample quotes, supplied by the owner with each person's permission to publish them.",
+   "testimonials_items": [
+    {
+     "quote": "Sample quote one, supplied by the owner with the person's permission to publish it.",
+     "name": "Sample customer",
+     "role": "Sample role, supplied by the owner"
+    },
+    {
+     "quote": "Sample quote two, supplied by the owner with the person's permission to publish it.",
+     "name": "Sample customer",
+     "role": "Sample role, supplied by the owner"
+    },
+    {
+     "quote": "Sample quote three, supplied by the owner with the person's permission to publish it.",
+     "name": "Sample customer",
+     "role": "Sample role, supplied by the owner"
+    }
+   ],
+   "pricing_title": "Sample pricing",
+   "pricing_intro": "Sample introduction to the plans, supplied by the owner.",
+   "pricing_note": "Sample prices, supplied by the owner. No plan or price on this page is real.",
+   "pricing_plans": [
+    {
+     "name": "Sample plan one",
+     "price": "Sample price",
+     "period": "per sample period",
+     "summary": "Sample summary of plan one, supplied by the owner.",
+     "features": [
+      "Sample inclusion one, supplied by the owner",
+      "Sample inclusion two, supplied by the owner"
+     ],
+     "cta_label": "Ask about sample plan one"
+    },
+    {
+     "name": "Sample plan two",
+     "price": "Sample price",
+     "period": "per sample period",
+     "summary": "Sample summary of plan two, supplied by the owner.",
+     "features": [
+      "Sample inclusion one, supplied by the owner",
+      "Sample inclusion two, supplied by the owner",
+      "Sample inclusion three, supplied by the owner"
+     ],
+     "cta_label": "Ask about sample plan two"
+    },
+    {
+     "name": "Sample plan three",
+     "price": "Sample price",
+     "period": "per sample period",
+     "summary": "Sample summary of plan three, supplied by the owner.",
+     "features": [
+      "Sample inclusion one, supplied by the owner",
+      "Sample inclusion two, supplied by the owner",
+      "Sample inclusion three, supplied by the owner",
+      "Sample inclusion four, supplied by the owner"
+     ],
+     "cta_label": "Ask about sample plan three"
+    }
+   ],
+   "journal_title": "From the journal",
+   "journal_link_label": "All posts",
+   "faq_title": "Questions",
+   "faq_items": [
+    {
+     "question": "Sample question one, supplied by the owner?",
+     "answer": "Sample answer one, supplied by the owner."
+    },
+    {
+     "question": "Sample question two, supplied by the owner?",
+     "answer": "Sample answer two, supplied by the owner."
+    },
+    {
+     "question": "Sample question three, supplied by the owner?",
+     "answer": "Sample answer three, supplied by the owner."
+    },
+    {
+     "question": "Sample question four, supplied by the owner?",
+     "answer": "Sample answer four, supplied by the owner."
+    }
+   ],
+   "cta_title": "Sample call to action, supplied by the owner.",
+   "cta_intro": "Sample sentence on what happens next, supplied by the owner.",
+   "cta_primary": {
+    "label": "Get in touch"
+   },
+   "cta_secondary": {
+    "label": "See the sample landing page"
+   }
+  },
+  {
+   "languages_code": "en-GB",
+   "seo_title": "Sample UK home page | Sample site name",
+   "seo_description": "Sample UK description of the home page for search results and sharing, supplied by the owner (a sample translation).",
+   "hero_eyebrow": "Sample UK eyebrow, supplied by the owner (a sample translation)",
+   "hero_title": "Sample UK headline, supplied by the owner.",
+   "hero_intro": "Sample UK introduction, supplied by the owner: a sample translation of the US words, in UK spelling.",
+   "hero_image_alt": "Sample picture: abstract shapes in the site's colours.",
+   "logos_title": "Sample logos, supplied by the owner with each organisation's permission",
+   "faq_items": [
+    {
+     "question": "Sample UK question one, supplied by the owner (a sample translation)?"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+# The review build for Neudesk (docs/kit/03-neudesk.md section 8; neudesk.json's build.workflow names this file). On
+# every push to main and to Neudesk's branches (never neudesk/nue/**, whose builds Neudesk refuses): the
+# production build plus Neudesk's keys and manifest, framed only by Neudesk's app, with the consent scan, page
+# pictures and, on main, lab page speeds, handed to Neudesk with GitHub's own OIDC token. No secret is stored.
+# Neudesk shows main's build as the site, neudesk/staging's as Staging, and keeps the others as versions. The hand-over
+# runs in this file, never in a reusable workflow, and never on pull_request.
+# Runs from the first push: until the repository is connected the hand-over says so and passes. Once it's connected,
+# Neudesk asks for the first build itself (repository_dispatch, neudesk-build), so nothing is set or pressed
+# (docs/kit/03-neudesk.md section 12).
+name: Neudesk review build
+
+on:
+  push:
+    branches: [main, "neudesk/**", "!neudesk/nue/**"]
+  repository_dispatch:   # Neudesk asks for the site's first build once it's connected (Neudesk's site guide 8.6)
+    types: [neudesk-build]
+  workflow_dispatch:   # send a build again by hand
+
+concurrency:
+  group: neudesk-review-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write   # GitHub's OIDC token, which proves to Neudesk this repository, workflow, branch and commit
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  NEUDESK_ORIGIN: https://next.neudesk.app
+
+jobs:
+  handover:
+    name: Review build to Neudesk
+    # Playwright has no browser for ubuntu-latest (26.04) yet: stay on 24.04 until it does (Neudesk's site guide 7.6)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Review build (production's, framed only by Neudesk's app, with Neudesk's keys and manifest)
+        run: npm run build:review
+      - name: Every key points at a value
+        run: npm run check:neudesk
+      - name: Production build (the consent scan reads its pages)
+        run: npm run build
+      # Pictures and page speeds are optional for Neudesk: either may fail without stopping the hand-over.
+      - name: Browser for the consent scan, pictures and page speeds
+        continue-on-error: true
+        run: npx playwright install --with-deps --only-shell chromium
+      # Neudesk's consent scan (its site guide 16.9), after both builds and before the hand-over, so the review build
+      # carries /__neudesk/consent-scan.json: Neudesk keeps it and refuses at publish a consent file it refuses. A
+      # refusal here never holds the hand-over back (CI stops the pull request instead).
+      - name: "The consent scan: what each page loads and stores, under each location rule and with GPC"
+        continue-on-error: true
+        timeout-minutes: 8
+        run: npm run consent:scan
+      - name: Page pictures (the top of each page at 1440 x 900, /__neudesk/pictures/)
+        continue-on-error: true
+        timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over (the job has 20)
+        run: npx neudesk pictures dist-review
+      - name: Page speeds, lab results on main only (Lighthouse on four pages, /__neudesk/speed.json)
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over (the job has 20)
+        # The review build's first four pages in the site's own order (its manifest), so the list follows the site's pages.
+        run: npx neudesk speed dist-review $(node -e 'console.log(require("./dist-review/__neudesk/manifest.json").pages.slice(0, 4).map(p => p.path).join(" "))')
+      - name: Hand the build to Neudesk
+        run: npx neudesk handover dist-review

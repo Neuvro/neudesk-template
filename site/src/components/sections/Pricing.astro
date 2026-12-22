@@ -1,0 +1,38 @@
+---
+// Pricing, in two named variants: "cards" (one column on phones, two from 640, three from 1024) and "rows" (a plan per
+// row: stacked on phones, two columns from 640, four from 1024). Every plan and price is sample content, and the
+// section says so under them. Each plan's button takes its named style from content.
+import SectionHead from "../ui/SectionHead.astro";
+import Action from "../ui/Action.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import type { pricingView } from "../../lib/content";
+interface Props { view: ReturnType<typeof pricingView>; variant: "cards" | "rows" }
+const { view: v, variant } = Astro.props;
+const cards = variant === "cards";
+---
+<section class="wrap section flex flex-col gap-48" aria-labelledby="pricing-title" data-section="pricing" data-variant={variant}>
+  <SectionHead id="pricing-title" title={v.title} intro={v.intro} />
+  <ul class:list={cards ? "grid gap-24 sm:grid-cols-2 md:grid-cols-3" : "flex flex-col"} data-reveal-list>
+    {v.plans.map(p => (
+      <li class:list={cards ? "flex flex-col gap-24 rounded-lg bg-surface p-32" : "grid gap-24 border-t border-line py-32 sm:grid-cols-2 md:grid-cols-12 md:items-center md:gap-32"}>
+        <div class:list={["flex flex-col gap-8", !cards && "md:col-span-3"]}>
+          <h3 class="text-lead" {...nd(p.name.key)}>{p.name.value}</h3>
+          <p class="text-fg-muted" {...nd(p.summary.key)}>{p.summary.value}</p>
+        </div>
+        <p class:list={["flex flex-col gap-4", !cards && "md:col-span-3"]}>
+          <span class="text-h2" {...nd(p.price.key)}>{p.price.value}</span>
+          <span class="text-label text-fg-muted" {...nd(p.period.key)}>{p.period.value}</span>
+        </p>
+        <ul class:list={["flex flex-col gap-8", !cards && "md:col-span-3"]}>
+          {p.features.map(f => (
+            <li class="flex items-baseline gap-12"><span class="size-8 shrink-0 rounded-pill bg-accent" aria-hidden="true"></span><span {...nd(f.key)}>{f.value}</span></li>
+          ))}
+        </ul>
+        <div class:list={cards ? "mt-auto" : "md:col-span-3 md:justify-self-end"}>
+          <Action action={p.action} />
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="max-w-prose text-label text-fg-muted" data-reveal {...nd(v.note.key)}>{v.note.value}</p>
+</section>

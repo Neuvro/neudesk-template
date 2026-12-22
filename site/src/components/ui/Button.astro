@@ -1,0 +1,17 @@
+---
+// Button, in one of its two named styles, chosen in content (`style`): "style-1" (Button style 1, filled) or "style-2"
+// (Button style 2, outlined). A link when it has an href, otherwise a button. Its words come from content; `nd` carries
+// its Neudesk keys (the words' and, for a declared link, the target's). Any other attribute goes on the element as given.
+import type { HTMLAttributes } from "astro/types";
+import type { ButtonStyle } from "../../lib/schema";
+type Props = (HTMLAttributes<"a"> | HTMLAttributes<"button">) & { href?: string; variant?: ButtonStyle; nd?: Record<string, string> };
+const { href, variant = "style-1", nd = {}, class: extra, ...rest } = Astro.props;
+const look = {
+  "style-1": "bg-accent text-on-accent hover:bg-fg active:bg-fg-muted",
+  "style-2": "border border-fg text-fg hover:bg-fg hover:text-bg active:bg-fg-muted active:text-bg",
+}[variant];
+const cls = ["btn text-label", look, extra];
+---
+{href
+  ? <a class:list={cls} href={href} {...rest as HTMLAttributes<"a">} {...nd}><slot /></a>
+  : <button class:list={cls} {...{ type: "button", ...rest } as HTMLAttributes<"button">} {...nd}><slot /></button>}

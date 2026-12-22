@@ -1,0 +1,35 @@
+---
+// A card that links to a detail page: its picture, an optional line above the title (a kind, a date), the title and a
+// summary. Each value keeps its Neudesk key; the whole card is the link, its title the link's words.
+import { Image } from "astro:assets";
+import { image } from "../../lib/images";
+import { nd } from "@neudesk-app/astro/runtime";
+interface Props {
+  href: string;
+  title: { value: string; key: string };
+  summary: { value: string; key: string };
+  cover: { file: string; alt: string; key: string };
+  eyebrow?: { value: string; key: string }[];
+}
+const { href, title, summary, cover, eyebrow = [] } = Astro.props;
+---
+<a class="card group flex flex-col gap-16" href={href}>
+  <span class="card-picture block overflow-hidden rounded-lg bg-surface">
+    <Image class="aspect-video w-full object-cover" src={image(cover.file)} alt={cover.alt} width={800} {...nd(cover.key, "image")} />
+  </span>
+  {eyebrow.length > 0 && (
+    <span class="flex gap-12 text-label text-fg-muted">{eyebrow.map(e => <span {...nd(e.key)}>{e.value}</span>)}</span>
+  )}
+  <span class="text-lead link" {...nd(title.key, "link")}>{title.value}</span>
+  <span class="text-fg-muted" {...nd(summary.key)}>{summary.value}</span>
+</a>
+<style>
+  .card-picture { transition: translate var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+  .card:hover .card-picture { box-shadow: var(--shadow-raised); }
+  .card:hover .link { text-decoration-color: currentColor; }
+  .card:active .card-picture { box-shadow: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover .card-picture { translate: 0 calc(var(--spacing-4) * -1); }
+    .card:active .card-picture { translate: 0 0; }
+  }
+</style>

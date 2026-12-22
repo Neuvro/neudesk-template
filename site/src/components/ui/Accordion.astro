@@ -1,0 +1,49 @@
+---
+// Accordion (a building block, docs/kit/05-components.md section 4): each item a title that opens and closes its
+// words. The browser's own <details> and <summary>: it works without JavaScript, by keyboard (Enter and Space), and
+// the browser's find in page opens a closed item. With `single`, opening one closes the others (`name`). The site's
+// script (src/scripts/parts/details.ts) eases each item's height from wherever it is (interruptible), fades the words
+// in a beat after, turns the mark, and moves between titles with the arrow keys, Home and End. At once under reduced
+// motion.
+import { nd } from "@neudesk-app/astro/runtime";
+import { idOf } from "../../lib/content";
+interface Props {
+  /** The items, in order: each its title and its words, with their keys. */
+  items: { title: { value: string; key: string }; body: { value: string; key: string } }[];
+  /** Only one item open at a time. */
+  single?: boolean;
+  /** The titles' heading level. */
+  heading?: "h2" | "h3" | "h4";
+}
+const { items, single = false, heading: H = "h3" } = Astro.props;
+const group = items[0] ? idOf(items[0].title.key) : undefined;
+---
+<div class="kit-accordion flex flex-col" data-kit-accordion>
+  {items.map(it => (
+    <details class="kit-item border-t border-line" name={single ? group : undefined}>
+      <summary class="kit-summary flex min-h-48 items-center justify-between gap-24 py-24 text-start text-lead">
+        <H class="kit-summary-title" {...nd(it.title.key)}>{it.title.value}</H>
+        <span class="kit-mark" aria-hidden="true"></span>
+      </summary>
+      <div data-details-body>
+        <p class="max-w-prose pb-24 text-fg-muted" {...nd(it.body.key)}>{it.body.value}</p>
+      </div>
+    </details>
+  ))}
+</div>
+<style>
+  .kit-summary { cursor: pointer; list-style: none; transition: color var(--dur-fast) var(--ease-out); }
+  .kit-summary::-webkit-details-marker { display: none; }
+  .kit-summary:hover { color: var(--color-accent); }
+  .kit-summary:active { color: var(--color-fg-muted); }
+  .kit-summary-title { font: inherit; }
+  /* A plus that turns into a minus: two bars, the upright one turning flat as the item opens. */
+  .kit-mark { position: relative; flex-shrink: 0; inline-size: var(--spacing-16); block-size: var(--spacing-16); }
+  .kit-mark::before, .kit-mark::after {
+    content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(50% - var(--spacing-2) / 2);
+    block-size: var(--spacing-2); background: currentColor; transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .kit-mark::after { transform: rotate(90deg); }
+  .kit-item[open]:not([data-state="closed"]) .kit-mark::after { transform: rotate(0deg); }
+  @media (prefers-reduced-motion: reduce) { .kit-mark::after { transition: none; } }
+</style>

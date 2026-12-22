@@ -1,0 +1,65 @@
+---
+// Carousel (a building block, docs/kit/05-components.md section 4): one slide at a time, Previous and Next sliding to
+// the others. Without JavaScript (and on Neudesk's still canvas) the slides are a row that scrolls sideways and snaps,
+// every slide reachable, no buttons. The site's script (src/scripts/parts/kit-carousel.ts) mounts Neudesk's `carousel`
+// part with the site's motion: the track slides from wherever it is, past the last back to the first, slides out of
+// view are inert, the position ("2 of 3") is announced and crossfades, the arrow keys work inside it. Nothing moves by
+// itself unless `autoplay` is set: then a slide stays motion.duration.dwell, Pause stops it (WCAG 2.2.2), the pointer
+// over it or focus inside holds it, and it never plays under reduced motion or off screen. Its buttons' and names'
+// words: globals/site.json `ui`. In the review build it is a state (Neudesk's site guide 7.10), one option per slide
+// (`s1`, `s2`, ...), so Neudesk's Editor can show any slide on its canvas.
+import Button from "./Button.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import { fill, idOf, uiView } from "../../lib/content";
+import { ndState } from "@neudesk-app/astro/runtime";
+interface Props {
+  /** The carousel's name, read by assistive technology, with its key. */
+  label: { value: string; key: string };
+  /** The slides, in order: each its title and its words, with their keys. */
+  items: { title: { value: string; key: string }; body: { value: string; key: string } }[];
+  /** Plays by itself, one slide every motion.duration.dwell, with Pause. Off unless set. */
+  autoplay?: boolean;
+  /** The ids' start; made from the label's key when left out. */
+  id?: string;
+}
+const { label, items, autoplay = false, id = idOf(label.key) } = Astro.props;
+const ui = uiView();
+const count = items.length;
+const position = (i: number) => fill(ui.slidePosition.value, { n: i + 1, count });
+---
+<div class="kit-carousel flex flex-col gap-24" role="region" aria-roledescription={ui.carousel.value} aria-label={label.value}
+  data-kit-carousel data-autoplay={autoplay ? "" : undefined} {...ndState(id.slice(0, 40).replace(/-+$/, ""), items.map((_, i) => `s${i + 1}`), { kind: "carousel" })}>
+  <div class="kit-carousel-window rounded-lg" tabindex="0" data-carousel-window>
+    <div class="kit-carousel-track flex gap-24" id={`${id}-slides`} data-carousel-track>
+      {items.map((it, i) => (
+        <div class="kit-slide w-full shrink-0" role="group" aria-roledescription={ui.slide.value} aria-label={position(i)} data-slide>
+          <div class="flex h-full flex-col gap-16 rounded-lg bg-surface p-32 sm:p-48">
+            <h3 class="text-lead" {...nd(it.title.key)}>{it.title.value}</h3>
+            <p class="max-w-prose text-fg-muted" {...nd(it.body.key)}>{it.body.value}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="kit-carousel-controls flex flex-wrap items-center justify-between gap-16">
+    <p class="text-label text-fg-muted" aria-live="polite" data-carousel-status data-template={ui.slidePosition.value}>{position(0)}</p>
+    <div class="flex flex-wrap gap-8">
+      {autoplay && (
+        <Button variant="style-2" class="kit-carousel-toggle" data-carousel-toggle data-pause={ui.slidesPause.value} data-play={ui.slidesPlay.value}>
+          <span data-carousel-label>{ui.slidesPause.value}</span>
+        </Button>
+      )}
+      <Button variant="style-2" aria-controls={`${id}-slides`} data-carousel-prev nd={nd(ui.previous.key)}>{ui.previous.value}</Button>
+      <Button variant="style-2" aria-controls={`${id}-slides`} data-carousel-next nd={nd(ui.next.key)}>{ui.next.value}</Button>
+    </div>
+  </div>
+</div>
+<style>
+  /* Without the script: a row that scrolls sideways and snaps to each slide; no buttons, nothing announced. */
+  .kit-carousel-window { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .kit-slide { scroll-snap-align: start; }
+  .kit-carousel-controls { display: none; }
+  /* With it: one slide in the window, moved by the track; the buttons shown. */
+  :global(.js) .kit-carousel-window { overflow: hidden; scroll-snap-type: none; }
+  :global(.js) .kit-carousel-controls { display: flex; }
+</style>

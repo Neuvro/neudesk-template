@@ -1,0 +1,16 @@
+---
+// The home page, in each region: its sections, in the order pages/home.json lists them.
+import Base from "../../layouts/Base.astro";
+import Sections from "../../components/sections/Sections.astro";
+import { pagesIn, site, metaOf, localPath, REGIONS, regionParam, type Region } from "../../lib/content";
+import { websiteLd } from "@neudesk-app/astro/runtime";
+export function getStaticPaths() {
+  return REGIONS.map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const { home } = pagesIn(region);
+---
+<Base meta={metaOf(home)} path="/" region={region} ref="home"
+  jsonLd={websiteLd({ name: site.data.name, url: new URL(localPath("/", region), Astro.site).href, description: home.data.seo_description, lang: region.language })}>
+  <Sections page={home} region={region} />
+</Base>

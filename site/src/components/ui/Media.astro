@@ -1,0 +1,55 @@
+---
+// Media: one field that shows a picture or a video (guide 11.13; the field is named in neudesk.json's `media.video`).
+// A picture is Astro's Image, as before. A video is a <video> from media.dir with the value's options: muted and inline
+// whenever it plays by itself, its poster first, `start` and `end` as the media fragment, `fit` and `focus` as
+// object-fit and object-position. A `fade` above 0 is a seamless loop: a second copy of the video, crossfading at the
+// seam (../../scripts/parts/film.ts). It never starts itself for someone who asks for less motion (the poster shows, with
+// Play), and a video that plays by itself without the browser's controls has a Pause button (WCAG 2.2.2). The field's
+// key is on the element holding it, kind `image`, so Neudesk's editor finds the picture or the video there.
+import { Image, getImage } from "astro:assets";
+import { image } from "../../lib/images";
+import { isVideo, video } from "../../lib/videos";
+import { nd } from "@neudesk-app/astro/runtime";
+import { uiView, type Media } from "../../lib/content";
+interface Props { media: Media; class?: string; width?: number; loading?: "eager" | "lazy" }
+const { media: m, class: cls, width = 1600, loading = "lazy" } = Astro.props;
+const o = m.options;
+const fit = o?.fit === "contain" ? "object-contain" : "object-cover";
+const focus = o && o.focus !== "50% 50%" ? o.focus : undefined;
+const film = isVideo(m.file);
+const ui = uiView();
+const poster = film && o?.poster ? (await getImage({ src: image(o.poster), width })).src : undefined;
+const autoplay = !!o?.autoplay;
+const fade = o && o.loop && o.fade > 0 ? o.fade : 0;
+const trim = o && (o.start > 0 || o.end > 0) ? `#t=${o.start}${o.end > 0 ? `,${o.end}` : ""}` : "";
+const src = film ? `${video(m.file)}${trim}` : "";
+const own = film ? { autoplay: false, muted: autoplay || !!o?.muted, playsinline: autoplay || o?.inline !== false, controls: !!o?.controls } : null;
+// Pause for anything that moves by itself without the browser's own controls.
+const pause = film && autoplay && !o?.controls;
+---
+{film ? (
+  <div class:list={["film relative overflow-hidden", cls]} data-film data-autoplay={autoplay ? "" : undefined} data-loop={o?.loop ? "" : undefined}
+    data-fade={fade || undefined} data-start={o?.start || undefined} data-end={o?.end || undefined} data-focus={focus} {...nd(m.key, "image")}>
+    <video class:list={["film-video size-full", fit]} src={src} poster={poster} preload="metadata" aria-label={m.alt || undefined}
+      muted={own!.muted} playsinline={own!.playsinline} controls={own!.controls} loop={!!o?.loop && !fade && !o?.end} data-film-video></video>
+    {fade > 0 && (
+      <video class:list={["film-video film-twin absolute inset-0 size-full", fit]} src={src} preload="none" aria-hidden="true" tabindex="-1"
+        muted playsinline data-film-twin></video>
+    )}
+    {pause && (
+      <button type="button" class="film-toggle btn text-label absolute bottom-16 left-16 bg-bg text-fg" aria-pressed="false" data-film-toggle
+        data-pause={ui.filmPause.value} data-play={ui.filmPlay.value}>
+        <span data-film-label>{ui.filmPause.value}</span>
+      </button>
+    )}
+  </div>
+) : (
+  <Image class:list={[fit, cls]} src={image(m.file)} alt={m.alt} width={width} loading={loading} data-focus={focus} {...nd(m.key, "image")} />
+)}
+<style>
+  /* The twin waits under the film, unseen, until the seam; its fade is the value's own length (set by the script). */
+  .film-twin { opacity: 0; pointer-events: none; transition-property: opacity; transition-timing-function: linear; }
+  .film-twin[data-on] { opacity: 1; }
+  .film-toggle { display: none; }
+  :global(.js) .film-toggle { display: inline-flex; }
+</style>

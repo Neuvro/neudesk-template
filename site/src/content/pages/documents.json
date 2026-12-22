@@ -1,0 +1,21 @@
+{
+ "seo_title": "Sample documents page | Sample site name",
+ "seo_description": "Sample description of the documents page for search results and sharing, supplied by the owner.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": {
+  "file": null
+ },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "hidden": false,
+ "title": "Documents",
+ "intro": "Sample introduction to the documents, supplied by the owner.",
+ "category_labels": {
+  "report": "Report",
+  "guide": "Guide"
+ },
+ "download_label": "Download",
+ "empty_text": "Sample text for when there are no documents yet, supplied by the owner."
+}

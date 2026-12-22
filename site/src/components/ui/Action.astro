@@ -1,0 +1,11 @@
+---
+// A link that looks like a button, from a content view (src/lib/content.ts `Action`): its words, where it goes, the
+// key of its link's field (declared in neudesk.json, so Neudesk may change where it goes) and its named style, whose key
+// it marks in the review build (`ndStyle`), so Neudesk's editor offers the style beside the button's words and link.
+import Button from "./Button.astro";
+import type { Action } from "../../lib/content";
+import { nd, ndLink, ndStyle } from "@neudesk-app/astro/runtime";
+interface Props { action: Action; class?: string }
+const { action: a, class: extra } = Astro.props;
+---
+<Button href={a.href} variant={a.style} class={extra} nd={{ ...ndLink(a.linkKey), ...nd(a.label.key, "link"), ...ndStyle(a.styleKey) }}>{a.label.value}</Button>

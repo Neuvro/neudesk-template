@@ -1,0 +1,57 @@
+---
+// Tabs (a building block, docs/kit/05-components.md section 4): each item's title a tab, its words the tab's panel,
+// one panel at a time. Without JavaScript (and on Neudesk's still canvas) it reads stacked: every panel shown under its
+// own title, the tab row not drawn. The site's script (src/scripts/parts/kit-tabs.ts) makes the panels tab panels and
+// mounts Neudesk's `tabs` part with the site's motion: the highlight slides, the panels crossfade, the box eases to
+// the new height, from wherever they are; arrow keys, Home and End move between tabs (roles tablist, tab, tabpanel).
+// At once under reduced motion.
+import { nd } from "@neudesk-app/astro/runtime";
+import { idOf } from "../../lib/content";
+interface Props {
+  /** The tabs' name, read by assistive technology (the tab row's label), with its key. */
+  label: { value: string; key: string };
+  /** The tabs, in order: each its title (the tab) and its words (the panel), with their keys. */
+  items: { title: { value: string; key: string }; body: { value: string; key: string } }[];
+  /** The ids' start; made from the label's key when left out. */
+  id?: string;
+}
+const { label, items, id = idOf(label.key) } = Astro.props;
+---
+<div class="kit-tabs flex flex-col gap-32" data-kit-tabs>
+  <div class="kit-tab-bar relative">
+    <div role="tablist" aria-label={label.value} class="flex flex-wrap gap-x-8">
+      {items.map((it, i) => (
+        <button type="button" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1} class="kit-tab min-h-48 px-16 text-label" {...nd(it.title.key)}>{it.title.value}</button>
+      ))}
+    </div>
+    <span class="kit-tab-indicator" aria-hidden="true" data-tab-indicator></span>
+  </div>
+  <div class="kit-tab-panels flex flex-col gap-32" data-tab-panels>
+    {items.map((it, i) => (
+      <div id={`${id}-panel-${i}`} class="flex flex-col gap-12" data-kit-panel>
+        <h3 class="kit-tab-title text-lead" {...nd(it.title.key)}>{it.title.value}</h3>
+        <p class="max-w-prose text-fg-muted" {...nd(it.body.key)}>{it.body.value}</p>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  /* Stacked until the script runs: every panel with its title, no tab row. */
+  .kit-tab-bar { display: none; }
+  :global(.js) .kit-tab-bar { display: block; }
+  :global(.js) .kit-tab-title { display: none; }
+  /* With the script: one panel at a time, the panels sharing one place so the old and the new crossfade over each other. */
+  :global(.js) .kit-tab-panels { display: grid; }
+  :global(.js) .kit-tab-panels > * { grid-area: 1 / 1; }
+  :global(.js) .kit-tabs:not([data-ready]) .kit-tab-panels > :not(:first-child) { visibility: hidden; }
+  /* A hairline under the row, the chosen tab's highlight on it (moved and scaled by the script). */
+  .kit-tab-bar { box-shadow: inset 0 calc(var(--spacing-2) / -2) 0 var(--color-line); }
+  .kit-tab { color: var(--color-fg-muted); transition: color var(--dur-fast) var(--ease-out); }
+  .kit-tab:hover, .kit-tab[aria-selected="true"] { color: var(--color-fg); }
+  .kit-tab:active { color: var(--color-fg-muted); }
+  .kit-tab-indicator {
+    position: absolute; inset-inline-start: 0; inset-block-end: 0; inline-size: var(--spacing-16); block-size: var(--spacing-2);
+    background: var(--color-fg); transform-origin: left center;
+  }
+</style>

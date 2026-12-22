@@ -1,0 +1,38 @@
+---
+// The cookie policy's part the consent file draws (Neudesk's site guide 16.10), on the page the file names
+// (`policy.page`, the legal document at /legal/cookies/): with `policy.write` "own", the tables of every category,
+// service and cookie, after the site's own words (the legal document's body); with "neudesk", Neudesk's whole page
+// (each section's title and paragraphs, the tables under the categories, the button that reopens the banner after the
+// choices). `consentPolicy` (@neudesk-app/astro/consent) escapes every word; the markup is the site's, set in its type
+// and spacing here. The tables are always the file's current services and cookies: they change with each publish.
+import { consentPolicy } from "@neudesk-app/astro/consent";
+import { REVIEW } from "@neudesk-app/astro/runtime";
+import { consentRaw } from "../../lib/content";
+interface Props { language: string }
+const { language } = Astro.props;
+const html = consentPolicy(consentRaw, language, {
+  service: s => `<h4>${s.name}</h4>${s.purpose ? `<p>${s.purpose}</p>` : ""}${s.policy ? `<p><a class="link" href="${s.policy}" rel="noopener">${s.provider || s.name}</a></p>` : ""}${s.cookies}`,
+  table: t => (t.rows
+    ? `<table><thead><tr><th scope="col" class="border-t border-line">${t.head.name}</th><th scope="col" class="border-t border-line">${t.head.provider}</th><th scope="col" class="border-t border-line">${t.head.purpose}</th><th scope="col" class="border-t border-line">${t.head.duration}</th><th scope="col" class="border-t border-line">${t.head.party}</th></tr></thead><tbody>${t.rows}</tbody></table>`
+    : `<p>${t.none}</p>`),
+  row: r => `<tr><td class="border-t border-line">${r.name}</td><td class="border-t border-line">${r.provider}</td><td class="border-t border-line">${r.purpose}</td><td class="border-t border-line">${r.duration}</td><td class="border-t border-line">${r.party}</td></tr>`,
+  reopen: words => `<p><button type="button" class="link" data-consent-open${REVIEW ? ' data-nd-consent="reopen"' : ""}>${words}</button></p>`,
+});
+---
+<div class="cookie-policy max-w-prose" data-reveal set:html={html} />
+<style>
+  .cookie-policy :global(* + *) { margin-top: var(--spacing-16); }
+  .cookie-policy :global(h2), .cookie-policy :global(h3) {
+    margin-top: var(--spacing-40); font-size: var(--text-lead); line-height: var(--text-lead--line-height); font-weight: var(--text-h2--font-weight);
+  }
+  .cookie-policy :global(h4) { margin-top: var(--spacing-24); font-weight: var(--text-label--font-weight); }
+  .cookie-policy :global(table) {
+    inline-size: 100%; table-layout: fixed; border-collapse: collapse;
+    font-size: var(--text-label); line-height: var(--text-label--line-height); overflow-wrap: anywhere;
+  }
+  .cookie-policy :global(th), .cookie-policy :global(td) {
+    padding-block: var(--spacing-12); padding-inline-end: var(--spacing-12);
+    text-align: start; vertical-align: top;
+  }
+  .cookie-policy :global(th) { color: var(--color-fg-muted); font-weight: var(--text-label--font-weight); }
+</style>

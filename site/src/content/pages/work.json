@@ -1,0 +1,16 @@
+{
+ "seo_title": "Sample work page | Sample site name",
+ "seo_description": "Sample description of the work page for search results and sharing, supplied by the owner.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": {
+  "file": null
+ },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "hidden": false,
+ "title": "Work",
+ "intro": "Sample introduction to the work, supplied by the owner.",
+ "back_label": "All work"
+}

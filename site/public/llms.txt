@@ -1,0 +1,6 @@
+# Sample site name
+
+> Sample summary of the site for language models, supplied by the owner.
+
+- [Work](https://www.example.com/work/): sample description of the work, supplied by the owner.
+- [Journal](https://www.example.com/journal/): sample description of the journal, supplied by the owner.

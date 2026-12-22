@@ -1,0 +1,42 @@
+---
+// The documents in the downloads folder (neudesk.json `downloads`: public/files/, served as downloads by the build's
+// _headers). Neudesk's CMS adds a document as an item with its file; the page links each file as it is.
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/ui/PageHeader.astro";
+import Button from "../../../components/ui/Button.astro";
+import { pagesIn, documents, metaOf, keyAt, localPath, regionsOf, regionParam, type Region } from "../../../lib/content";
+import { collectionLd } from "@neudesk-app/astro/runtime";
+import { nd } from "@neudesk-app/astro/runtime";
+export function getStaticPaths() {
+  // Off the site (guide 6.9): no route in any build but the review build.
+  return regionsOf("documents").map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const { documentsPage } = pagesIn(region);
+const { data: d, key: k } = documentsPage;
+const abs = (p: string) => new URL(localPath(p, region), Astro.site).href;
+---
+<Base meta={metaOf(documentsPage)} path="/documents/" region={region} ref="documents"
+  jsonLd={collectionLd({ name: d.title, url: abs("/documents/"), description: d.intro, items: documents.map(x => ({ name: x.data.title, url: abs(x.href) })) })}>
+  <div class="wrap section flex flex-col gap-64">
+    <PageHeader title={{ value: d.title, key: k.title }} intro={{ value: d.intro, key: k.intro }} />
+    {documents.length === 0 && <p class="text-fg-muted" data-reveal {...nd(k.empty_text)}>{d.empty_text}</p>}
+    {documents.length > 0 && (
+      <ul class="flex flex-col" data-reveal-list>
+        {documents.map(x => (
+          <li class="flex flex-wrap items-center justify-between gap-16 border-t border-line py-24">
+            <div class="flex flex-col gap-8">
+              <span id={`document-${x.data.id}`} class="text-lead" {...nd(x.key("title"))}>{x.data.title}</span>
+              <span class="flex gap-12 text-label text-fg-muted">
+                <span {...nd(keyAt(documentsPage, `category_labels.${x.data.category}`))}>{d.category_labels[x.data.category]}</span>
+                <time datetime={x.data.date} {...nd(x.key("date"))}>{x.data.date}</time>
+              </span>
+            </div>
+            <Button href={x.href} variant="style-2" download aria-describedby={`document-${x.data.id}`}
+              nd={nd(k.download_label, "link")}>{d.download_label}</Button>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>

@@ -1,0 +1,98 @@
+# Production: every push to main (a merged pull request, Neudesk's publishes included) builds the site and deploys it to
+# Cloudflare Workers, behind Access until launch. The job declares its environment with the live address, so GitHub
+# records a deployment and Neudesk knows when a publish is live (docs/kit/03-neudesk.md section 9). The Worker and
+# database names come from site/wrangler.production.jsonc; the guard (scripts/guard.mjs) runs first.
+# Nothing runs until the repository variable CLOUDFLARE_ACCOUNT_ID is set (docs/kit/00-setup.md step 5).
+# Repository secrets: CLOUDFLARE_API_TOKEN (Workers Scripts, D1 and Access edit on the site's account),
+# ACCESS_ALLOWED_EMAILS (who may open the site before launch, comma-separated).
+# Repository variables: CLOUDFLARE_ACCOUNT_ID, LIVE_URL (the production address), ACCESS_TEAM_DOMAIN (the account's
+# Zero Trust team domain, <team>.cloudflareaccess.com), ACCESS_LOGIN_METHOD (optional; default onetimepin).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  deploy:
+    name: Deploy production
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # GitHub records each run as a deployment of this commit to production, with the live address: how Neudesk knows
+    # what's live (docs/kit/03-neudesk.md section 9).
+    environment:
+      name: production
+      url: ${{ vars.LIVE_URL }}
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: "Guard: names from the Worker's, behind Access, unindexed"
+        run: node ../scripts/guard.mjs
+      - name: "Guard: the token is set"
+        run: test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN isn't set on this repository"; exit 1; }
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build
+        run: npm run build
+      - name: The Worker's name
+        id: worker
+        run: node -e 'const t = require("fs").readFileSync("wrangler.production.jsonc", "utf8"); const n = /"name":\s*"([a-z0-9-]+)"/.exec(t)[1]; console.log(`name=${n}`); require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `name=${n}\naud=aud_${n.replace(/\W/g, "_")}\n`)'
+
+      - name: Access app (the allowed emails only, until launch)
+        id: access
+        run: npx neudesk access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKERS: ${{ steps.worker.outputs.name }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_LOGIN_METHOD: ${{ vars.ACCESS_LOGIN_METHOD || 'onetimepin' }}   # Cloudflare's emailed code only, unless set: never the team's other logins
+          ACCESS_POLICY_NAME: ${{ steps.worker.outputs.name }} reviewers
+          ACCESS_ALLOWED_EMAILS: ${{ secrets.ACCESS_ALLOWED_EMAILS }}
+
+      - name: Consent log database (EU) and migrations
+        run: |
+          set -o pipefail
+          npx neudesk d1 wrangler.production.jsonc wrangler.production.deploy.json
+          npx wrangler d1 migrations apply CONSENT_DB --remote -c wrangler.production.deploy.json | sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      # The first deploy has no Access app yet (the Worker doesn't exist until now): it deploys failing closed (403 to
+      # everyone) and the next run attaches Access.
+      - name: Deploy the production Worker
+        run: |
+          args=()
+          [ -n "$TEAM" ] && args+=(--var "ACCESS_TEAM_DOMAIN:$TEAM")
+          [ -n "$AUD" ] && args+=(--var "ACCESS_AUD:$AUD")
+          npx wrangler deploy -c wrangler.production.deploy.json "${args[@]}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TEAM: ${{ steps.access.outputs.team }}
+          AUD: ${{ steps.access.outputs[steps.worker.outputs.aud] }}

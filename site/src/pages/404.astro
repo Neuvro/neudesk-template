@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
+import { notFound, metaOf, PAGES } from "../lib/content";
+import { nd } from "@neudesk-app/astro/runtime";
+const { data: n, key: k } = notFound;
+---
+<Base meta={metaOf(notFound)} path="/404.html" regional={false}>
+  <div class="wrap section flex flex-col gap-40">
+    <PageHeader title={{ value: n.title, key: k.title }}>
+      <a class="link text-label" href={PAGES.home} data-reveal {...nd(k.back_label, "link")}>{n.back_label}</a>
+    </PageHeader>
+  </div>
+</Base>

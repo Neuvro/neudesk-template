@@ -1,0 +1,62 @@
+---
+// Logos, in two named variants: "marquee" (one row travelling without end, with a button that pauses it) and "grid"
+// (two columns on phones, three from 640, six from 1024). Each logo is a picture from media.dir with its alt text beside
+// it in content. The marquee repeats the set once, for a seamless loop; the copy is hidden from assistive technology
+// and carries no keys. Under reduced motion, or without its script, the marquee is the row of logos, wrapped, at rest.
+// The canvas in Neudesk's Editor is still, so the button is a state there (site guide 7.10): shown, its words can be
+// changed where they are. The button's label is keyed by the review build itself (@neudesk-app/astro), as its words are the value as it is.
+import { Image } from "astro:assets";
+import Button from "../ui/Button.astro";
+import { image } from "../../lib/images";
+import { nd, ndState } from "@neudesk-app/astro/runtime";
+import { uiView, type logosView } from "../../lib/content";
+interface Props { view: ReturnType<typeof logosView>; variant: "marquee" | "grid" }
+const { view: v, variant } = Astro.props;
+const ui = uiView();
+const tile = "flex items-center justify-center rounded-md bg-surface px-24 py-16";
+---
+<section class="wrap section flex flex-col gap-48" aria-labelledby="logos-title" data-section="logos" data-variant={variant}>
+  <h2 id="logos-title" class="max-w-prose text-label text-fg-muted" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+  {variant === "grid" && (
+    <ul class="grid grid-cols-2 gap-16 sm:grid-cols-3 md:grid-cols-6" data-reveal-list>
+      {v.items.map(l => (
+        <li class={tile}><Image class="w-full" src={image(l.file)} alt={l.alt} width={480} {...nd(l.key, "image")} /></li>
+      ))}
+    </ul>
+  )}
+  {variant === "marquee" && (
+    <div class="marquee flex flex-col items-start gap-24" data-marquee {...ndState("logos-button", ["hidden", "shown"], { kind: "other" })}>
+      <div class="marquee-window w-full" data-marquee-window>
+        <ul class="marquee-track flex flex-wrap gap-16" data-marquee-track data-reveal-list>
+          {v.items.map(l => (
+            <li class:list={[tile, "marquee-item"]} data-marquee-item><Image class="w-full" src={image(l.file)} alt={l.alt} width={480} {...nd(l.key, "image")} /></li>
+          ))}
+          {v.items.map((l, i) => (
+            <li class:list={[tile, "marquee-item"]} data-marquee-item data-marquee-copy={i === 0 ? "" : undefined} aria-hidden="true"><Image class="w-full" src={image(l.file)} alt="" width={480} /></li>
+          ))}
+        </ul>
+      </div>
+      <Button variant="style-2" class="marquee-toggle" aria-pressed="false" data-marquee-toggle data-reveal
+        data-pause={ui.marqueePause.value} data-play={ui.marqueePlay.value}>
+        <span data-marquee-label>{ui.marqueePause.value}</span>
+      </Button>
+    </div>
+  )}
+</section>
+<style>
+  /* The loop's layout only while its script runs with motion on: one row, wider than the window, the copy after it. */
+  .marquee-item { inline-size: calc(var(--spacing-160) + var(--spacing-48)); }
+  .marquee-track :global([aria-hidden="true"]) { display: none; }
+  .marquee :global(.marquee-toggle) { display: none; }
+  .marquee[data-button="shown"] :global(.marquee-toggle) { display: inline-flex; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The row fades out at both edges of the column instead of being cut there (a mask: alpha only). */
+    :global(.js) .marquee-window {
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, var(--color-fg) var(--spacing-64), var(--color-fg) calc(100% - var(--spacing-64)), transparent);
+    }
+    :global(.js) .marquee-track { flex-wrap: nowrap; inline-size: max-content; }
+    :global(.js) .marquee-track :global([aria-hidden="true"]) { display: flex; }
+    :global(.js) .marquee :global(.marquee-toggle) { display: inline-flex; }
+  }
+</style>

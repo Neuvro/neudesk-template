@@ -1,0 +1,141 @@
+{
+  "$schema": "./site/node_modules/@neudesk-app/cli/neudesk.schema.json",
+  "contract": 1,
+  "branches": { "production": "main", "staging": "neudesk/staging", "working": "neudesk/" },
+  "content": {
+    "root": "site/src/content",
+    "languages": { "rows": "translations", "code": "languages_code", "source": "en-US" },
+    "files": [
+      {
+        "path": "pages/home.json",
+        "kind": "page",
+        "fixed": ["sections.*.section", "sections.*.variant"],
+        "sections": [
+          {
+            "path": "sections", "key": "section", "item": "section", "min": 1, "max": 9, "once": true,
+            "allowed": ["hero", "logos", "features", "testimonials", "pricing", "faq", "cta"], "hidden": ["work", "journal"], "default": "features",
+            "catalog": {
+              "hero": { "label": "Hero", "description": "The page's opening: a heading, a line, a picture and its buttons", "sample": { "section": "hero", "variant": "split" } },
+              "logos": { "label": "Logos", "description": "A row of logos", "sample": { "section": "logos", "variant": "marquee" } },
+              "features": { "label": "Features", "description": "What's on offer, as cards", "sample": { "section": "features", "variant": "grid" } },
+              "testimonials": { "label": "Testimonials", "description": "What people say, in their own words", "sample": { "section": "testimonials", "variant": "carousel" } },
+              "pricing": { "label": "Pricing", "description": "The plans and what each costs", "sample": { "section": "pricing", "variant": "cards" } },
+              "faq": { "label": "Questions", "description": "Questions and their answers", "sample": { "section": "faq", "variant": "accordion" } },
+              "cta": { "label": "Call to action", "description": "A closing line and its buttons", "sample": { "section": "cta", "variant": "band" } }
+            }
+          }
+        ],
+        "lists": [{ "path": "faq_items", "min": 1, "max": 12, "item": "question" }],
+        "queries": [
+          {
+            "path": "journal_query", "collection": "posts", "label": "Latest posts", "sorts": ["newest", "oldest", "title"],
+            "count": { "min": 1, "max": 6 }, "filters": { "type": ["article", "release"] }, "featured": true
+          }
+        ],
+        "links": [
+          {
+            "path": "hero_cta.link", "form": "typed", "kind": "type", "target": "to",
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+          },
+          { "path": "hero_secondary_href", "form": "href" },
+          { "path": "pricing_href", "form": "href" },
+          { "path": "cta_primary.href", "form": "href" },
+          { "path": "cta_secondary.href", "form": "href" }
+        ]
+      },
+      {
+        "path": "pages/landing.json",
+        "kind": "page",
+        "fixed": ["sections.*.section", "sections.*.variant"],
+        "sections": [
+          {
+            "path": "sections", "key": "section", "item": "section", "min": 1, "max": 7, "once": true,
+            "allowed": ["hero", "logos", "features", "testimonials", "pricing", "faq", "cta"], "default": "features",
+            "catalog": {
+              "hero": { "label": "Hero", "description": "The page's opening: a heading, a line, a picture and its buttons", "sample": { "section": "hero", "variant": "split" } },
+              "logos": { "label": "Logos", "description": "A row of logos", "sample": { "section": "logos", "variant": "marquee" } },
+              "features": { "label": "Features", "description": "What's on offer, as cards", "sample": { "section": "features", "variant": "grid" } },
+              "testimonials": { "label": "Testimonials", "description": "What people say, in their own words", "sample": { "section": "testimonials", "variant": "carousel" } },
+              "pricing": { "label": "Pricing", "description": "The plans and what each costs", "sample": { "section": "pricing", "variant": "cards" } },
+              "faq": { "label": "Questions", "description": "Questions and their answers", "sample": { "section": "faq", "variant": "accordion" } },
+              "cta": { "label": "Call to action", "description": "A closing line and its buttons", "sample": { "section": "cta", "variant": "band" } }
+            }
+          }
+        ],
+        "lists": [{ "path": "faq_items", "min": 1, "max": 12, "item": "question" }],
+        "links": [
+          {
+            "path": "hero_cta.link", "form": "typed", "kind": "type", "target": "to",
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+          },
+          { "path": "hero_secondary_href", "form": "href" },
+          { "path": "pricing_href", "form": "href" },
+          { "path": "cta_primary.href", "form": "href" },
+          { "path": "cta_secondary.href", "form": "href" }
+        ]
+      },
+      { "path": "pages/*.json", "kind": "page" }
+    ],
+    "globals": [
+      { "path": "globals/site.json", "fixed": ["lang"] },
+      {
+        "path": "globals/navigation.json",
+        "links": [
+          {
+            "path": "items.*.link", "form": "typed", "kind": "type", "target": "to",
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+          }
+        ]
+      },
+      {
+        "path": "globals/footer.json",
+        "links": [
+          {
+            "path": "columns.*.links.*.link", "form": "typed", "kind": "type",
+            "kinds": {
+              "page": { "to": "page", "field": "page", "clears": ["anchor"] },
+              "legal": { "to": "collection:legal-documents", "field": "document", "by": "key" },
+              "external": { "to": "url", "field": "url" }
+            }
+          }
+        ]
+      }
+    ],
+    "collections": [
+      { "name": "posts", "path": "posts.json", "id": "id", "items": "neudesk" },
+      { "name": "projects", "path": "projects.json", "id": "id" },
+      { "name": "legal-documents", "path": "legal-documents.json", "id": "id" },
+      { "name": "documents", "path": "documents.json", "id": "id", "items": "neudesk" }
+    ]
+  },
+  "localization": { "regions": "site/src/config/regions.json", "overrides": "rows" },
+  "redirects": { "path": "site/src/content/redirects.json", "max": 1000 },
+  "consent": { "file": "site/src/content/consent.json" },
+  "shareImages": { "file": "site/src/content/share-images.json", "fonts": "site/src/assets/fonts/share", "tokens": "site/design/tokens.json" },
+  "styles": {
+    "button": {
+      "label": "Button", "values": ["style-1", "style-2"], "names": "pages/system.json#button_names",
+      "fields": ["pages/*.json#*.style", "pages/*.json#*_style"]
+    }
+  },
+  "media": { "dir": "site/src/assets/img", "reference": "file", "maxMb": 15, "video": { "types": ["mp4", "webm"], "fields": ["pages/*.json#hero_image"] } },
+  "downloads": [
+    { "name": "documents", "dir": "site/public/files", "types": ["pdf"], "maxMb": 15, "collection": "documents", "field": "file" }
+  ],
+  "locks": [
+    { "id": "legal", "keys": "legal-documents@*#*", "reason": "Sample: legal documents change through the owner's legal team, each change signed off by another of its members", "delegate": true },
+    { "keys": "legal-documents@*#slug", "reason": "Sample: links outside the site point at these addresses" },
+    { "keys": "legal-documents@*#key", "reason": "The site's links name legal documents by these keys" },
+    { "keys": "legal-documents@1#status", "reason": "Sample: a document the owner's contracts cite stays published" },
+    { "id": "documents", "keys": "documents@*#*", "reason": "Sample: documents change through the owner's finance team, each change signed off by another of its members", "delegate": true },
+    { "id": "releases", "keys": "posts@*#*", "where": { "field": "type", "equals": "release" }, "reason": "Sample: releases are published exactly as issued" },
+    { "keys": "posts@*#type", "reason": "A post's type is set by the site" }
+  ],
+  "build": { "workflow": ".github/workflows/neudesk-review.yml" },
+  "siteFiles": {
+    "robots": "site/public/robots.txt",
+    "llms": "site/public/llms.txt",
+    "favicon": "site/public/favicon.svg",
+    "appleTouchIcon": "site/public/apple-touch-icon.png"
+  }
+}

@@ -1,0 +1,12 @@
+{
+ "seo_title": "Sample page-not-found title | Sample site name",
+ "seo_description": "Sample description of the page-not-found page, supplied by the owner, shown when an address has no page.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": {
+  "file": null
+ },
+ "share_image_alt": "",
+ "title": "Sample page-not-found message, supplied by the owner.",
+ "back_label": "Back to the home page"
+}

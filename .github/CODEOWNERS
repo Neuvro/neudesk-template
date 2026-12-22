@@ -1,0 +1,7 @@
+# Who reviews a change to this site. Empty until you name someone: GitHub ignores a name with no write access here.
+# Neudesk's publishes are pull requests too, so a line here that covers site/src/content/ makes each one wait for that
+# person's review on GitHub, where the production branch requires a review from code owners.
+#
+# Example, everything but the content:
+# *                     @your-github-name
+# /site/src/content/

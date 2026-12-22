@@ -1,0 +1,2 @@
+# The site's own redirects go here, one "from to status" rule a line. @neudesk-app/redirects (astro.config.mjs) adds
+# Neudesk's redirects (src/content/redirects.json) after them, between Neudesk's start and end lines, in every build.

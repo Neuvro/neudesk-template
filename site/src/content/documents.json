@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "id": 1,
+   "status": "published",
+   "title": "Sample document",
+   "date": "2026-11-01",
+   "category": "report",
+   "file": "sample-document-280c59a0.pdf"
+  }
+ ]
+}

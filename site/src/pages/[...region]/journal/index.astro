@@ -1,0 +1,30 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/ui/Card.astro";
+import PageHeader from "../../../components/ui/PageHeader.astro";
+import { pagesIn, posts, metaOf, keyAt, localPath, regionsOf, regionParam, type Region } from "../../../lib/content";
+import { collectionLd } from "@neudesk-app/astro/runtime";
+export function getStaticPaths() {
+  // Off the site (guide 6.9): no route in any build but the review build.
+  return regionsOf("journal").map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const { journal } = pagesIn(region);
+const { data: j, key: k } = journal;
+const abs = (p: string) => new URL(localPath(p, region), Astro.site).href;
+---
+<Base meta={metaOf(journal)} path="/journal/" region={region} ref="journal"
+  jsonLd={collectionLd({ name: j.title, url: abs("/journal/"), description: j.intro, items: posts.map(p => ({ name: p.data.title, url: abs(p.path) })) })}>
+  <div class="wrap section flex flex-col gap-64">
+    <PageHeader title={{ value: j.title, key: k.title }} intro={{ value: j.intro, key: k.intro }} />
+    <ul class="grid gap-48 md:grid-cols-3" data-reveal-list>
+      {posts.map(p => (
+        <li>
+          <Card href={localPath(p.path, region)} title={{ value: p.data.title, key: p.key("title") }} summary={{ value: p.data.summary, key: p.key("summary") }}
+            cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }}
+            eyebrow={[{ value: j.type_labels[p.data.type], key: keyAt(journal, `type_labels.${p.data.type}`) }, { value: p.data.date, key: p.key("date") }]} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

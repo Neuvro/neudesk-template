@@ -1,0 +1,16 @@
+---
+// Rich text from content (only the markup `richProblem` in @neudesk-app/astro allows), set in the site's type and spacing.
+import { nd } from "@neudesk-app/astro/runtime";
+/** `id` names the text in Neudesk's Layers and Content panel where it stands as a section of its own. */
+interface Props { html: string; ndKey: string; id?: string }
+const { html, ndKey, id } = Astro.props;
+---
+<div id={id} class="prose max-w-prose" data-reveal {...nd(ndKey, "rich")} set:html={html} />
+<style>
+  .prose :global(* + *) { margin-top: var(--spacing-16); }
+  .prose :global(h2), .prose :global(h3) { margin-top: var(--spacing-40); font-size: var(--text-lead); line-height: var(--text-lead--line-height); font-weight: var(--text-h2--font-weight); }
+  .prose :global(ul), .prose :global(ol) { padding-left: var(--spacing-24); list-style: revert; }
+  .prose :global(a) { text-decoration-line: underline; text-decoration-thickness: from-font; transition: color var(--dur-fast) var(--ease-out); }
+  .prose :global(a:hover) { color: var(--color-accent); }
+  .prose :global(a:active) { color: var(--color-fg-muted); }
+</style>

@@ -1,0 +1,20 @@
+{
+ "seo_title": "Sample journal page | Sample site name",
+ "seo_description": "Sample description of the journal page for search results and sharing, supplied by the owner.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": {
+  "file": null
+ },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "hidden": false,
+ "title": "Journal",
+ "intro": "Sample introduction to the journal, supplied by the owner.",
+ "type_labels": {
+  "article": "Article",
+  "release": "Release"
+ },
+ "back_label": "All posts"
+}

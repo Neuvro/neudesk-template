@@ -1,0 +1,107 @@
+{
+ "seo_title": "Sample design system | Sample site name",
+ "seo_description": "The template's design tokens, its button's two named styles and its building blocks, as the site's code uses them. Internal, not indexed.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": { "file": null },
+ "share_image_alt": "",
+ "seo_noindex": true,
+ "seo_canonical": "",
+ "title": "Design system",
+ "intro": "Every color, text style, space, radius, shadow and motion value the site uses, from design/tokens.json (the kit's sample values), and the components built from them.",
+ "colors_title": "Colors",
+ "contrast_label": "Contrast with the page",
+ "on_accent_label": "Text on the accent",
+ "type_title": "Text styles",
+ "type_sample": "Sample text, supplied by the owner",
+ "space_title": "Spacing",
+ "radius_title": "Corners",
+ "shadow_title": "Shadows",
+ "motion_title": "Motion",
+ "motion_intro": "Each duration with the out ease, and each ease over the slow duration. Play runs the dot across with that value.",
+ "play_label": "Play",
+ "values_title": "Staggers, distances, breakpoints and layout",
+ "components_title": "Button",
+ "components_intro": "One component in two named styles. Each button's style is chosen in content, in its style field.",
+ "button_names": { "style-1": "Button style 1", "style-2": "Button style 2" },
+ "button_sample": "Sample button",
+ "blocks_title": "Building blocks",
+ "blocks_intro": "The kit's interactive parts, each a component in src/components/ui: a dialog, a popover, tabs, an accordion and a carousel. Each works by keyboard, says what it is to assistive technology, and moves with the site's motion tokens (at once under reduced motion). The words are sample content.",
+ "dialog": {
+  "name": "Dialog",
+  "open": "Open the sample dialog",
+  "title": "Sample dialog",
+  "body": "Sample words in a dialog, supplied by the owner. Tab stays inside it; Escape, Close or a click outside closes it, and focus goes back to the button that opened it."
+ },
+ "popover": {
+  "name": "Popover",
+  "open": "Show the sample popover",
+  "body": "Sample words in a popover, supplied by the owner. Escape or a click outside closes it."
+ },
+ "tabs": {
+  "name": "Tabs",
+  "label": "Sample tabs",
+  "items": [
+   {
+    "title": "Sample tab one",
+    "body": "Sample words for tab one, supplied by the owner: a sentence or two."
+   },
+   {
+    "title": "Sample tab two",
+    "body": "Sample words for tab two, supplied by the owner: a sentence or two."
+   },
+   {
+    "title": "Sample tab three",
+    "body": "Sample words for tab three, supplied by the owner: a sentence or two."
+   }
+  ]
+ },
+ "accordion": {
+  "name": "Accordion",
+  "items": [
+   {
+    "title": "Sample question one?",
+    "body": "Sample answer one, supplied by the owner: a sentence or two."
+   },
+   {
+    "title": "Sample question two?",
+    "body": "Sample answer two, supplied by the owner: a sentence or two."
+   },
+   {
+    "title": "Sample question three?",
+    "body": "Sample answer three, supplied by the owner: a sentence or two."
+   }
+  ]
+ },
+ "carousel": {
+  "name": "Carousel",
+  "label": "Sample slides",
+  "note": "This one plays by itself to show Pause; a carousel plays only when its autoplay is set, and never under reduced motion.",
+  "items": [
+   {
+    "title": "Sample slide one",
+    "body": "Sample words for slide one, supplied by the owner: a sentence or two."
+   },
+   {
+    "title": "Sample slide two",
+    "body": "Sample words for slide two, supplied by the owner: a sentence or two."
+   },
+   {
+    "title": "Sample slide three",
+    "body": "Sample words for slide three, supplied by the owner: a sentence or two."
+   }
+  ]
+ },
+ "presets": {
+  "title": "Motion presets",
+  "intro": "Named motion any element can carry, in CSS only: data-motion names the preset, and data-motion-duration, data-motion-ease and data-motion-delay each name one of the site's motion tokens. Each sample below carries its preset with the preset's own timing.",
+  "reduced": "Under reduced motion every preset rests: nothing fades, rises or scales, and a hover shows its end state at once.",
+  "replay": "Replay",
+  "sample": "Sample",
+  "kinds": {
+   "enter": "Plays once as the page loads. Replay plays it again.",
+   "hover": "On the pointer, and on keyboard focus: Tab to it.",
+   "scroll": "Fades and rises as it enters the window, following the scroll."
+  }
+ }
+}

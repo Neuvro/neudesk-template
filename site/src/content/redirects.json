@@ -1,0 +1,6 @@
+{
+ "contract": 1,
+ "items": [
+  { "id": "r-0000c1a0", "from": "/sample-old-address/", "to": "/work/", "status": 301 }
+ ]
+}

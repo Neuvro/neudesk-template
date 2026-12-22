@@ -1,0 +1,6 @@
+# The site's own header rules. @neudesk-app/headers writes the security headers for every address first,
+# then these, into the build's _headers.
+# Documents Neudesk adds (neudesk.json `downloads`, Neudesk's site guide 11.12): served as they are, as downloads.
+/files/*
+  Content-Disposition: attachment
+  X-Content-Type-Options: nosniff

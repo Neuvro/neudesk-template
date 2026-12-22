@@ -1,0 +1,56 @@
+---
+// Questions, in two named variants: "accordion" (each answer folded under its question until opened) and "list" (every
+// answer shown), the title beside the questions from 1024. The questions are a list Neudesk may change (neudesk.json
+// `lists`: 1 to 12, guide 3.13): the list and each item carry their keys in the review build; any count from 1 to 12
+// keeps the layout. A question Neudesk added before its words were typed isn't shown, and the others keep their places
+// (their keys are their positions). The accordion's behaviour: Neudesk's `accordion` part, in src/scripts/parts/accordion.ts.
+import { nd } from "@neudesk-app/astro/runtime";
+import type { faqView } from "../../lib/content";
+interface Props { view: ReturnType<typeof faqView>; variant: "accordion" | "list" }
+const { view: v, variant } = Astro.props;
+---
+<section id="questions" class="wrap section grid gap-48 md:grid-cols-3" aria-labelledby="faq-title" data-section="faq" data-variant={variant}>
+  <h2 id="faq-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+  {variant === "list" && (
+    <dl class="flex flex-col md:col-span-2" data-reveal-list {...nd(v.listKey, "list")}>
+      {v.items.map(q => (
+        <div class="flex flex-col gap-8 border-t border-line py-24" {...nd(q.key, "item")}>
+          <dt class="text-lead" {...nd(q.question.key)}>{q.question.value}</dt>
+          <dd class="text-fg-muted" {...nd(q.answer.key)}>{q.answer.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+  {variant === "accordion" && (
+    <ul class="flex flex-col md:col-span-2" data-accordion data-reveal-list {...nd(v.listKey, "list")}>
+      {v.items.map(q => (
+        <li class="border-t border-line" {...nd(q.key, "item")}>
+          <h3>
+            <button type="button" id={`faq-question-${q.i}`} aria-expanded="false" aria-controls={`faq-answer-${q.i}`} data-fold-button
+              class="fold flex min-h-48 w-full items-center justify-between gap-24 py-24 text-start text-lead">
+              <span {...nd(q.question.key)}>{q.question.value}</span>
+              <span class="fold-mark" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div id={`faq-answer-${q.i}`} hidden="until-found">
+            <p class="max-w-prose pb-24 text-fg-muted" {...nd(q.answer.key)}>{q.answer.value}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+<style>
+  .fold { transition: color var(--dur-fast) var(--ease-out); }
+  .fold:hover { color: var(--color-accent); }
+  .fold:active { color: var(--color-fg-muted); }
+  /* A plus that turns into a minus: two bars, the upright one turning flat as the answer opens. */
+  .fold-mark { position: relative; flex-shrink: 0; inline-size: var(--spacing-16); block-size: var(--spacing-16); }
+  .fold-mark::before, .fold-mark::after {
+    content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(50% - var(--spacing-2) / 2);
+    block-size: var(--spacing-2); background: currentColor; transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .fold-mark::after { transform: rotate(90deg); }
+  .fold[aria-expanded="true"] .fold-mark::after { transform: rotate(0deg); }
+  @media (prefers-reduced-motion: reduce) { .fold-mark::after { transition: none; } }
+</style>

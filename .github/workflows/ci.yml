@@ -1,0 +1,121 @@
+# Checks every pull request into main: the template's code checks, both builds and Neudesk's contract
+# (docs/kit/11-quality.md). Same commands as a local run (site/package.json, `npm run verify`). No secrets: nothing here
+# talks to Cloudflare or to Neudesk.
+# The browser checks run only by hand: Actions, CI, Run workflow.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:   # by hand: the browser checks too
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  checks:
+    name: Build and code checks
+    # Playwright has no browser for ubuntu-latest (26.04) yet, and the consent scan runs one: stay on 24.04 until it does
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: "Guard: names from the Worker's, behind Access, unindexed"
+        run: npm run guard
+      - name: Values only from tokens
+        run: npm run tokens:check
+      - name: The motion file (design/motion.json) is valid
+        run: npm run check:motion
+      - name: No words in code (every visible word comes from src/content/)
+        run: npm run words
+      - name: Types (astro check)
+        run: npm run check
+      - name: Types (the Worker)
+        run: npm run typecheck
+      - name: Tests (the Worker, its config, headers, redirects, downloads)
+        run: npm test
+      - name: Production build (a content value the schema refuses fails here)
+        run: npm run build
+      - name: "Check: titles, descriptions, one h1, alt text, canonical, Open Graph, JSON-LD, sitemap; nothing of Neudesk's"
+        run: npm run check:seo
+      # Neudesk's review build: every key points at a value, and with its keys taken out it is the production build
+      # byte for byte. On a Neudesk publish's own branch it only reports: a review-build fault is the site's code to fix,
+      # never a reason to hold an editor's words back.
+      - name: Review build (Neudesk's keys and manifest, framed only by Neudesk)
+        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        run: npm run build:review
+      - name: Production carries nothing of Neudesk, and differs from the review build only by its keys
+        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        run: npm run check:builds
+      - name: Neudesk's contract (pre-check), and every key pointing at a value
+        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        run: npm run check:neudesk
+      - name: "The cookie banner: Accept, Reject and Choose the same component at the same weight on every page"
+        run: npm run check:consent
+      # Neudesk's consent scan (its site guide 16.9), after both builds: every page of the production build read for
+      # what it loads, then the review build served here in Chromium under each location rule of the consent file, and
+      # with Global Privacy Control: nothing that isn't necessary runs or is stored before a choice. Collection requests
+      # are aborted, so CI sends no hits. It writes dist-review/__neudesk/consent-scan.json and fails on a refusal.
+      - name: Browser for the consent scan
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: "The consent scan: Neudesk's rules on the consent file, with what each page loads and stores"
+        run: npm run consent:scan
+      - name: The review build is within the hand-over's limits
+        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        run: npm run check:handover
+      - name: "Check: known vulnerabilities in shipped dependencies (high and critical)"
+        run: npm audit --omit=dev --audit-level=high
+
+  browser:
+    name: Browser checks
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04   # Playwright has no browser for ubuntu-latest (26.04) yet
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    env:
+      BASE: http://127.0.0.1:8787
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # The real Worker serves the build, so the real security headers apply to every check.
+      - name: Start the site Worker locally
+        run: |
+          npx wrangler dev -c wrangler.production.jsonc --var ACCESS_REQUIRED:false --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null "$BASE/" && exit 0; sleep 1; done
+          cat wrangler.log; exit 1
+      - name: "Pages: no console or CSP error, no sideways scroll, no other origin, axe (WCAG 2.2 AA), every page at 7 sizes"
+        run: node scripts/check-pages.mjs "$BASE"
+      - name: "Motion: the home page's load-ins as a timeline, then at rest under reduced motion"
+        run: node scripts/record-motion.mjs "$BASE/" && node scripts/record-motion.mjs "$BASE/" "[data-reveal], [data-reveal-list] > *" 1500 --reduce

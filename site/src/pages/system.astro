@@ -1,0 +1,252 @@
+---
+// The design system page (docs/kit/05-components.md section 6): every token from design/tokens.json, drawn with the
+// token itself (colours with their contrast ratios), the Button in its two named styles and the building blocks, live. Internal: noindex,
+// not in the sitemap, linked from nowhere on the site; in Neudesk's manifest so its design system view can open it.
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
+import Button from "../components/ui/Button.astro";
+import Dialog from "../components/ui/Dialog.astro";
+import Popover from "../components/ui/Popover.astro";
+import Tabs from "../components/ui/Tabs.astro";
+import Accordion from "../components/ui/Accordion.astro";
+import Carousel from "../components/ui/Carousel.astro";
+import tokens from "../../design/tokens.json";
+import { system, metaOf, blocksView, keyAt, idOf } from "../lib/content";
+import { BUTTON_STYLES } from "../lib/schema";
+import { contrast } from "../lib/contrast";
+import { webPageLd } from "@neudesk-app/astro/runtime";
+import { nd, ndState } from "@neudesk-app/astro/runtime";
+const { data: s, key: k } = system;
+/** A contrast ratio as WCAG writes it, 4.5:1. */
+const ratio = (r: number) => `${r}:1`;
+/** A token's name as design/tokens.json writes it (`color.fg-muted`): code, not words. */
+const tokenName = (...parts: string[]) => parts.join(".");
+const colors = Object.entries(tokens.color);
+const texts = Object.entries(tokens.text);
+const spaces = Object.entries(tokens.space).filter(([n]) => n !== "0");
+const radii = Object.entries(tokens.radius);
+const shadows = Object.entries(tokens.shadow);
+const durations = Object.entries(tokens.motion.duration);
+const eases = Object.entries(tokens.motion.ease);
+const values: [string, string][] = [
+  ...Object.entries(tokens.motion.stagger).map(([n, v]): [string, string] => [tokenName("motion", "stagger", n), `${v} ms`]),
+  ...Object.entries(tokens.motion.distance).map(([n, v]): [string, string] => [tokenName("motion", "distance", n), `${v} px`]),
+  ...Object.entries(tokens.motion.scale).map(([n, v]): [string, string] => [tokenName("motion", "scale", n), String(v)]),
+  ...Object.entries(tokens.breakpoint).map(([n, v]): [string, string] => [tokenName("breakpoint", n), v]),
+  [tokenName("layout", "wrap"), tokens.layout.wrap],
+  ...Object.entries(tokens.layout.gutter).map(([n, v]): [string, string] => [tokenName("layout", "gutter", n), v]),
+  ...Object.entries(tokens.layout["section-y"]).map(([n, v]): [string, string] => [tokenName("layout", "section-y", n), v]),
+];
+const head = "text-h2";
+const b = blocksView();
+// The motion presets (design/tokens.json motion.preset), each a live sample carrying its own data-motion.
+const pv = s.presets, pk = (path: string) => keyAt(system, `presets.${path}`);
+const presets = Object.entries(tokens.motion.preset);
+---
+<Base meta={metaOf(system)} path="/system/" regional={false} ref="system"
+  jsonLd={webPageLd({ name: s.title, url: new URL("/system/", Astro.site).href, description: s.seo_description })}>
+  <div class="wrap section flex flex-col gap-120">
+    <PageHeader title={{ value: s.title, key: k.title }} intro={{ value: s.intro, key: k.intro }} />
+
+    <section class="flex flex-col gap-40" aria-labelledby="colors">
+      <h2 id="colors" class={head} data-reveal {...nd(k.colors_title)}>{s.colors_title}</h2>
+      <ul class="grid gap-24 sm:grid-cols-2 md:grid-cols-4" data-reveal-list>
+        {colors.map(([name, hex]) => (
+          <li class="flex flex-col gap-12">
+            <span class="swatch block aspect-video rounded-md" style={`--swatch: var(--color-${name})`}></span>
+            <code class="text-label">{tokenName("color", name)}</code>
+            <span class="text-label text-fg-muted">{hex}</span>
+            <span class="text-label text-fg-muted">
+              <span {...nd(k.contrast_label)}>{name === "on-accent" ? s.on_accent_label : s.contrast_label}</span>
+              {" "}{ratio(name === "on-accent" ? contrast(hex, tokens.color.accent) : contrast(hex, tokens.color.bg))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-40" aria-labelledby="type">
+      <h2 id="type" class={head} data-reveal {...nd(k.type_title)}>{s.type_title}</h2>
+      <ul class="flex flex-col" data-reveal-list>
+        {texts.map(([name, t]) => (
+          <li class="grid gap-16 border-t border-line py-32 md:grid-cols-12">
+            <span class="flex flex-col gap-4 text-label text-fg-muted md:col-span-3">
+              <code class="text-fg">{tokenName("text", name)}</code>
+              <span>{t.size}</span>
+              <span>{t["line-height"]} / {t["letter-spacing"]} / {t.weight}</span>
+            </span>
+            <span class="md:col-span-9" style={`font-size: var(--text-${name}); line-height: var(--text-${name}--line-height); letter-spacing: var(--text-${name}--letter-spacing); font-weight: var(--text-${name}--font-weight)`}
+              {...nd(k.type_sample)}>{s.type_sample}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-40" aria-labelledby="space">
+      <h2 id="space" class={head} data-reveal {...nd(k.space_title)}>{s.space_title}</h2>
+      <ul class="flex flex-col gap-12" data-reveal-list>
+        {spaces.map(([name, v]) => (
+          <li class="grid grid-cols-4 items-center gap-16 md:grid-cols-12">
+            <code class="text-label md:col-span-2">{tokenName("space", name)}</code>
+            <span class="text-label text-fg-muted md:col-span-1">{v}</span>
+            <span class="col-span-2 md:col-span-9"><span class="block h-16 rounded-sm bg-accent" style={`inline-size: var(--spacing-${name})`}></span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="grid gap-64 md:grid-cols-2">
+      <section class="flex flex-col gap-40" aria-labelledby="radius">
+        <h2 id="radius" class={head} data-reveal {...nd(k.radius_title)}>{s.radius_title}</h2>
+        <ul class="grid grid-cols-2 gap-24 sm:grid-cols-3" data-reveal-list>
+          {radii.map(([name, v]) => (
+            <li class="flex flex-col gap-12">
+              <span class="block aspect-square bg-surface shadow-raised" style={`border-radius: var(--radius-${name})`}></span>
+              <code class="text-label">{tokenName("radius", name)}</code>
+              <span class="text-label text-fg-muted">{v}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="flex flex-col gap-40" aria-labelledby="shadow">
+        <h2 id="shadow" class={head} data-reveal {...nd(k.shadow_title)}>{s.shadow_title}</h2>
+        <ul class="grid grid-cols-2 gap-24" data-reveal-list>
+          {shadows.map(([name, v]) => (
+            <li class="flex flex-col gap-12">
+              <span class="block aspect-square rounded-lg bg-bg" style={`box-shadow: var(--shadow-${name})`}></span>
+              <code class="text-label">{tokenName("shadow", name)}</code>
+              <span class="text-label text-fg-muted">{v}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <section class="flex flex-col gap-40" aria-labelledby="motion">
+      <div class="flex max-w-prose flex-col gap-16">
+        <h2 id="motion" class={head} data-reveal {...nd(k.motion_title)}>{s.motion_title}</h2>
+        <p class="text-fg-muted" data-reveal {...nd(k.motion_intro)}>{s.motion_intro}</p>
+      </div>
+      <ul class="flex flex-col" data-reveal-list>
+        {[...durations.map(([n, ms]) => ({ name: tokenName("motion", "duration", n), value: `${ms} ms`, dur: `var(--dur-${n})`, ease: "var(--ease-out)" })),
+          ...eases.map(([n, c]) => ({ name: tokenName("motion", "ease", n), value: `cubic-bezier(${c.join(", ")})`, dur: "var(--dur-slow)", ease: `var(--ease-${n})` }))].map(m => (
+          <li data-motion-row class="motion-row grid items-center gap-16 border-t border-line py-16 sm:grid-cols-12" style={`--run: ${m.dur}; --curve: ${m.ease}`}>
+            <span class="flex flex-col gap-4 text-label sm:col-span-4"><code>{m.name}</code><span class="text-fg-muted">{m.value}</span></span>
+            <span class="track relative block h-16 overflow-hidden rounded-pill bg-surface sm:col-span-6"><span class="runner absolute inset-0 block"><span class="dot block size-16 rounded-pill bg-accent"></span></span></span>
+            <span class="sm:col-span-2 sm:justify-self-end">
+              <Button variant="style-2" data-motion-play aria-pressed="false" nd={nd(k.play_label)}>{s.play_label}</Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-40" aria-labelledby="presets" data-block="motion-presets">
+      <div class="flex max-w-prose flex-col gap-16">
+        <h2 id="presets" class={head} data-reveal {...nd(pk("title"))}>{pv.title}</h2>
+        <p class="text-fg-muted" data-reveal {...nd(pk("intro"))}>{pv.intro}</p>
+        <p class="text-fg-muted" data-reveal {...nd(pk("reduced"))}>{pv.reduced}</p>
+      </div>
+      <ul class="grid gap-24 sm:grid-cols-2 md:grid-cols-3" data-presets {...ndState("replay-buttons", ["hidden", "shown"], { kind: "other" })}>
+        {presets.map(([name, p]) => {
+          const id = idOf(pk(`sample.${name}`));
+          const timing = [..."duration" in p ? [tokenName("motion", "duration", p.duration)] : [], tokenName("motion", "ease", p.ease)];
+          return (
+            <li class="flex flex-col gap-16">
+              <div id={id} class="preset-sample flex min-h-160 flex-col justify-between gap-24 rounded-lg bg-surface p-32" data-motion={name} data-motion-sample={p.kind}
+                role="group" aria-labelledby={`${id}-name`} tabindex={p.kind === "hover" ? 0 : undefined}>
+                <span class="text-label text-fg-muted" {...nd(pk("sample"))}>{pv.sample}</span>
+                <code id={`${id}-name`} class="text-lead">{name}</code>
+              </div>
+              <span class="flex flex-col gap-4 text-label">
+                <code>{tokenName("motion", "preset", name)}</code>
+                <span class="text-fg-muted">{timing.join(" / ")}</span>
+                <span class="text-fg-muted" {...nd(pk(`kinds.${p.kind}`))}>{pv.kinds[p.kind as keyof typeof pv.kinds]}</span>
+              </span>
+              {p.kind === "enter" && (
+                <span class="preset-replay">
+                  <Button variant="style-2" data-motion-replay aria-controls={id} nd={nd(pk("replay"))}>{pv.replay}</Button>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-40" aria-labelledby="values">
+      <h2 id="values" class={head} data-reveal {...nd(k.values_title)}>{s.values_title}</h2>
+      <dl class="grid gap-x-32 gap-y-12 sm:grid-cols-2 md:grid-cols-4" data-reveal-list>
+        {values.map(([name, v]) => (
+          <div class="flex justify-between gap-16 border-t border-line pt-12 text-label"><dt><code>{name}</code></dt><dd class="text-fg-muted">{v}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="flex flex-col gap-40" aria-labelledby="components">
+      <div class="flex max-w-prose flex-col gap-16">
+        <h2 id="components" class={head} data-reveal {...nd(k.components_title)}>{s.components_title}</h2>
+        <p class="text-fg-muted" data-reveal {...nd(k.components_intro)}>{s.components_intro}</p>
+      </div>
+      <ul class="grid gap-24 sm:grid-cols-2" data-reveal-list>
+        {BUTTON_STYLES.map(style => (
+          <li class="flex flex-col items-start gap-24 rounded-lg bg-surface p-32">
+            <span class="flex flex-col gap-4 text-label">
+              <span {...nd(`${k.button_names}.${style}`)}>{s.button_names[style]}</span>
+              <code class="text-fg-muted">{style}</code>
+            </span>
+            <Button variant={style} nd={nd(k.button_sample)}>{s.button_sample}</Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-40" aria-labelledby="blocks">
+      <div class="flex max-w-prose flex-col gap-16">
+        <h2 id="blocks" class={head} data-reveal {...nd(b.title.key)}>{b.title.value}</h2>
+        <p class="text-fg-muted" data-reveal {...nd(b.intro.key)}>{b.intro.value}</p>
+      </div>
+      <div class="grid gap-24 md:grid-cols-2">
+        <div class="flex flex-col items-start gap-24 rounded-lg bg-surface p-32" data-block="dialog" data-reveal>
+          <h3 class="text-label" {...nd(b.dialog.name.key)}>{b.dialog.name.value}</h3>
+          <Dialog open={b.dialog.open} title={b.dialog.title}>
+            <p {...nd(b.dialog.body.key)}>{b.dialog.body.value}</p>
+          </Dialog>
+        </div>
+        <div class="flex flex-col items-start gap-24 rounded-lg bg-surface p-32" data-block="popover" data-reveal>
+          <h3 class="text-label" {...nd(b.popover.name.key)}>{b.popover.name.value}</h3>
+          <Popover open={b.popover.open}>
+            <p {...nd(b.popover.body.key)}>{b.popover.body.value}</p>
+          </Popover>
+        </div>
+      </div>
+      <div class="flex flex-col gap-24 border-t border-line pt-40" data-block="tabs" data-reveal>
+        <h3 class="text-label" {...nd(b.tabs.name.key)}>{b.tabs.name.value}</h3>
+        <Tabs label={b.tabs.label} items={b.tabs.items} />
+      </div>
+      <div class="flex flex-col gap-24 border-t border-line pt-40" data-block="accordion" data-reveal>
+        <h3 class="text-label" {...nd(b.accordion.name.key)}>{b.accordion.name.value}</h3>
+        <Accordion items={b.accordion.items} single heading="h4" />
+      </div>
+      <div class="flex flex-col gap-24 border-t border-line pt-40" data-block="carousel" data-reveal>
+        <div class="flex max-w-prose flex-col gap-8">
+          <h3 class="text-label" {...nd(b.carousel.name.key)}>{b.carousel.name.value}</h3>
+          <p class="text-label text-fg-muted" {...nd(b.carousel.note.key)}>{b.carousel.note.value}</p>
+        </div>
+        <Carousel label={b.carousel.label} items={b.carousel.items} autoplay />
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .swatch { background: var(--swatch); box-shadow: inset 0 0 0 calc(var(--spacing-2) / 2) var(--color-line); }
+  /* Play runs the dot across the track with the row's own duration and ease; pressed again, it runs back. */
+  .runner { translate: calc(-100% + var(--spacing-16)) 0; transition: translate var(--run) var(--curve); }
+  .motion-row[data-on] .runner { translate: 0 0; }
+  .dot { margin-inline-start: auto; }
+  @media (prefers-reduced-motion: reduce) { .runner { transition: none; } }
+  /* Under reduced motion an enter preset rests, so there is nothing to replay. */
+  @media (prefers-reduced-motion: reduce) { .preset-replay { display: none; } }
+  /* Shown on the still canvas of Neudesk's Editor when asked for (src/scripts/parts/motion-presets.ts). */
+  [data-presets][data-buttons="shown"] .preset-replay { display: inline; }
+</style>

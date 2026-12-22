@@ -1,0 +1,22 @@
+---
+// Selected work: the published projects as cards, two columns from 1024, with a link to all of them.
+import Card from "../ui/Card.astro";
+import { nd } from "@neudesk-app/astro/runtime";
+import type { workView } from "../../lib/content";
+interface Props { view: ReturnType<typeof workView>; variant: "grid" }
+const { view: v, variant } = Astro.props;
+---
+<section class="wrap section flex flex-col gap-48" aria-labelledby="work-title" data-section="work" data-variant={variant}>
+  <div class="flex flex-wrap items-baseline justify-between gap-16">
+    <h2 id="work-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+    <a class="link text-label" href={v.link.href} data-reveal {...nd(v.link.label.key, "link")}>{v.link.label.value}</a>
+  </div>
+  <ul class="grid gap-48 sm:grid-cols-2" data-reveal-list>
+    {v.projects.map(p => (
+      <li>
+        <Card href={p.href} title={{ value: p.data.title, key: p.key("title") }} summary={{ value: p.data.summary, key: p.key("summary") }}
+          cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }} />
+      </li>
+    ))}
+  </ul>
+</section>
