@@ -57,9 +57,11 @@
    "type": "page",
    "to": "work"
   },
+  "new_tab": false,
   "style": "style-1"
  },
  "hero_secondary_href": "/documents/",
+ "hero_secondary_new_tab": false,
  "hero_secondary_style": "style-2",
  "logos_items": [
   {
@@ -93,6 +95,7 @@
   }
  ],
  "pricing_href": "/contact/",
+ "pricing_new_tab": false,
  "pricing_plans": [
   {
    "style": "style-2"
@@ -106,10 +109,12 @@
  ],
  "cta_primary": {
   "href": "/contact/",
+  "new_tab": false,
   "style": "style-1"
  },
  "cta_secondary": {
   "href": "/landing/",
+  "new_tab": false,
   "style": "style-2"
  },
  "translations": [

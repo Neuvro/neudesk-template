@@ -5,25 +5,25 @@
   {
    "heading": "Site",
    "links": [
-    { "label": "Home", "link": { "type": "page", "page": "home" } },
-    { "label": "Questions", "link": { "type": "page", "page": "home", "anchor": "questions" } },
-    { "label": "Work", "link": { "type": "page", "page": "work" } },
-    { "label": "Journal", "link": { "type": "page", "page": "journal" } }
+    { "label": "Home", "link": { "type": "page", "page": "home" }, "new_tab": false },
+    { "label": "Questions", "link": { "type": "page", "page": "home", "anchor": "questions" }, "new_tab": false },
+    { "label": "Work", "link": { "type": "page", "page": "work" }, "new_tab": false },
+    { "label": "Journal", "link": { "type": "page", "page": "journal" }, "new_tab": false }
    ]
   },
   {
    "heading": "Legal",
    "links": [
-    { "label": "Legal", "link": { "type": "page", "page": "legal" } },
-    { "label": "Sample terms of use", "link": { "type": "legal", "document": "terms" } },
-    { "label": "Sample privacy notice", "link": { "type": "legal", "document": "privacy" } },
-    { "label": "Sample cookie policy", "link": { "type": "legal", "document": "cookies" } }
+    { "label": "Legal", "link": { "type": "page", "page": "legal" }, "new_tab": false },
+    { "label": "Sample terms of use", "link": { "type": "legal", "document": "terms" }, "new_tab": false },
+    { "label": "Sample privacy notice", "link": { "type": "legal", "document": "privacy" }, "new_tab": false },
+    { "label": "Sample cookie policy", "link": { "type": "legal", "document": "cookies" }, "new_tab": false }
    ]
   },
   {
    "heading": "Elsewhere",
    "links": [
-    { "label": "Example link", "link": { "type": "external", "url": "https://www.example.com/" } }
+    { "label": "Example link", "link": { "type": "external", "url": "https://www.example.com/" }, "new_tab": true }
    ]
   }
  ]
