@@ -1,5 +1,5 @@
 # Progress
-Last changed: Dec 22 2026
+Last changed: Dec 23 2026
 
 The template site: a website of sample content with every site feature Neudesk has. Owner: Neuvro. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
@@ -10,11 +10,14 @@ motion as they are.
   `changelog.md`, says what and when.
 
 ## Next, in order
-1. Components still mark every value with `nd()`; the package keys values on its own, so most of those marks, and the
+1. The projects live too: the menu's typed links name a project, so every page would show one.
+2. Components still mark every value with `nd()`; the package keys values on its own, so most of those marks, and the
    keys the loaders hand to components, can go (lists, items, links' targets and dates keep theirs).
 
 ## Blocked
-Nothing.
+- The live journal's pull request waits for `@neudesk-app/content`, `@neudesk-app/media` and `@neudesk-app/cli` 0.6.0 on
+  npm, and for Neudesk to take new items in a folder and live collections on production: a site copied from here
+  before then couldn't add a post.
 
 ## Done
 | Date | What | Pull request |

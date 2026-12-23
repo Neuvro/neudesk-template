@@ -1,24 +1,25 @@
 ---
 // Media: one field that shows a picture or a video (guide 11.13; the field is named in neudesk.json's `media.video`).
-// A picture is Astro's Image, as before. A video is a <video> from media.dir with the value's options: muted and inline
+// A picture is Picture's. A video is a <video> from media.dir with the value's options: muted and inline
 // whenever it plays by itself, its poster first, `start` and `end` as the media fragment, `fit` and `focus` as
 // object-fit and object-position. A `fade` above 0 is a seamless loop: a second copy of the video, crossfading at the
 // seam (../../scripts/parts/film.ts). It never starts itself for someone who asks for less motion (the poster shows, with
 // Play), and a video that plays by itself without the browser's controls has a Pause button (WCAG 2.2.2). The field's
 // key is on the element holding it, kind `image`, so Neudesk's editor finds the picture or the video there.
-import { Image, getImage } from "astro:assets";
-import { image } from "../../lib/images";
+import Picture from "./Picture.astro";
+import { pictureOf } from "../../lib/pictures";
+import type { Shape } from "../../lib/shapes";
 import { isVideo, video } from "../../lib/videos";
 import { nd } from "@neudesk-app/astro/runtime";
 import { uiView, type Media } from "../../lib/content";
-interface Props { media: Media; class?: string; width?: number; loading?: "eager" | "lazy" }
-const { media: m, class: cls, width = 1600, loading = "lazy" } = Astro.props;
+interface Props { media: Media; class?: string; shape?: Shape; loading?: "eager" | "lazy" }
+const { media: m, class: cls, shape = "full", loading = "lazy" } = Astro.props;
 const o = m.options;
 const fit = o?.fit === "contain" ? "object-contain" : "object-cover";
 const focus = o && o.focus !== "50% 50%" ? o.focus : undefined;
 const film = isVideo(m.file);
 const ui = uiView();
-const poster = film && o?.poster ? (await getImage({ src: image(o.poster), width })).src : undefined;
+const poster = film && o?.poster ? (await pictureOf(o.poster, shape)).src : undefined;
 const autoplay = !!o?.autoplay;
 const fade = o && o.loop && o.fade > 0 ? o.fade : 0;
 const trim = o && (o.start > 0 || o.end > 0) ? `#t=${o.start}${o.end > 0 ? `,${o.end}` : ""}` : "";
@@ -44,7 +45,7 @@ const pause = film && autoplay && !o?.controls;
     )}
   </div>
 ) : (
-  <Image class:list={[fit, cls]} src={image(m.file)} alt={m.alt} width={width} loading={loading} data-focus={focus} {...nd(m.key, "image")} />
+  <Picture class:list={[fit, cls]} file={m.file} alt={m.alt} shape={shape} loading={loading} data-focus={focus} {...nd(m.key, "image")} />
 )}
 <style>
   /* The twin waits under the film, unseen, until the seam; its fade is the value's own length (set by the script). */

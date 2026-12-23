@@ -54,7 +54,7 @@ jobs:
       - name: Every key points at a value
         run: npm run check:neudesk
       - name: Production build (the consent scan reads its pages)
-        run: npm run build
+        run: npm run build:files
       # Pictures and page speeds are optional for Neudesk: either may fail without stopping the hand-over.
       - name: Browser for the consent scan, pictures and page speeds
         continue-on-error: true

@@ -1,10 +1,10 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import { Image, getImage } from "astro:assets";
+import Picture from "../../../components/ui/Picture.astro";
 import PageHeader from "../../../components/ui/PageHeader.astro";
 import Prose from "../../../components/ui/Prose.astro";
 import { pagesIn, projects, itemMeta, localPath, PAGES, REGIONS, regionParam, type Region } from "../../../lib/content";
-import { image } from "../../../lib/images";
+import { pictureOf } from "../../../lib/pictures";
 import { creativeWorkLd } from "@neudesk-app/astro/runtime";
 import { nd } from "@neudesk-app/astro/runtime";
 export function getStaticPaths() {
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { p, region } = Astro.props as { p: (typeof projects)[number]; region: Region };
 const { work } = pagesIn(region);
 const self = new URL(localPath(p.path, region), Astro.site).href;
-const cover = await getImage({ src: image(p.data.cover), width: 1200, format: "jpg" });
+const cover = await pictureOf(p.data.cover, "jpeg");
 ---
 <Base meta={itemMeta(p, p.data.cover, "projects")} path={p.path} region={region}
   jsonLd={creativeWorkLd({ name: p.data.title, url: self, description: p.data.summary, image: new URL(cover.src, Astro.site).href })}>
@@ -21,7 +21,7 @@ const cover = await getImage({ src: image(p.data.cover), width: 1200, format: "j
     <PageHeader title={{ value: p.data.title, key: p.key("title") }} intro={{ value: p.data.summary, key: p.key("summary") }}>
       <a class="link text-label" href={localPath(PAGES.work, region)} data-reveal {...nd(work.key.back_label, "link")}>{work.data.back_label}</a>
     </PageHeader>
-    <Image id="cover" class="w-full rounded-lg" src={image(p.data.cover)} alt={p.data.cover_alt} width={1600} loading="eager" data-reveal {...nd(p.key("cover"), "image")} />
+    <Picture id="cover" class="w-full rounded-lg" file={p.data.cover} alt={p.data.cover_alt} shape="full" loading="eager" data-reveal {...nd(p.key("cover"), "image")} />
     <Prose id="text" html={p.data.body} ndKey={p.key("body")} />
   </article>
 </Base>

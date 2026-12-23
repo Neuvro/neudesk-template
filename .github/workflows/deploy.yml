@@ -76,12 +76,22 @@ jobs:
           ACCESS_POLICY_NAME: ${{ steps.worker.outputs.name }} reviewers
           ACCESS_ALLOWED_EMAILS: ${{ secrets.ACCESS_ALLOWED_EMAILS }}
 
-      - name: Consent log database (EU) and migrations
+      # With a live collection the build writes its own Worker config, beside the Worker it made (integrations/live.mjs).
+      - name: The Worker's config
+        id: config
+        run: |
+          if [ -f dist/server/wrangler.json ]; then echo "from=dist/server/wrangler.json" >> "$GITHUB_OUTPUT"; echo "to=dist/server/wrangler.deploy.json" >> "$GITHUB_OUTPUT"
+          else echo "from=wrangler.production.jsonc" >> "$GITHUB_OUTPUT"; echo "to=wrangler.production.deploy.json" >> "$GITHUB_OUTPUT"; fi
+      - name: The databases (EU) and their migrations, the consent log's and the live items'
         run: |
           set -o pipefail
-          npx neudesk d1 wrangler.production.jsonc wrangler.production.deploy.json
-          npx wrangler d1 migrations apply CONSENT_DB --remote -c wrangler.production.deploy.json | sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g'
+          npx neudesk d1 "$FROM" "$TO"
+          for db in CONSENT_DB NEUDESK_DB; do
+            npx wrangler d1 migrations apply "$db" --remote -c "$TO" | sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g'
+          done
         env:
+          FROM: ${{ steps.config.outputs.from }}
+          TO: ${{ steps.config.outputs.to }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       # The first deploy has no Access app yet (the Worker doesn't exist until now): it deploys failing closed (403 to
@@ -91,8 +101,9 @@ jobs:
           args=()
           [ -n "$TEAM" ] && args+=(--var "ACCESS_TEAM_DOMAIN:$TEAM")
           [ -n "$AUD" ] && args+=(--var "ACCESS_AUD:$AUD")
-          npx wrangler deploy -c wrangler.production.deploy.json "${args[@]}"
+          npx wrangler deploy -c "$TO" "${args[@]}"
         env:
+          TO: ${{ steps.config.outputs.to }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TEAM: ${{ steps.access.outputs.team }}
           AUD: ${{ steps.access.outputs[steps.worker.outputs.aud] }}

@@ -1,0 +1,14 @@
+{
+  "id": 2,
+  "status": "published",
+  "type": "release",
+  "date": "2026-11-01",
+  "slug": "sample-release",
+  "title": "Sample release",
+  "summary": "Sample summary of a release, published exactly as issued, supplied by the owner.",
+  "cover": "posts/sample-release.jpg",
+  "cover_alt": "Sample picture, a placeholder of soft shapes.",
+  "body": "<p>Sample release text, published exactly as issued, supplied by the owner.</p>",
+  "seo_title": "Sample release | Sample site name",
+  "seo_description": "Sample description of a release for search results and sharing, supplied by the owner."
+}

@@ -10,6 +10,7 @@ const GENERATED = new Set(["src/styles/tokens.css", "src/lib/tokens.ts"]);
 const ALLOW = [
   ["src/styles/global.css", "2px solid", "the focus ring's width: WCAG 2.4.13 asks for a 2px outline"],
   ["src/styles/global.css", "outline-offset: 2px", "the focus ring's offset"],
+  ["src/lib/shapes.ts", "sizes:", "a picture's `sizes` tells the browser how wide it is before any style is read, so it can't name a token"],
 ];
 const RULES = [
   [/#[0-9a-fA-F]{3,8}\b(?![\w-])/g, "a literal colour"],

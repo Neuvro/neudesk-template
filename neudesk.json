@@ -102,7 +102,7 @@
       }
     ],
     "collections": [
-      { "name": "posts", "path": "posts.json", "id": "id", "items": "neudesk" },
+      { "name": "posts", "path": "posts/*.json", "id": "id", "items": "neudesk", "fileName": "slug" },
       { "name": "projects", "path": "projects.json", "id": "id" },
       { "name": "legal-documents", "path": "legal-documents.json", "id": "id" },
       { "name": "documents", "path": "documents.json", "id": "id", "items": "neudesk" }

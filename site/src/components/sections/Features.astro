@@ -2,9 +2,8 @@
 // Features, in two named variants: "grid" (one column on phones, two from 640, three from 1024), each with its picture,
 // title and description; and "tabs" (each feature's title a tab, its description and picture the tab's panel: one panel
 // at a time, the others off screen until chosen). The tabs' behaviour: Neudesk's `tabs` part, in src/scripts/parts/tabs.ts.
-import { Image } from "astro:assets";
+import Picture from "../ui/Picture.astro";
 import SectionHead from "../ui/SectionHead.astro";
-import { image } from "../../lib/images";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { featuresView } from "../../lib/content";
 interface Props { view: ReturnType<typeof featuresView>; variant: "grid" | "tabs" }
@@ -16,7 +15,7 @@ const { view: v, variant } = Astro.props;
     <ul class="grid gap-40 sm:grid-cols-2 md:grid-cols-3" data-reveal-list>
       {v.items.map(f => (
         <li class="flex flex-col gap-16">
-          <Image class="aspect-video w-full rounded-md bg-surface object-cover" src={image(f.image.file)} alt={f.image.alt} width={800} {...nd(f.image.key, "image")} />
+          <Picture class="aspect-video w-full rounded-md bg-surface object-cover" file={f.image.file} alt={f.image.alt} shape="card" {...nd(f.image.key, "image")} />
           <h3 class="text-lead" {...nd(f.title.key)}>{f.title.value}</h3>
           <p class="text-fg-muted" {...nd(f.body.key)}>{f.body.value}</p>
         </li>
@@ -39,7 +38,7 @@ const { view: v, variant } = Astro.props;
           <div role="tabpanel" id={`features-panel-${i}`} aria-labelledby={`features-tab-${i}`} tabindex="0" hidden={i !== 0}
             class="grid items-center gap-32 rounded-lg sm:grid-cols-2 md:grid-cols-12">
             <p class="max-w-prose text-lead text-fg-muted md:col-span-5" data-reveal {...nd(f.body.key)}>{f.body.value}</p>
-            <Image class="aspect-video w-full rounded-lg bg-surface object-cover md:col-span-7" src={image(f.image.file)} alt={f.image.alt} width={1200}
+            <Picture class="aspect-video w-full rounded-lg bg-surface object-cover md:col-span-7" file={f.image.file} alt={f.image.alt} shape="wide"
               data-reveal {...nd(f.image.key, "image")} />
           </div>
         ))}

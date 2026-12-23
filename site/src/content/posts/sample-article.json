@@ -1,0 +1,14 @@
+{
+  "id": 1,
+  "status": "published",
+  "type": "article",
+  "date": "2026-11-02",
+  "slug": "sample-article",
+  "title": "Sample article",
+  "summary": "Sample summary of an article, supplied by the owner.",
+  "cover": "posts/sample-article.jpg",
+  "cover_alt": "Sample picture, a placeholder of soft shapes.",
+  "body": "<p>Sample article text, supplied by the owner.</p><h2>Sample subheading</h2><p>Sample paragraph with <a href=\"/work/\">a sample link</a>, supplied by the owner.</p>",
+  "seo_title": "Sample article | Sample site name",
+  "seo_description": "Sample description of an article for search results and sharing, supplied by the owner."
+}

@@ -20,7 +20,12 @@
   "vars": { "ACCESS_REQUIRED": "true", "NOINDEX": "true" },
   // Consent log: D1, created in the EU jurisdiction by `neudesk d1` (@neudesk-app/cli) at deploy ("local" stands in for the
   // id under wrangler dev). Empty: the template has no real visitors.
-  "d1_databases": [{ "binding": "CONSENT_DB", "database_name": "nd-template-consent", "database_id": "local", "migrations_dir": "migrations" }],
+  // NEUDESK_DB holds the items of live collections (neudesk.json `live`), written only by Neudesk's signed requests; empty
+  // while there is none.
+  "d1_databases": [
+    { "binding": "CONSENT_DB", "database_name": "nd-template-consent", "database_id": "local", "migrations_dir": "migrations" },
+    { "binding": "NEUDESK_DB", "database_name": "nd-template-content", "database_id": "local", "migrations_dir": "migrations-neudesk" }
+  ],
   // The consent routes' rate limit (Neudesk's site guide 16.7, a must for format 2): at most 30 a minute from one
   // network on POST /api/consent, /seen and /stats; over it 429, nothing stored or counted. Cloudflare keeps the counter;
   // the namespace id is this account's own number for it, unique in the account.
