@@ -1,5 +1,5 @@
 # Progress
-Last changed: Dec 22 2026
+Last changed: Dec 23 2026
 
 The template site: a website of sample content with every site feature Neudesk has. Owner: Neuvro. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
@@ -19,4 +19,5 @@ Nothing.
 ## Done
 | Date | What | Pull request |
 |---|---|---|
+| Dec 23 2026 | With share images on, a page's card wins over a picture its content holds, unless the page keeps its own (`@neudesk-app/share-images` 0.5.0). Neudesk's site check runs in the review build on `main` (`@neudesk-app/cli` 0.6.0) | #1 |
 | Dec 22 2026 | The template made public, as one commit | The first commit |

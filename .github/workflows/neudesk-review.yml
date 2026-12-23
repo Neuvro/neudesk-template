@@ -77,7 +77,7 @@ jobs:
         # The review build's first four pages in the site's own order (its manifest), so the list follows the site's pages.
         run: npx neudesk speed dist-review $(node -e 'console.log(require("./dist-review/__neudesk/manifest.json").pages.slice(0, 4).map(p => p.path).join(" "))')
       # Neudesk's site check (its site guide 18.1): what a score out of 10 rests on, measured on this build and read by
-      # Neudesk with it. Needs @neudesk-app/cli 0.5.0; an older one doesn't know the command, and the hand-over goes on.
+      # Neudesk with it. It only reports: the hand-over goes on whatever it says.
       - name: Site check, on main only (its result goes with the build, /__neudesk/check.json)
         if: github.ref == 'refs/heads/main'
         continue-on-error: true

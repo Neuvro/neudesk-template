@@ -39,16 +39,17 @@ const alternates = regional ? REGIONS.map(r => ({ lang: r.language, href: abs(lo
 const noindex = v.noindex || path === "/404.html";
 const shareTitle = v.shareTitle || v.title;
 const shareDescription = v.shareDescription || v.description;
-// The share picture, in one order (Neudesk's share images, guide seo.md 13.11): the page's own share_image; else the card
-// a share image layout draws for it; else the item's own picture (a cover); else the site-wide picture; else none.
-const card = v.shareImage ? null : shareCard({
-  path: sourcePath, region: region.code, collection: meta.collection ?? null, handSet: false, noindex,
+// The share picture, in one order (Neudesk's share images, guide share-images.md 13.11): the card the design draws for the
+// page; else (no design, or a page that keeps its own picture, chosen in Neudesk) the page's own share_image; else the
+// item's own picture (a cover); else the site-wide picture; else none.
+const card = shareCard({
+  path: sourcePath, region: region.code, collection: meta.collection ?? null, handSet: !!v.shareImage, noindex,
   values: {
     seo_title: v.title, share_title: v.shareTitle, seo_description: v.description, share_description: v.shareDescription,
     site_name: site.data.name, share_image_alt: v.shareImageAlt, image: meta.picture ?? null, collection: meta.collection ?? null,
   },
 });
-const sharedFile = v.shareImage ?? (card ? null : meta.picture ?? shareSite()?.image ?? null);
+const sharedFile = card ? null : v.shareImage ?? meta.picture ?? shareSite()?.image ?? null;
 const cropped = sharedFile ? await getImage({ src: image(sharedFile), width: 1200, height: 630, fit: "cover", format: "jpg" }) : null;
 const share = card ? { src: card.src, width: card.width, height: card.height } : cropped ? { src: cropped.src, width: 1200, height: 630 } : null;
 const shareUrl = share ? new URL(share.src, Astro.site).href : null;
