@@ -19,6 +19,6 @@ Nothing.
 ## Done
 | Date | What | Pull request |
 |---|---|---|
-| Dec 23 2026 | The newest packages (`@neudesk-app/astro` 0.6.0, `consent` 0.3.2, `share-images` 0.5.1, `worker` 0.4.1), one copy of each: `overrides` in `site/package.json` holds `@neudesk-app/cli` 0.6.0 to the site's own, and goes once a newer cli names them. The workflow Neudesk's package updates use (`neudesk-update.yml`), and no package runs code as it installs (`site/.npmrc`) | #2 |
+| Dec 23 2026 | The newest packages (`@neudesk-app/astro` 0.6.0, `consent` 0.3.2, `share-images` 0.5.1, `worker` 0.4.1), one copy of each: `overrides` in `site/package.json` holds `@neudesk-app/cli` 0.6.0 to the site's own, and goes once a newer cli names them. The workflow Neudesk's package updates use (`neudesk-update.yml`), and no package runs code as it installs (`site/.npmrc`) | #3 |
 | Dec 23 2026 | With share images on, a page's card wins over a picture its content holds, unless the page keeps its own (`@neudesk-app/share-images` 0.5.0). Neudesk's site check runs in the review build on `main` (`@neudesk-app/cli` 0.6.0) | #1 |
 | Dec 22 2026 | The template made public, as one commit | The first commit |
