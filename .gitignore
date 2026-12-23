@@ -16,3 +16,4 @@ site/wrangler.*.deploy.json
 .cache/
 /site/wrangler.live.json
 /site/dist-live/
+/site/dist-draft/

@@ -4,11 +4,9 @@
 import { exports, WorkerEntrypoint } from "cloudflare:workers";
 import { handle } from "@astrojs/cloudflare/handler";
 import { livePages } from "@neudesk-app/content/pages";
-import regions from "../src/config/regions.json";
+import { paths } from "./pages.ts";
 import { site, type Env } from "./site.ts";
 
-/** The same pages integrations/live.mjs names, by address, in every region. */
-const paths = ["/sitemap.xml", ...regions.regions.flatMap(r => [r.prefix, `${r.prefix}journal/*`])];
 const live = livePages<Env, ExecutionContext>({ paths, draw: (request, env, ctx) => handle(request as never, env as never, ctx) as Promise<never> });
 const pages = () => (exports as unknown as { LivePages: Fetcher & { forget(): Promise<{ success: boolean }> } }).LivePages;
 

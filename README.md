@@ -62,9 +62,13 @@ isn't connected to Neudesk yet. To turn it on, once it is:
 - An old address of a post leads to its new one with a 301.
 - Pictures added to a live post in Neudesk go to the owner's own Cloudflare storage. That needs two more bindings
   (`@neudesk-app/media`), which aren't in the configs: the owner switches the storage on first.
+- Drafts of live posts show on the real page in Neudesk's editor through one more Worker, `<the Worker's name>-review`
+  (`worker/review.ts`). `deploy.yml` builds and deploys it after the site; it answers Neudesk's signed requests and nobody
+  else. `neudesk-review.yml` adds its style and script files to the build it hands over. Both do nothing with none live.
 - A live page has no generated share image (they're drawn at build): it shares its post's cover.
 - Proof: `npm run check:live` builds the site with the posts live, runs it here, and compares every one of those pages
-  with the built one, words, pictures, head and security headers; then adds, moves and takes down a post with no build.
+  with the built one, words, pictures, head and security headers; then adds, moves and takes down a post with no build. `npm run check:draft` does the same for the review Worker against
+  the review build, keys included, and checks that nobody else gets an answer.
 
 ## Deploys
 Nothing deploys until the repository is set up for it. `deploy.yml` (production, every push to `main`) and

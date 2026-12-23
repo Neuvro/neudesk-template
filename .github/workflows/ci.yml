@@ -86,6 +86,8 @@ jobs:
         run: npm run check:handover
       - name: "The journal live: every page with a post is the built one, and shows what's published after the build"
         run: npm run check:live
+      - name: "Drafts on the live journal: the review Worker draws the review build's pages, for Neudesk alone"
+        run: npm run check:draft
       - name: "Check: known vulnerabilities in shipped dependencies (high and critical)"
         run: npm audit --omit=dev --audit-level=high
 

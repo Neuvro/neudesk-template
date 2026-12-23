@@ -17,6 +17,8 @@ motion as they are.
 ## Blocked
 - The live journal's pull request waits for Neudesk to take new items in a folder, and live collections, on production:
   a site copied from here before then couldn't add a post.
+- The review Worker (`site/worker/review.ts`, drafts on live pages) needs `@neudesk-app/content` 0.2.0 and
+  `@neudesk-app/astro` 0.6.0, which aren't on npm yet: until they're installed here, the type check and `check:draft` fail.
 
 ## Done
 | Date | What | Pull request |

@@ -1,8 +1,8 @@
 // @ts-check
 // Live collections (Neudesk's site guide 3.6): what the build does differently while neudesk.json says one is `live`.
 // Every page that shows its items is then drawn when somebody visits, from the site's own database, and every other page
-// is built as before. With none live this adds nothing, and the site is files alone. The review build is always files:
-// Neudesk's editor shows those.
+// is built as before. With none live this adds nothing, and the site is files alone. The review build is always files too;
+// beside it, scripts/build-draft.mjs builds the Worker that draws these pages with drafts in them for Neudesk's editor.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
@@ -18,9 +18,10 @@ const root = new URL("..", import.meta.url);
 const path = (/** @type {string} */ f) => fileURLToPath(new URL(f, root));
 
 /** The collections neudesk.json has live. `SITE_LIVE` says otherwise for one build: empty builds the site as files, which
- *  the checks compare with the review build; `posts` builds it with the posts live (scripts/check-live.mjs). */
+ *  the checks compare with the review build; `posts` builds it with the posts live (scripts/check-live.mjs), and beside
+ *  NEUDESK_REVIEW it's the review Worker's own build. */
 export function liveNow(contract = new URL("../neudesk.json", root), env = process.env) {
-  if (env.NEUDESK_REVIEW === "1") return [];
+  if (env.NEUDESK_REVIEW === "1" && !env.SITE_LIVE) return [];
   const { content } = JSON.parse(readFileSync(contract, "utf8"));
   const names = env.SITE_LIVE !== undefined ? env.SITE_LIVE.split(",").filter(Boolean) : content.collections.filter((/** @type {{ live?: unknown }} */ c) => c.live).map((/** @type {{ name: string }} */ c) => c.name);
   for (const n of names) if (!(n in PAGES)) throw new Error(`neudesk.json: ${n} is live, and integrations/live.mjs doesn't say which pages show it`);
@@ -31,6 +32,15 @@ export function liveNow(contract = new URL("../neudesk.json", root), env = proce
 function workerConfig() {
   const c = JSON.parse(readFileSync(path("wrangler.production.jsonc"), "utf8").replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*/g, (_, str) => str ?? ""));
   delete c.assets.directory; // the build's own, which the adapter names
+  if (process.env.NEUDESK_REVIEW === "1") {
+    // The review Worker (worker/review.ts): the items' database and the link's two names, and nothing else of the site's.
+    const { NEUDESK_PROJECT, NEUDESK_LINK } = c.vars;
+    writeFileSync(path("wrangler.live.json"), JSON.stringify({
+      name: `${c.name}-review`, main: "worker/review.ts", compatibility_date: c.compatibility_date, workers_dev: true, preview_urls: false, assets: c.assets,
+      vars: { NEUDESK_PROJECT, NEUDESK_LINK }, d1_databases: c.d1_databases.filter((/** @type {{ binding: string }} */ d) => d.binding === "NEUDESK_DB"), observability: c.observability,
+    }, null, 2));
+    return "wrangler.live.json";
+  }
   writeFileSync(path("wrangler.live.json"), JSON.stringify({
     ...c, main: "worker/live.ts", cache: { enabled: true },
     exports: { default: { type: "worker", cache: { enabled: false } }, LivePages: { type: "worker", cache: { enabled: true } } },
