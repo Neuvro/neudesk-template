@@ -82,6 +82,8 @@ const media = z.union([picture, z.object({
   focus: z.string().regex(/^(100|[1-9]?\d)% (100|[1-9]?\d)%$/).default("50% 50%"),
 })]);
 export type MediaValue = z.infer<typeof media>;
+/** Whether the link beside it opens in a new tab (guide 3.12, `newTab` in neudesk.json): every link people may change has it. */
+const newTab = z.boolean();
 /** A link people may change, as a string (guide 3.12): a site path, or an https address. */
 const href = z.union([sitePath, https]);
 
@@ -112,8 +114,8 @@ const once = (list: { section: string }[], ctx: z.RefinementCtx) => {
 const faqItem = z.object({ question: text, answer: text });
 const hero = {
   hero_eyebrow: words, hero_title: words, hero_intro: words, hero_image: media, hero_image_alt: words,
-  hero_cta: z.object({ label: words, link, style: buttonStyle }),
-  hero_secondary_label: words, hero_secondary_href: sitePath, hero_secondary_style: buttonStyle,
+  hero_cta: z.object({ label: words, link, new_tab: newTab, style: buttonStyle }),
+  hero_secondary_label: words, hero_secondary_href: sitePath, hero_secondary_new_tab: newTab, hero_secondary_style: buttonStyle,
 };
 const logos = {
   logos_title: words,
@@ -128,7 +130,7 @@ const testimonials = {
   testimonials_items: z.array(z.object({ quote: words, name: words, role: words })).min(1),
 };
 const pricing = {
-  pricing_title: words, pricing_intro: words, pricing_note: words, pricing_href: href,
+  pricing_title: words, pricing_intro: words, pricing_note: words, pricing_href: href, pricing_new_tab: newTab,
   pricing_plans: z.array(z.object({
     name: words, price: words, period: words, summary: words, features: z.array(words).min(1), cta_label: words, style: buttonStyle,
   })).min(1),
@@ -140,8 +142,8 @@ const faq = {
 };
 const cta = {
   cta_title: words, cta_intro: words,
-  cta_primary: z.object({ label: words, href, style: buttonStyle }),
-  cta_secondary: z.object({ label: words, href, style: buttonStyle }),
+  cta_primary: z.object({ label: words, href, new_tab: newTab, style: buttonStyle }),
+  cta_secondary: z.object({ label: words, href, new_tab: newTab, style: buttonStyle }),
 };
 const work = { work_title: words, work_link_label: words };
 // What the journal section shows from the posts (neudesk.json `queries`; Neudesk's site guide 3.16): its order, how many,
@@ -213,16 +215,18 @@ const ui = z.object({
   previous: words, next: words, slides_pause: words, slides_play: words, close: words,
   /** A video that plays by itself: its Pause and Play (WCAG 2.2.2). */
   film_pause: words, film_play: words,
+  /** Said to screen readers of a link that opens in a new tab (WCAG 2.2, 3.2.5). */
+  new_tab: words,
 });
 export const site = z.object({
   lang: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/), name: words, skip_link: words, email: z.email(), ui,
   /** The region links' label, and each region's name by its code (src/config/regions.json). */
   regions_label: words, region_names: z.record(z.string().regex(/^[a-z]{2,3}$/), words),
 });
-export const navigation = z.object({ label: words, items: z.array(z.object({ label: words, link })) });
+export const navigation = z.object({ label: words, items: z.array(z.object({ label: words, link, new_tab: newTab })) });
 export const footer = z.object({
   label: words, note: words,
-  columns: z.array(z.object({ heading: words, links: z.array(z.object({ label: words, link: footerLink })) })),
+  columns: z.array(z.object({ heading: words, links: z.array(z.object({ label: words, link: footerLink, new_tab: newTab })) })),
 });
 
 // ---------- Collections ----------

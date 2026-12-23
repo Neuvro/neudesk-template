@@ -2,7 +2,7 @@
 // The main navigation, from globals/navigation.json, and the site's name linking home. Each link carries its words'
 // key and its target's key (data-nd-link: a typed link Neudesk may change, neudesk.json `links`). The nav's aria-label
 // is a value with no element of its own, so the layout lists it in the page's units instead.
-import { navigation, hrefOf, pageOff, pageSaysOff, site, localPath, type Region } from "../../lib/content";
+import { navigation, hrefOf, opens, pageOff, pageSaysOff, site, localPath, type Region } from "../../lib/content";
 import { nd, ndHidden, ndLink } from "@neudesk-app/astro/runtime";
 interface Props { /** The page's own address, its region's. */ path: string; region: Region }
 const { path, region } = Astro.props;
@@ -17,7 +17,7 @@ const { path, region } = Astro.props;
         const href = hrefOf(it.link, region);
         return (
           <li {...ndHidden({ hidden: it.link.type === "page" && pageSaysOff(it.link.to) })}>
-            <a class="link" href={href} aria-current={href === path ? "page" : undefined}
+            <a class="link" href={href} aria-current={href === path ? "page" : undefined} {...opens(it.new_tab)}
               {...ndLink(navigation.key(`items.${i}.link`))} {...nd(navigation.key(`items.${i}.label`), "link")}>{it.label}</a>
           </li>
         );

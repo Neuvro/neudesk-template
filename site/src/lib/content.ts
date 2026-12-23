@@ -131,6 +131,9 @@ export const footerHrefOf = (l: S.FooterLink, r: Region): string => {
   if (!d) throw new Error(`No published legal document with key ${l.document}`);
   return localPath(d.path, r);
 };
+/** The attributes of a link that opens in a new tab, none for one that opens in this one; its description is the layout's. */
+export const NEW_TAB_NOTE = "new-tab-note";
+export const opens = (newTab: boolean) => (newTab ? { target: "_blank", rel: "noopener", "aria-describedby": NEW_TAB_NOTE } : {});
 // Every link resolves at build, in every region, or the build fails.
 for (const r of REGIONS) {
   for (const it of navigation.data.items) hrefOf(it.link, r);
@@ -219,9 +222,9 @@ export type Media = Picture & { options: MediaOptions | null };
 /** A media value as the Media component takes it: a picture's path on its own, or the object with its options. */
 const mediaOf = (p: { file: string }, path: string, value: S.MediaValue, alt: string): Media =>
   typeof value === "string" ? { file: value, alt, key: keyAt(p, path), options: null } : { file: value.file, alt, key: keyAt(p, path), options: value };
-/** A link that looks like a button: its words, where it goes, its link's key (declared in neudesk.json), its style and
+/** A link that looks like a button: its words, where it goes and whether in a new tab, its link's key (declared in neudesk.json), its style and
  *  its style's key (a style variant, `styles` in neudesk.json: Neudesk's editor offers the button's named styles). */
-export type Action = { label: Field; href: string; linkKey: string; style: S.ButtonStyle; styleKey: string };
+export type Action = { label: Field; href: string; newTab: boolean; linkKey: string; style: S.ButtonStyle; styleKey: string };
 const field = <T>(p: { file: string }, path: string, value: T): Field<T> => ({ value, key: keyAt(p, path) });
 /** Items that have words (one Neudesk added before its words were typed isn't shown), each with its place in the list. */
 const shown = <T>(items: T[], has: (x: T) => boolean) => items.map((item, i) => ({ item, i })).filter(({ item }) => has(item));
@@ -234,8 +237,8 @@ export const heroView = (p: SectionsPage, r: Region) => {
     intro: field(p, "hero_intro", d.hero_intro),
     image: mediaOf(p, "hero_image", d.hero_image, d.hero_image_alt),
     actions: [
-      { label: field(p, "hero_cta.label", d.hero_cta.label), href: hrefOf(d.hero_cta.link, r), linkKey: keyAt(p, "hero_cta.link"), style: d.hero_cta.style, styleKey: keyAt(p, "hero_cta.style") },
-      { label: field(p, "hero_secondary_label", d.hero_secondary_label), href: localPath(d.hero_secondary_href, r), linkKey: keyAt(p, "hero_secondary_href"), style: d.hero_secondary_style, styleKey: keyAt(p, "hero_secondary_style") },
+      { label: field(p, "hero_cta.label", d.hero_cta.label), href: hrefOf(d.hero_cta.link, r), newTab: d.hero_cta.new_tab, linkKey: keyAt(p, "hero_cta.link"), style: d.hero_cta.style, styleKey: keyAt(p, "hero_cta.style") },
+      { label: field(p, "hero_secondary_label", d.hero_secondary_label), href: localPath(d.hero_secondary_href, r), newTab: d.hero_secondary_new_tab, linkKey: keyAt(p, "hero_secondary_href"), style: d.hero_secondary_style, styleKey: keyAt(p, "hero_secondary_style") },
     ] satisfies Action[],
   };
 };
@@ -271,7 +274,7 @@ export const pricingView = (p: SectionsPage, r: Region) => ({
     period: field(p, `pricing_plans.${i}.period`, x.period),
     summary: field(p, `pricing_plans.${i}.summary`, x.summary),
     features: x.features.map((w, j) => field(p, `pricing_plans.${i}.features.${j}`, w)),
-    action: { label: field(p, `pricing_plans.${i}.cta_label`, x.cta_label), href: localPath(p.data.pricing_href, r), linkKey: keyAt(p, "pricing_href"), style: x.style, styleKey: keyAt(p, `pricing_plans.${i}.style`) } satisfies Action,
+    action: { label: field(p, `pricing_plans.${i}.cta_label`, x.cta_label), href: localPath(p.data.pricing_href, r), newTab: p.data.pricing_new_tab, linkKey: keyAt(p, "pricing_href"), style: x.style, styleKey: keyAt(p, `pricing_plans.${i}.style`) } satisfies Action,
   })),
 });
 export const faqView = (p: SectionsPage) => ({
@@ -287,7 +290,7 @@ export const ctaView = (p: SectionsPage, r: Region) => ({
   title: field(p, "cta_title", p.data.cta_title),
   intro: field(p, "cta_intro", p.data.cta_intro),
   actions: (["cta_primary", "cta_secondary"] as const).map((f): Action => ({
-    label: field(p, `${f}.label`, p.data[f].label), href: localPath(p.data[f].href, r), linkKey: keyAt(p, `${f}.href`), style: p.data[f].style, styleKey: keyAt(p, `${f}.style`),
+    label: field(p, `${f}.label`, p.data[f].label), href: localPath(p.data[f].href, r), newTab: p.data[f].new_tab, linkKey: keyAt(p, `${f}.href`), style: p.data[f].style, styleKey: keyAt(p, `${f}.style`),
   })),
 });
 export const workView = (r: Region) => {

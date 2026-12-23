@@ -8,7 +8,7 @@ import { REVIEW, nd, ndHidden } from "@neudesk-app/astro/runtime";
 import { shareCard, shareSite } from "@neudesk-app/share-images/astro";
 import { image } from "../lib/images";
 import { consentHeadScript, consentRuntimeJson } from "@neudesk-app/astro/consent";
-import { site, navigation, footer, orderOf, consentFor, consentRaw, localPath, REGIONS, SOURCE, type Meta, type Region } from "../lib/content";
+import { site, navigation, footer, orderOf, keyAt, consentFor, consentRaw, localPath, NEW_TAB_NOTE, REGIONS, SOURCE, type Meta, type Region } from "../lib/content";
 import Nav from "../components/site/Nav.astro";
 import Footer from "../components/site/Footer.astro";
 import CookieBanner from "../components/site/CookieBanner.astro";
@@ -99,6 +99,7 @@ const entry = REVIEW ? JSON.stringify({
   </head>
   <body class="bg-bg text-body text-fg">
     <a href="#main" class="sr-only focus:not-sr-only" {...nd(site.key.skip_link, "link")}>{site.data.skip_link}</a>
+    <p id={NEW_TAB_NOTE} hidden {...nd(keyAt(site, "ui.new_tab"))}>{site.data.ui.new_tab}</p>
     <CookieBanner consent={consent} />
     <Nav path={path} region={region} />
     <main id="main">

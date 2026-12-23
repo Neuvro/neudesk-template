@@ -4,7 +4,7 @@
 // the button that reopens the cookie banner (Neudesk's site guide 16.4: the consent runtime sets data-consent-ask on it to
 // the visitor's rule; where the rule offers the choice by a link, it shows the file's `optout` words), and this page in
 // each region (its language named on the link; the code never sends a visitor to a region by their country).
-import { footer, footerHrefOf, pageOff, pageSaysOff, site, keyAt, type Region } from "../../lib/content";
+import { footer, footerHrefOf, opens, pageOff, pageSaysOff, site, keyAt, type Region } from "../../lib/content";
 import { nd, ndConsent, ndHidden, ndLink } from "@neudesk-app/astro/runtime";
 interface Props {
   /** The cookie banner's words for reopening it (the consent file's `reopen`). */ reopen: string;
@@ -41,7 +41,7 @@ const f = footer.data;
           <ul class="flex flex-col gap-8">
             {c.links.map((l, li) => (l.link.type === "page" && pageOff(l.link.page) ? null : (
               <li {...ndHidden({ hidden: l.link.type === "page" && pageSaysOff(l.link.page) })}>
-                <a class="link" href={footerHrefOf(l.link, region)} {...ndLink(footer.key(`columns.${ci}.links.${li}.link`))}
+                <a class="link" href={footerHrefOf(l.link, region)} {...opens(l.new_tab)} {...ndLink(footer.key(`columns.${ci}.links.${li}.link`))}
                   {...nd(footer.key(`columns.${ci}.links.${li}.label`), "link")}>{l.label}</a>
               </li>
             )))}

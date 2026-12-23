@@ -35,12 +35,12 @@
         "links": [
           {
             "path": "hero_cta.link", "form": "typed", "kind": "type", "target": "to",
-            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }, "newTab": "new_tab"
           },
-          { "path": "hero_secondary_href", "form": "href" },
-          { "path": "pricing_href", "form": "href" },
-          { "path": "cta_primary.href", "form": "href" },
-          { "path": "cta_secondary.href", "form": "href" }
+          { "path": "hero_secondary_href", "form": "href", "newTab": "hero_secondary_new_tab" },
+          { "path": "pricing_href", "form": "href", "newTab": "pricing_new_tab" },
+          { "path": "cta_primary.href", "form": "href", "newTab": "new_tab" },
+          { "path": "cta_secondary.href", "form": "href", "newTab": "new_tab" }
         ]
       },
       {
@@ -66,12 +66,12 @@
         "links": [
           {
             "path": "hero_cta.link", "form": "typed", "kind": "type", "target": "to",
-            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }, "newTab": "new_tab"
           },
-          { "path": "hero_secondary_href", "form": "href" },
-          { "path": "pricing_href", "form": "href" },
-          { "path": "cta_primary.href", "form": "href" },
-          { "path": "cta_secondary.href", "form": "href" }
+          { "path": "hero_secondary_href", "form": "href", "newTab": "hero_secondary_new_tab" },
+          { "path": "pricing_href", "form": "href", "newTab": "pricing_new_tab" },
+          { "path": "cta_primary.href", "form": "href", "newTab": "new_tab" },
+          { "path": "cta_secondary.href", "form": "href", "newTab": "new_tab" }
         ]
       },
       { "path": "pages/*.json", "kind": "page" }
@@ -80,15 +80,17 @@
       { "path": "globals/site.json", "fixed": ["lang"] },
       {
         "path": "globals/navigation.json",
+        "lists": [{ "path": "items", "min": 1, "max": 8, "item": "link" }],
         "links": [
           {
             "path": "items.*.link", "form": "typed", "kind": "type", "target": "to",
-            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }, "newTab": "new_tab"
           }
         ]
       },
       {
         "path": "globals/footer.json",
+        "lists": [{ "path": "columns.*.links", "min": 1, "max": 8, "item": "link" }],
         "links": [
           {
             "path": "columns.*.links.*.link", "form": "typed", "kind": "type",
@@ -96,7 +98,8 @@
               "page": { "to": "page", "field": "page", "clears": ["anchor"] },
               "legal": { "to": "collection:legal-documents", "field": "document", "by": "key" },
               "external": { "to": "url", "field": "url" }
-            }
+            },
+            "newTab": "new_tab"
           }
         ]
       }
