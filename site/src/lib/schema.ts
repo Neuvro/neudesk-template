@@ -223,10 +223,11 @@ export const site = z.object({
   /** The region links' label, and each region's name by its code (src/config/regions.json). */
   regions_label: words, region_names: z.record(z.string().regex(/^[a-z]{2,3}$/), words),
 });
-export const navigation = z.object({ label: words, items: z.array(z.object({ label: words, link, new_tab: newTab })) });
+/** A menu's links are lists Neudesk may change (neudesk.json `lists`): one with no words yet is accepted and not shown. */
+export const navigation = z.object({ label: words, items: z.array(z.object({ label: text, link, new_tab: newTab })) });
 export const footer = z.object({
   label: words, note: words,
-  columns: z.array(z.object({ heading: words, links: z.array(z.object({ label: words, link: footerLink, new_tab: newTab })) })),
+  columns: z.array(z.object({ heading: words, links: z.array(z.object({ label: text, link: footerLink, new_tab: newTab })) })),
 });
 
 // ---------- Collections ----------

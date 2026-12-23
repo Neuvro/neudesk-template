@@ -13,7 +13,7 @@ const { path, region } = Astro.props;
     <ul class="flex flex-wrap gap-x-24 gap-y-8 text-label">
       {navigation.data.items.map((it, i) => {
         // A page off the site (guide 6.9) leaves the menu; the review build keeps its entry, marked; each keeps its key.
-        if (it.link.type === "page" && pageOff(it.link.to)) return null;
+        if (!it.label || (it.link.type === "page" && pageOff(it.link.to))) return null;
         const href = hrefOf(it.link, region);
         return (
           <li {...ndHidden({ hidden: it.link.type === "page" && pageSaysOff(it.link.to) })}>

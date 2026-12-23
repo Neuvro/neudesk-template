@@ -39,7 +39,7 @@ const f = footer.data;
         <div class="flex flex-col gap-12">
           <p class="text-label text-fg-muted" {...nd(footer.key(`columns.${ci}.heading`))}>{c.heading}</p>
           <ul class="flex flex-col gap-8">
-            {c.links.map((l, li) => (l.link.type === "page" && pageOff(l.link.page) ? null : (
+            {c.links.map((l, li) => (!l.label || (l.link.type === "page" && pageOff(l.link.page)) ? null : (
               <li {...ndHidden({ hidden: l.link.type === "page" && pageSaysOff(l.link.page) })}>
                 <a class="link" href={footerHrefOf(l.link, region)} {...opens(l.new_tab)} {...ndLink(footer.key(`columns.${ci}.links.${li}.link`))}
                   {...nd(footer.key(`columns.${ci}.links.${li}.label`), "link")}>{l.label}</a>
