@@ -182,7 +182,7 @@ export type Meta = {
   keys: Partial<Record<Slot, string>>;
   /** Share images (Neudesk's `shareImages`): the collection a detail page is an item of, and the item's own picture, which
    *  a share image layout may draw and which is the page's share picture when it gets no card. A page's own
-   *  `share_image` (`values.shareImage` on a page file) always wins. */
+   *  `share_image` (`values.shareImage` on a page file) comes before it, and after the card unless the page keeps its own. */
   collection?: string;
   picture?: string | null;
 };

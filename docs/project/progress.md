@@ -17,10 +17,9 @@ motion as they are.
 ## Blocked
 - The live journal's pull request waits for Neudesk to take new items in a folder, and live collections, on production:
   a site copied from here before then couldn't add a post.
-- The review Worker (`site/worker/review.ts`, drafts on live pages) needs `@neudesk-app/content` 0.2.0 and
-  `@neudesk-app/astro` 0.6.0, which aren't on npm yet: until they're installed here, the type check and `check:draft` fail.
 
 ## Done
 | Date | What | Pull request |
 |---|---|---|
+| Dec 23 2026 | With share images on, a page's card wins over a picture its content holds, unless the page keeps its own (`@neudesk-app/share-images` 0.5.0). Neudesk's site check runs in the review build on `main` (`@neudesk-app/cli` 0.6.0) | #1 |
 | Dec 22 2026 | The template made public, as one commit | The first commit |
