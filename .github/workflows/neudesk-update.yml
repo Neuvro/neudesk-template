@@ -1,0 +1,37 @@
+# Package updates for Neudesk. It does nothing until Neudesk asks this repository for an update (the event
+# neudesk-update, with exact names and versions). npm then writes the new package.json and package-lock.json here,
+# without running any package's code, and both go to Neudesk with GitHub's own token. Neudesk checks every changed line
+# against npm's own records and opens a pull request with them; this file can't write to the repository. No secret is
+# stored. The name of this file is fixed: Neudesk takes an update from no other.
+name: Package update for Neudesk
+
+on:
+  repository_dispatch:
+    types: [neudesk-update]
+
+concurrency:
+  group: neudesk-update
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write   # GitHub's OIDC token, which proves to Neudesk this repository, workflow, branch and commit
+
+jobs:
+  update:
+    name: New versions to Neudesk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "24"   # its npm can leave out versions that came out in the last days; the site keeps its own (.nvmrc)
+      - name: Have npm write the two files, and hand them to Neudesk
+        run: node scripts/neudesk-update.mjs site
+        env:
+          # What Neudesk asked for, as text: never written into a command here.
+          ASKED: ${{ toJSON(github.event.client_payload) }}
+          NEUDESK_ORIGIN: https://next.neudesk.app
