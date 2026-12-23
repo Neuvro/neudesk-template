@@ -31,12 +31,12 @@
     "consent:scan": "neudesk consent scan --site www.example.com --run"
   },
   "dependencies": {
-    "@neudesk-app/astro": "0.4.0",
-    "@neudesk-app/consent": "0.3.0",
+    "@neudesk-app/astro": "0.5.0",
+    "@neudesk-app/consent": "0.3.1",
     "@neudesk-app/headers": "0.2.0",
     "@neudesk-app/motion": "0.1.0",
     "@neudesk-app/redirects": "0.2.0",
-    "@neudesk-app/share-images": "0.3.0",
+    "@neudesk-app/share-images": "0.5.0",
     "@neudesk-app/worker": "0.3.0",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.13",
@@ -47,7 +47,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@cloudflare/workers-types": "5.20261203.1",
-    "@neudesk-app/cli": "0.4.0",
+    "@neudesk-app/cli": "0.6.0",
     "axe-core": "4.14.0",
     "chrome-launcher": "1.2.3",
     "lighthouse": "13.6.0",
