@@ -15,8 +15,8 @@ motion as they are.
    keys the loaders hand to components, can go (lists, items, links' targets and dates keep theirs).
 
 ## Blocked
-- The live journal's pull request waits for `@neudesk-app/content`, `@neudesk-app/media` and `@neudesk-app/cli` 0.6.0 on
-  npm, and for Neudesk to take new items in a folder and live collections on production: a site copied from here
+- The live journal's pull request waits for `@neudesk-app/cli` 0.6.0 on npm (`check:neudesk` refuses `featured` on a
+  folder before it), and for Neudesk to take new items in a folder and live collections on production: a site copied from here
   before then couldn't add a post.
 
 ## Done
