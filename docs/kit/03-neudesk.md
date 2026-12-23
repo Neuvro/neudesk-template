@@ -242,7 +242,7 @@ Neudesk serves the review build as static files (`_headers`, `_redirects`, trail
 {
   "contract": 1,
   "commit": "<full commit id>",
-  "packages": { "@neudesk-app/astro": "0.4.0", "@neudesk-app/cli": "0.4.0" },
+  "packages": { "@neudesk-app/astro": "0.6.0", "@neudesk-app/cli": "0.6.0" },
   "pages": [
     {
       "path": "/",
@@ -276,7 +276,7 @@ Neudesk serves the review build as static files (`_headers`, `_redirects`, trail
 `npm run check:builds` (`neudesk compare`, in CI) proves the first: production holds none of Neudesk's marks, no `/__neudesk/` folder, and `frame-ancestors 'none'`; and the review build, with its keys, manifest, hidden parts and frame-ancestors taken out, equals production byte for byte. `npx neudesk doctor dist-review` finds what a person couldn't edit well: it opens every page in a browser with the Editor's own functions and names each value nobody could select, section with no name, list with no bars and state that doesn't move, by page and key. Run it after building a page, and before connecting. If a page shows the build's date or time, build both with the same fixed clock.
 
 ## 8. The hand-over workflow
-`.github/workflows/neudesk-review.yml` (named in `build.workflow`). On every push to `main` and `neudesk/**` (never `neudesk/nue/**`), and on Neudesk's `neudesk-build` event (`repository_dispatch`, sent once the repository is connected and Neudesk has no build of it yet). Until the repository is connected, the hand-over step says so and passes, sending nothing:
+`.github/workflows/neudesk-review.yml` (named in `build.workflow`). On every push to `main` and `neudesk/**` (never `neudesk/nue/**` or `neudesk/update-*`), and on Neudesk's `neudesk-build` event (`repository_dispatch`, sent once the repository is connected and Neudesk has no build of it yet). Until the repository is connected, the hand-over step says so and passes, sending nothing:
 1. `npm ci`, `npm run build:review`, `npm run check:neudesk` (every key resolves).
 2. **Page pictures** (optional): `npx neudesk pictures dist-review` opens each manifest page at 1440 x 900 with reduced motion and saves its top as a 720 x 450 JPEG where the manifest's `picture` says. It presses the cookie banner's Reject on the first page that shows it, so no picture shows the banner. It may fail without stopping the hand-over.
 3. **Page speeds** (optional, `main` only): `npx neudesk speed dist-review <pages>` runs Lighthouse on the pages the workflow names (the first four), phone and desktop, and writes `/__neudesk/speed.json` (version 1: the tool, when, and per page and device the performance score and `fcp`, `lcp`, `tbt`, `si`, `cls`). Neudesk shows them as a lab test of that build. It may fail without stopping the hand-over.

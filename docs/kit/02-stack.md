@@ -32,12 +32,14 @@ AGENTS.md, CLAUDE.md          the instruction set
 neudesk.json                  Neudesk's contract file (03-neudesk.md); its paths start at the root (`site/src/content`)
 docs/                         this kit, and the site's own docs (docs/project/)
 scripts/guard.mjs             refuses a deploy that would be public or indexed before launch, or with another site's names
+scripts/neudesk-update.mjs    what neudesk-update.yml runs
 scripts/cloudflare/README.md  the deploys' secrets and variables
 .github/workflows/
   ci.yml                      every pull request: "Build and code checks"
   neudesk-review.yml          every push to main and Neudesk's branches: the review build to Neudesk
   deploy.yml                  every push to main: build and deploy production
   deploy-staging.yml          every push to neudesk/staging: build and deploy staging
+  neudesk-update.yml          only when Neudesk asks for a package update: npm writes it, Neudesk checks it
 .github/dependabot.yml        security and version updates
 ```
 Inside `site/`:
@@ -163,11 +165,12 @@ Two Workers on the owner's account, each from its own file: `wrangler.production
 
 ## 8. GitHub Actions
 - **Actions pinned by commit SHA** with the version in a comment (`actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0`). Dependabot proposes updates.
-- **Least permission:** `permissions: contents: read` everywhere; `id-token: write` only on the review-build workflow (Neudesk's proof of origin).
+- **Least permission:** `permissions: contents: read` everywhere; `id-token: write` only on the review-build and package-update workflows (Neudesk's proof of origin).
 - **ci.yml** runs on every pull request into `main`: the guard, tokens, words, types, both builds, the build comparison, Neudesk's pre-check, the consent check, the hand-over dry run, then the pages in a browser. Its job, "Build and code checks", is the required check.
 - **deploy.yml** runs on every push to `main`: the guard, the build, Access, the databases, `wrangler deploy`. Its job declares `environment: production` with `url: ${{ vars.LIVE_URL }}`. Its secrets and variables: `scripts/cloudflare/README.md`.
 - **deploy-staging.yml** does the same for staging on every push to `neudesk/staging`, with `environment: staging` and `STAGING_URL`.
-- **neudesk-review.yml** runs on every push to `main` and `neudesk/**`, and on Neudesk's `neudesk-build` event; it sends nothing until the repository is connected (`03-neudesk.md` section 8).
+- **neudesk-update.yml** does nothing until Neudesk asks for a package update. npm then writes `package.json` and the lockfile without running any package's code (`ignore-scripts=true` in `site/.npmrc`: keep it), and Neudesk checks both before it opens a pull request.
+- **neudesk-review.yml** runs on every push to `main` and `neudesk/**` (never `neudesk/nue/**` or `neudesk/update-*`), and on Neudesk's `neudesk-build` event; it sends nothing until the repository is connected (`03-neudesk.md` section 8).
 
 ## 9. Commands
 | Command | Does |
