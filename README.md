@@ -43,6 +43,7 @@ gives the local Worker its consent log (both migrations), so a choice in the ban
 | `site/worker/` | The Worker in front of every path: `index.ts` composes `siteWorker()` from `@neudesk-app/worker` (Access, Neudesk's staging password, the consent routes of format 2: the log, `where`, `seen`, the daily counts and `stats`, rate limited by `CONSENT_LIMIT`; one log line a request); the template has no routes of its own. `site.test.mjs` and `config.test.mjs` test the site's part |
 | `site/migrations/`, `site/migrations-gate/` | The D1 migrations the deploys apply: the consent log (`0001_consent.sql`, then format 2's `0002_consent_v2.sql`: the decision's `choices`, `rule` and `trigger`, and the table `consent_daily`), and staging's gate store. The same tables as `@neudesk-app/worker`'s `sql/` (`worker/site.test.mjs` compares them) |
 | `site/wrangler.production.jsonc`, `site/wrangler.staging.jsonc` | The production Worker (`nd-template` here; a new site names its own) and staging, named after it with `-staging`; behind Access, unindexed; each with the `CONSENT_LIMIT` rate limit (30 a minute, its own namespace number); production's daily cron prunes the log and the counts |
+| `scripts/what-changed.sh` | What a pull request changes, for CI: a Neudesk publish, or anything else |
 | `scripts/guard.mjs`, `scripts/cloudflare/` | The guard CI and every deploy run; the deploys' secrets and variables (`scripts/cloudflare/README.md`; the Access and D1 steps are `neudesk access` and `neudesk d1`) |
 | `.github/workflows/` | `ci.yml`, `neudesk-review.yml` (the hand-over), `deploy.yml` (main), `deploy-staging.yml` (`neudesk/staging`), `neudesk-update.yml` (package updates, only when Neudesk asks: `scripts/neudesk-update.mjs`) |
 
@@ -60,7 +61,8 @@ and replace `docs/project/` in phase 1.
 
 ## What `neudesk.json` declares, where it is met, and what proves it
 The checks: CI (`.github/workflows/ci.yml`) runs every one of them on each pull request; `npm run verify` runs them
-locally. "Pre-check" is `npm run check:neudesk` (`neudesk precheck` from `@neudesk-app/cli`, with `--keys dist-review`).
+locally. On what people publish in Neudesk (`scripts/what-changed.sh`), a check that isn't about the change only reports:
+known vulnerabilities, the review build's, and the consent scan unless the consent file changes. "Pre-check" is `npm run check:neudesk` (`neudesk precheck` from `@neudesk-app/cli`, with `--keys dist-review`).
 
 | Entry | Met by | Proved by |
 |---|---|---|

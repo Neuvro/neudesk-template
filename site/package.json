@@ -15,7 +15,7 @@
     "words": "node scripts/check-words.mjs",
     "check": "astro check",
     "typecheck": "tsc -p worker/tsconfig.json --noEmit",
-    "test": "node --test worker/*.test.mjs integrations/*.test.mjs",
+    "test": "node --test worker/*.test.mjs integrations/*.test.mjs ../scripts/*.test.mjs",
     "guard": "node ../scripts/guard.mjs",
     "check:motion": "neudesk-motion-check",
     "check:seo": "neudesk seo dist",
