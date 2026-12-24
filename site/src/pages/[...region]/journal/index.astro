@@ -2,13 +2,16 @@
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/ui/Card.astro";
 import PageHeader from "../../../components/ui/PageHeader.astro";
-import { pagesIn, posts, metaOf, keyAt, localPath, regionsOf, regionParam, type Region } from "../../../lib/content";
+import { pagesIn, metaOf, keyAt, localPath, regionsOf, regionParam } from "../../../lib/content";
+import { all } from "../../../lib/posts";
 import { collectionLd } from "@neudesk-app/astro/runtime";
 export function getStaticPaths() {
   // Off the site (guide 6.9): no route in any build but the review build.
-  return regionsOf("journal").map(region => ({ params: { region: regionParam(region) }, props: { region } }));
+  return regionsOf("journal").map(region => ({ params: { region: regionParam(region) } }));
 }
-const { region } = Astro.props as { region: Region };
+const region = regionsOf("journal").find(r => regionParam(r) === Astro.params.region);
+if (!region) return new Response(null, { status: 404 });
+const posts = await all();
 const { journal } = pagesIn(region);
 const { data: j, key: k } = journal;
 const abs = (p: string) => new URL(localPath(p, region), Astro.site).href;

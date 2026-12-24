@@ -86,6 +86,19 @@ test("the consent log: the deploys' migrations make exactly the package's column
   assert.deepEqual(schema(sqlIn(new URL("migrations/", site))), schema(pkg));
 });
 
+test("the live items' database: the deploys' migrations are the packages' own, in their order", () => {
+  const of = (name, f) => readFileSync(new URL(`node_modules/@neudesk-app/${name}/sql/${f}`, site), "utf8");
+  const mine = new URL("migrations-neudesk/", site);
+  assert.deepEqual(readdirSync(mine).sort().map(f => readFileSync(new URL(f, mine), "utf8")), [of("worker", "0003_neudesk.sql"), of("content", "0001_content.sql"), of("media", "0001_media.sql"), of("media", "0002_video.sql")]);
+});
+
+test("Neudesk's own addresses are closed until the site is connected", async () => {
+  for (const path of ["/api/neudesk/content/state", "/api/neudesk/media/list"]) {
+    const { res } = await call(path, OPEN, { method: "POST", body: "{}" });
+    assert.ok([401, 403, 404, 503].includes(res.status), `${path}: ${res.status}`);
+  }
+});
+
 test("the staging gate's store: the deploys' migration makes the same table as the package's", () => {
   assert.deepEqual(schema(sqlIn(new URL("migrations-gate/", site))), schema(readFileSync(new URL("staging-gate.sql", pkgSql), "utf8")));
 });

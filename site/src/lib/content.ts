@@ -4,7 +4,7 @@
 // page's ref or an item's id or key, never by words a person changes (Neudesk's site guide 3.12). Every page is built
 // once per region (./regions.ts): its words are its region's language row, its links its region's addresses.
 import * as S from "./schema";
-import { inLanguage, isHidden, queryOf, saysHidden, unmarked } from "@neudesk-app/astro/runtime";
+import { inLanguage, isHidden, saysHidden, unmarked } from "@neudesk-app/astro/runtime";
 import { REGIONS, SOURCE, localPath, type Region } from "./regions";
 export { REGIONS, SOURCE, localPath, regionParam, type Region } from "./regions";
 import homeJson from "../content/pages/home.json";
@@ -21,7 +21,6 @@ import navJson from "../content/globals/navigation.json";
 import questionsJson from "../content/globals/questions.json";
 import footerJson from "../content/globals/footer.json";
 import projectsJson from "../content/projects.json";
-import postsJson from "../content/posts.json";
 import legalDocumentsJson from "../content/legal-documents.json";
 import documentsItemsJson from "../content/documents.json";
 import consentJson from "../content/consent.json";
@@ -84,14 +83,15 @@ export const footer = { data: S.footer.parse(footerJson), key: pathKey("globals/
 
 
 // ---------- Collections: only published items are shown ----------
-const isPublished = <T extends { status: string }>(x: T | { status: "draft" }): x is T => x.status === "published";
-const itemKey = (collection: string, id: number) => (field: string) => `${collection}@${id}#${field}`;
-const newestFirst = (a: { date: string; id: number }, b: { date: string; id: number }) => b.date.localeCompare(a.date) || b.id - a.id;
+export const isPublished = <T extends { status: string }>(x: T | { status: "draft" }): x is T => x.status === "published";
+export const itemKey = (collection: string, id: number) => (field: string) => `${collection}@${id}#${field}`;
+export const newestFirst = (a: { date: string; id: number }, b: { date: string; id: number }) => b.date.localeCompare(a.date) || b.id - a.id;
 
 export const projects = S.projects.parse(projectsJson).items.filter(isPublished<S.Project>)
   .map(p => ({ data: p, key: itemKey("projects", p.id), path: `/work/${p.slug}/` }));
-export const posts = S.posts.parse(postsJson).items.filter(isPublished<S.Post>).sort(newestFirst)
-  .map(p => ({ data: p, key: itemKey("posts", p.id), path: `/journal/${p.slug}/` }));
+/** A post as the pages show it: its values, its values' keys and its address. Where the posts come from is ./posts.ts's. */
+export const postOf = (p: S.Post) => ({ data: p, key: itemKey("posts", p.id), path: `/journal/${p.slug}/` });
+export type PostItem = ReturnType<typeof postOf>;
 export const legalDocuments = S.legalDocuments.parse(legalDocumentsJson).items.filter(isPublished<S.LegalDocument>)
   .map(d => ({ data: d, key: itemKey("legal-documents", d.id), path: `/legal/${d.slug}/` }));
 /** Documents in the downloads folder (neudesk.json `downloads`, public/files/), each linked as it is. That each file is
@@ -100,13 +100,16 @@ export const FILES = "/files/";
 export const documents = S.documents.parse(documentsItemsJson).items.filter(isPublished<S.Document>).sort(newestFirst)
   .map(d => ({ data: d, key: itemKey("documents", d.id), href: `${FILES}${d.file}` }));
 
-for (const [name, list] of [["projects", projects], ["posts", posts], ["legal-documents", legalDocuments]] as const) {
+/** Two items at one address stop the build. */
+export const eachItsOwn = (name: string, list: readonly { data: { slug: string }; path: string }[]) => {
   const seen = new Set<string>();
   for (const x of list) {
     if (seen.has(x.data.slug)) throw new Error(`${name}: the address ${x.path} twice`);
     seen.add(x.data.slug);
   }
-}
+};
+eachItsOwn("projects", projects);
+eachItsOwn("legal-documents", legalDocuments);
 
 // ---------- Pages by ref, and typed links (guide 3.12) ----------
 /** The pages a typed link may name, by the `ref` the manifest gives each. */
@@ -149,14 +152,14 @@ for (const r of REGIONS) {
 /** Every page, in the site's own order (home first, each section's detail pages after it, the 404 last): the
  *  manifest's order and the sitemap's. `noindex` pages stay out of the sitemap, and so does a page off the site (`off`, the
  *  same in both builds), which only the review build builds. */
-const regionRoutes = (r: Region) => {
+const regionRoutes = (r: Region, posts: readonly string[]) => {
   const p = pagesIn(r);
   return [
     { path: "/", noindex: p.home.data.seo_noindex },
     { path: "/work/", noindex: p.work.data.seo_noindex, off: pageSaysOff("work") },
     ...projects.map(x => ({ path: x.path, noindex: false })),
     { path: "/journal/", noindex: p.journal.data.seo_noindex, off: pageSaysOff("journal") },
-    ...posts.map(x => ({ path: x.path, noindex: false })),
+    ...posts.map(slug => ({ path: `/journal/${slug}/`, noindex: false })),
     { path: "/documents/", noindex: p.documentsPage.data.seo_noindex, off: pageSaysOff("documents") },
     { path: "/landing/", noindex: p.landing.data.seo_noindex, off: pageSaysOff("landing") },
     { path: "/contact/", noindex: p.contact.data.seo_noindex, off: pageSaysOff("contact") },
@@ -164,14 +167,16 @@ const regionRoutes = (r: Region) => {
     ...legalDocuments.map(x => ({ path: x.path, noindex: false })),
   ].map(x => ({ path: localPath(x.path, r), noindex: x.noindex, off: "off" in x && !!x.off, region: r.code }));
 };
-/** Every region's pages (the source region's first), then the design system page, then the 404. */
-export const routes: { path: string; noindex: boolean; off?: boolean; region: string }[] = [
-  ...REGIONS.flatMap(regionRoutes),
+/** Every region's pages (the source region's first), then the design system page, then the 404. `posts` are the posts'
+ *  addresses, newest first (./posts.ts `slugs`). */
+export type Route = { path: string; noindex: boolean; off?: boolean; region: string };
+export const routes = (posts: readonly string[]): Route[] => [
+  ...REGIONS.flatMap(r => regionRoutes(r, posts)),
   { path: "/system/", noindex: system.data.seo_noindex, region: SOURCE.code },
   { path: "/404.html", noindex: true, region: SOURCE.code },
 ];
-export const orderOf = (path: string): number => {
-  const i = routes.findIndex(r => r.path === path);
+export const orderOf = (path: string, posts: readonly string[]): number => {
+  const i = routes(posts).findIndex(r => r.path === path);
   if (i < 0) throw new Error(`Not in the route table: ${path}`);
   return i;
 };
@@ -310,15 +315,14 @@ export const workView = (r: Region) => {
     projects: projects.map(p => ({ ...p, href: localPath(p.path, r) })),
   };
 };
-export const journalView = (r: Region) => {
+/** The home page's posts: `posts` are those its query asks for (neudesk.json `queries`; ./posts.ts `asked`). */
+export const journalView = (r: Region, posts: readonly PostItem[]) => {
   const home = homeIn(r), journal = journalIn(r);
   return {
     title: field(home, "journal_title", home.data.journal_title),
     link: { label: field(home, "journal_link_label", home.data.journal_link_label), href: localPath(PAGES.journal, r) },
-    // The posts the page's query asks for (neudesk.json `queries`): its order, how many, a type, a post first.
     queryKey: keyAt(home, "journal_query"),
-    posts: queryOf(posts, home.data.journal_query, { id: p => String(p.data.id), date: p => p.data.date, title: p => unmarked(p.data.title), field: (p, name) => (name === "type" ? p.data.type : undefined) })
-      .map(p => ({ ...p, href: localPath(p.path, r) })),
+    posts: posts.map(p => ({ ...p, href: localPath(p.path, r) })),
     typeLabel: (t: S.Post["type"]) => field(journal, `type_labels.${t}`, journal.data.type_labels[t]),
   };
 };

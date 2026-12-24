@@ -36,7 +36,7 @@ test("never public: behind Access, unindexed, the Worker on every path, no route
 });
 
 test("consent log: its own EU database by name, never by a committed id", () => {
-  assert.equal(production.d1_databases.length, 1);
+  assert.deepEqual(production.d1_databases.map(d => [d.binding, d.database_name, d.database_id, d.migrations_dir]).slice(1), [["NEUDESK_DB", `${production.name}-content`, "local", "migrations-neudesk"]]);
   const [db] = production.d1_databases;
   assert.equal(db.binding, "CONSENT_DB");
   assert.equal(db.database_id, "local");

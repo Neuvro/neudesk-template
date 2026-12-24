@@ -30,22 +30,49 @@ gives the local Worker its consent log (both migrations), so a choice in the ban
 | `neudesk.json` | Neudesk's contract |
 | `site/src/content/` | Every word, link, list and setting: `pages/` (home and landing hold `sections` and language rows), `globals/`, the collections, `redirects.json`, `consent.json` (the cookie banner's file, format 2: written by Neudesk's cookie manager, never by hand) |
 | `site/src/config/` | `regions.json` (the US at `/`, the UK at `/uk/`; named in `localization.regions`) |
-| `site/src/lib/` | `schema.ts` (the content's shape, checked at build, every region), `content.ts` (the only code that knows files and fields; keys, typed links, the route table, each section's view, the banner's), `regions.ts`, `images.ts`, `contrast.ts`, `tokens.ts` (generated). Keys (`nd`, `ndLink`), language rows, the rich text rule, regions' addresses and the JSON-LD builders come from `@neudesk-app/astro/runtime` |
+| `site/src/lib/` | `posts.ts` (where the posts come from) and `pictures.ts` (every picture, in the sizes of `shapes.ts`), each with a `.live.ts` that stands in for it on a page drawn when somebody visits; `schema.ts` (the content's shape, checked at build, every region), `content.ts` (the only code that knows files and fields; keys, typed links, the route table, each section's view, the banner's), `regions.ts`, `images.ts`, `contrast.ts`, `tokens.ts` (generated). Keys (`nd`, `ndLink`), language rows, the rich text rule, regions' addresses and the JSON-LD builders come from `@neudesk-app/astro/runtime` |
 | `site/src/components/` | `site/` (navigation, footer, cookie banner, `CookiePolicy.astro`: the cookie policy's tables from the consent file, on `/legal/cookies/`), `ui/` (Button in its two named styles, Action, Field, card, section head, page header, rich text, and the building blocks: Dialog, Popover, Tabs, Accordion, Carousel), `sections/` (hero, logos, features, testimonials, pricing, questions, call to action, work, journal, and `Sections.astro`, which draws a page's `sections` in order) |
 | `site/src/scripts/` | `motion/` (load-ins, headlines, smooth scrolling, tokens, `parts.ts`: the site's motion for Neudesk's parts, with the accordion's own fade and the marquee's loop), `parts/` (each mounts a part from `@neudesk-app/astro/parts` on the site's markup with the site's motion: the marquee, tabs, carousel, accordion and the cookie banner's `consentBanner` in format 2, which runs Neudesk's consent runtime, and the building blocks' `kit-tabs` and `kit-carousel`; the site's own: the building blocks' `dialog`, `popover` and `details`, the sample form, which posts nowhere, and the design system page's Play and its presets' Replay) |
 | `@neudesk-app/motion` in `site/package.json` | Neudesk Motion (`@neudesk-app/motion` 0.1.0, MIT, pinned): `startMotion` in `Base.astro` plays `site/design/motion.json`'s recipes and the knobs of the load-ins (`reveal`) and headlines (`titles`), wrapped in `defineMotion` (`docs/kit/07-motion.md` section 12). Proof: `npm run check:builds`; `npm run check:motion` checks `design/motion.json` |
 | `site/src/pages/` | `[...region]/`: home, landing page, contact, work and its projects, journal and its posts, documents, legal and its documents, once per region; `system.astro` (the design system page), 404, `sitemap.xml` |
 | `site/design/tokens.json` | The kit's sample tokens (system font); every build makes `src/styles/tokens.css` and `src/lib/tokens.ts` from them (`integrations/tokens.mjs`; `npm run tokens` by hand), and neither is in git. `design` in `neudesk.json` lets people change them in Neudesk |
-| `site/integrations/` | The test of the site's headers (`headers.test.mjs`). The review build (keys, the manifest with the consent file's format, the forced place for the consent scan), Neudesk's redirects, the security headers and the downloads check are Neudesk's packages, set up in `astro.config.mjs` |
+| `site/integrations/` | `live.mjs`: what the build does while a collection is live (A live journal, below). The test of the site's headers (`headers.test.mjs`). The review build (keys, the manifest with the consent file's format, the forced place for the consent scan), Neudesk's redirects, the security headers and the downloads check are Neudesk's packages, set up in `astro.config.mjs` |
 | `docs/project/` | The template's own notes, as the kit describes them (brief, sitemap, content, voice, brand, design, search, integrations, accounts, Figma, decisions, progress) |
 | `site/scripts/` | The kit's checks (`check-tokens.mjs`, `check-words.mjs`, `check-pages.mjs`, `check-consent.mjs` (the banner's component check), `record-motion.mjs`, `record-interaction.mjs`, `screens.mjs`), `build-review.mjs`, `tokens.mjs`. Neudesk's own steps are not copied here: they are `@neudesk-app/cli` (`neudesk precheck`, `handover`, `pictures`, `speed`, `compare`, `seo`, `consent scan`, `access`, `d1`) |
 | `site/package.json` | Neudesk's packages, each pinned to one version: `@neudesk-app/astro`, `@neudesk-app/consent`, `@neudesk-app/redirects` and `@neudesk-app/headers` (the build), `@neudesk-app/worker` (the Worker), `@neudesk-app/cli` (CI's steps) |
 | `site/worker/` | The Worker in front of every path: `index.ts` composes `siteWorker()` from `@neudesk-app/worker` (Access, Neudesk's staging password, the consent routes of format 2: the log, `where`, `seen`, the daily counts and `stats`, rate limited by `CONSENT_LIMIT`; one log line a request); the template has no routes of its own. `site.test.mjs` and `config.test.mjs` test the site's part |
+| `site/migrations-neudesk/` | The tables of the live items' database (`NEUDESK_DB`), the packages' own files in their order. Empty while no collection is live |
 | `site/migrations/`, `site/migrations-gate/` | The D1 migrations the deploys apply: the consent log (`0001_consent.sql`, then format 2's `0002_consent_v2.sql`: the decision's `choices`, `rule` and `trigger`, and the table `consent_daily`), and staging's gate store. The same tables as `@neudesk-app/worker`'s `sql/` (`worker/site.test.mjs` compares them) |
 | `site/wrangler.production.jsonc`, `site/wrangler.staging.jsonc` | The production Worker (`nd-template` here; a new site names its own) and staging, named after it with `-staging`; behind Access, unindexed; each with the `CONSENT_LIMIT` rate limit (30 a minute, its own namespace number); production's daily cron prunes the log and the counts |
 | `scripts/what-changed.sh` | What a pull request changes, for CI: a Neudesk publish, or anything else |
 | `scripts/guard.mjs`, `scripts/cloudflare/` | The guard CI and every deploy run; the deploys' secrets and variables (`scripts/cloudflare/README.md`; the Access and D1 steps are `neudesk access` and `neudesk d1`) |
 | `.github/workflows/` | `ci.yml`, `neudesk-review.yml` (the hand-over), `deploy.yml` (main), `deploy-staging.yml` (`neudesk/staging`), `neudesk-update.yml` (package updates, only when Neudesk asks: `scripts/neudesk-update.mjs`) |
+
+## A live journal
+The posts can go live without a build: Neudesk writes a published post to the site's own database, and the pages that show
+one (the journal, each post, the home page's latest posts, the sitemap) are drawn from it when somebody visits, then kept
+in Cloudflare's cache until the next publish. Every other page is built as before. **It's off here,** because a new site
+isn't connected to Neudesk yet. To turn it on, once it is:
+
+1. Take the sample locks on `posts` out of `neudesk.json` (locked content stays on GitHub).
+2. Add `"live": true` to the `posts` collection there, in a pull request. Nothing else changes: the build reads it.
+
+- The build then adds the Astro adapter and `worker/live.ts`, and writes its Worker config to `dist/server/wrangler.json`,
+  which `deploy.yml` deploys. `npm run build:files` still builds the site as files, for the checks and for staging, whose
+  journal shows the posts' files as they were when the collection went live.
+- An old address of a post leads to its new one with a 301.
+- Pictures added to a live post in Neudesk go to the owner's own Cloudflare storage. That needs two more bindings
+  (`@neudesk-app/media`), which aren't in the configs: the owner switches the storage on first.
+- Drafts of live posts show on the real page in Neudesk's editor through one more Worker, `<the Worker's name>-review`
+  (`worker/review.ts`). `deploy.yml` builds and deploys it after the site; it answers Neudesk's signed requests and nobody
+  else. `neudesk-review.yml` adds its style and script files to the build it hands over. Both do nothing with none live.
+- A generated share image is drawn at build. A live page shows it while the page still says what the image was drawn from;
+  after a change in Neudesk it shares its post's cover until the next build.
+- Until the first posts arrive from Neudesk, the pages show the posts' own files. A picture the build doesn't have is left
+  out, and the Worker's log says which.
+- Proof: `npm run check:live` builds the site with the posts live, runs it here, and compares every one of those pages
+  with the built one, words, pictures, head and security headers; then adds, moves and takes down a post with no build. `npm run check:draft` does the same for the review Worker against
+  the review build, keys included, and checks that nobody else gets an answer.
 
 ## Deploys
 Nothing deploys until the repository is set up for it. `deploy.yml` (production, every push to `main`) and
@@ -78,7 +105,7 @@ known vulnerabilities, the review build's, and the consent scan unless the conse
 | `globals/navigation.json` `links` (typed: `page`, `project`, `external` in `type` and `to`) and `lists` (`items`, 1 to 8, "link") | `components/site/Nav.astro`; `content.ts` (`hrefOf`) | Pre-check (7 links); the build |
 | `globals/footer.json` `links` (typed, each kind its own field: `page` clearing `anchor`, `legal` by `key`, `external`) and `lists` (`columns.*.links`, 1 to 8, "link") | `components/site/Footer.astro`; `content.ts` (`footerHrefOf`) | Pre-check (9 links); the build |
 | `localization` (`regions` `site/src/config/regions.json`, `overrides` `rows`) | `regions.json` (`us` at `/` in `en-US`, `uk` at `/uk/` in `en-GB`, following `us`); `pages/[...region]/` builds every page once per region with the same keys; `<html lang>`, `hreflang` (`en-US`, `en-GB`, `x-default`) and the footer's region links in `Base.astro` and `Footer.astro`; the manifest's `region` per page | Pre-check (`localization.regions` there; 356 keys in 30 pages, each pointing at a value); `neudesk seo` (30 pages); the build (a region without a name, or a source language that isn't `globals/site.json`'s, fails) |
-| `collections` `posts` (`items: "neudesk"`, a `type` of `article` or `release`, a draft item) | `posts.json`; `pages/journal/`; `content.ts` (published only, newest first) | Pre-check; the build (the draft accepted, never shown) |
+| `collections` `posts` (`items: "neudesk"`, a `type` of `article` or `release`, a draft item) | `posts/*.json`, one file each, named by its `slug` (`fileName`); `pages/journal/`; `posts.ts` (published only, newest first) | Pre-check; the build (the draft accepted, never shown) |
 | `collections` `projects` (owned by the site) | `projects.json`; `pages/work/` | Pre-check; the build |
 | `collections` `legal-documents` (owned by the site) | `legal-documents.json`; `pages/legal/` | Pre-check; the build |
 | `collections` `documents` (`items: "neudesk"`, a file field) | `documents.json`; `pages/documents/index.astro` | Pre-check; `downloads()` (`@neudesk-app/redirects`) at build |

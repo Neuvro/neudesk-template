@@ -66,7 +66,7 @@ jobs:
       - name: Tests (the Worker, its config, headers, redirects, downloads)
         run: npm test
       - name: Production build (a content value the schema refuses fails here)
-        run: npm run build
+        run: npm run build:files
       - name: "Check: titles, descriptions, one h1, alt text, canonical, Open Graph, JSON-LD, sitemap; nothing of Neudesk's"
         run: npm run check:seo
       # Neudesk's review build: every key points at a value, and with its keys taken out it is the production build
@@ -97,6 +97,10 @@ jobs:
       - name: The review build is within the hand-over's limits
         continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm run check:handover
+      - name: "The journal live: every page with a post is the built one, and shows what's published after the build"
+        run: npm run check:live
+      - name: "Drafts on the live journal: the review Worker draws the review build's pages, for Neudesk alone"
+        run: npm run check:draft
       - name: "Check: known vulnerabilities in shipped dependencies (high and critical)"
         # Stops a code change. On a Neudesk publish it only reports: an old package is the developer's to update.
         continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
@@ -123,7 +127,7 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
+      - run: npm run build:files
       # The real Worker serves the build, so the real security headers apply to every check.
       - name: Start the site Worker locally
         run: |

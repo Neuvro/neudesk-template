@@ -17,8 +17,7 @@
 //
 // Pages and assets get their headers from the build's _headers (@neudesk-app/headers, astro.config.mjs); the Worker's
 // own answers carry the same values from @neudesk-app/headers/policy.
-import { siteWorker, type SiteEnv } from "@neudesk-app/worker";
+import { site, type Env } from "./site.ts";
 
-export type Env = SiteEnv;
-
-export default siteWorker<Env>() satisfies ExportedHandler<Env>;
+// No page is drawn here, so there is none to let go of.
+export default site(async () => ({ success: true })) satisfies ExportedHandler<Env>;

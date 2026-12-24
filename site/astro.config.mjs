@@ -5,6 +5,7 @@ import neudesk from "@neudesk-app/astro";
 import securityHeaders from "@neudesk-app/headers/astro";
 import redirects, { downloads } from "@neudesk-app/redirects/astro";
 import shareImages from "@neudesk-app/share-images/astro";
+import { live } from "./integrations/live.mjs";
 import tokens from "./integrations/tokens.mjs";
 
 // Neudesk's review build (NEUDESK_REVIEW=1 only; nothing in any other build): keys, the manifest (with the consent
@@ -20,7 +21,11 @@ const review = neudesk({ slugged: ["projects", "posts", "legal-documents"] });
 // integrations/headers.test.mjs holds this config to exactly that.
 const headers = securityHeaders({ style: ["'unsafe-inline'"] });
 
+// The pages of a live collection (neudesk.json `live`), drawn when somebody visits. With none live it adds nothing.
+const lively = live();
+
 export default defineConfig({
+  ...lively.config,
   site: "https://www.example.com", // the live address: set in docs/kit/00-setup.md step 4
   output: "static",
   trailingSlash: "always",
@@ -31,5 +36,5 @@ export default defineConfig({
   vite: { plugins: [tailwindcss()] },
   // In this order: the styles are made from design/tokens.json before anything reads them, the manifest takes its blocks out of the pages, then the redirects and the headers are written, then
   // the downloads are checked against the headers.
-  integrations: [tokens(), review, shareImages(), redirects(), headers, downloads()],
+  integrations: [tokens(), ...lively.integrations, review, shareImages(), redirects(), headers, downloads()],
 });

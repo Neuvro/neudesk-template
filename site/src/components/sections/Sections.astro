@@ -16,8 +16,10 @@ import Work from "./Work.astro";
 import Journal from "./Journal.astro";
 import { nd, ndHidden, visibleSections } from "@neudesk-app/astro/runtime";
 import { heroView, logosView, featuresView, testimonialsView, pricingView, faqView, ctaView, workView, journalView, keyAt, type SectionsPage, type Region } from "../../lib/content";
+import { asked } from "../../lib/posts";
 interface Props { page: SectionsPage; region: Region }
 const { page, region } = Astro.props;
+const posts = "journal_query" in page.data ? await asked(page.data.journal_query) : [];
 // A section whose item says `hidden: true` is skipped in every build but the review build (guide 6.9), which keeps each
 // in its place, so its key stays `sections.<n>`, marked (ndHidden) so compare takes it out whole.
 const list: SectionsPage["data"]["sections"] = visibleSections(page.data.sections);
@@ -34,7 +36,7 @@ const list: SectionsPage["data"]["sections"] = visibleSections(page.data.section
       case "faq": return <div {...item}><Faq view={faqView(page, region)} variant={s.variant} /></div>;
       case "cta": return <div {...item}><Cta view={ctaView(page, region)} variant={s.variant} /></div>;
       case "work": return <div {...item}><Work view={workView(region)} variant={s.variant} /></div>;
-      case "journal": return <div {...item}><Journal view={journalView(region)} variant={s.variant} /></div>;
+      case "journal": return <div {...item}><Journal view={journalView(region, posts)} variant={s.variant} /></div>;
     }
   })}
 </div>

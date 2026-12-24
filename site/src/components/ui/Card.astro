@@ -1,8 +1,7 @@
 ---
 // A card that links to a detail page: its picture, an optional line above the title (a kind, a date), the title and a
 // summary. Each value keeps its Neudesk key; the whole card is the link, its title the link's words.
-import { Image } from "astro:assets";
-import { image } from "../../lib/images";
+import Picture from "./Picture.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import { component } from "../../lib/component";
 interface Props {
@@ -16,7 +15,7 @@ const { href, title, summary, cover, eyebrow = [] } = Astro.props;
 ---
 <a class="card group flex flex-col gap-16" href={href} {...component("card")}>
   <span class="card-picture block overflow-hidden rounded-lg bg-surface">
-    <Image class="aspect-video w-full object-cover" src={image(cover.file)} alt={cover.alt} width={800} {...nd(cover.key, "image")} />
+    <Picture class="aspect-video w-full object-cover" file={cover.file} alt={cover.alt} shape="card" {...nd(cover.key, "image")} />
   </span>
   {eyebrow.length > 0 && (
     <span class="flex gap-12 text-label text-fg-muted">{eyebrow.map(e => <span {...nd(e.key)}>{e.value}</span>)}</span>

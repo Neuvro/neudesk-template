@@ -246,7 +246,10 @@ export type Project = z.infer<typeof project>;
 
 export const POST_TYPES = ["article", "release"] as const;
 const post = project.extend({ type: z.enum(POST_TYPES), date: day });
-export const posts = itemsOf(post);
+/** A post's file (posts/<slug>.json): one item, or a draft whose fields are still empty. */
+export const postFile = z.union([post, draft]);
+/** A post on the site, as its database holds it when the posts are live (./posts.live.ts). */
+export const livePost = post;
 export type Post = z.infer<typeof post>;
 
 const legalDocument = z.object({

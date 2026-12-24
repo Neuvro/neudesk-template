@@ -1,0 +1,11 @@
+---
+// A picture in one of the site's sizes (src/lib/shapes.ts): the same on a page the build makes and on one drawn when
+// somebody visits, whether it's in media.dir or, for a live item, in the owner's own storage.
+import type { HTMLAttributes } from "astro/types";
+import { pictureOf } from "../../lib/pictures";
+import type { Shape } from "../../lib/shapes";
+interface Props extends Omit<HTMLAttributes<"img">, "src" | "width" | "height" | "srcset" | "sizes"> { file: string; shape: Shape; alt: string }
+const { file, shape, alt, loading = "lazy", class: cls, "class:list": list, ...rest } = Astro.props;
+const p = await pictureOf(file, shape);
+---
+{p && <img src={p.src} srcset={p.srcset} sizes={p.sizes} alt={alt} width={p.width} height={p.height} loading={loading} decoding="async" class:list={[cls, list]} {...rest} />}

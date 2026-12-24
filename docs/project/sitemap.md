@@ -10,7 +10,7 @@ and the page-not-found page are built once, at the root.
 | `/landing/` | A landing page (`pages/landing.json`) | hero (centered), features (tabs), logos (grid), testimonials (grid), pricing (rows), questions (list), call to action (split) |
 | `/contact/` | Contact: a sample form that posts nowhere (`pages/contact.json`) | |
 | `/work/`, `/work/<slug>/` | Work and its projects (`pages/work.json`, `projects.json`) | |
-| `/journal/`, `/journal/<slug>/` | Journal and its posts (`pages/journal.json`, `posts.json`) | |
+| `/journal/`, `/journal/<slug>/` | Journal and its posts (`pages/journal.json`, `posts/*.json`) | |
 | `/documents/` | Documents in the downloads folder (`pages/documents.json`, `documents.json`) | |
 | `/legal/`, `/legal/<slug>/` | Legal and its documents, the cookie policy among them (`pages/legal.json`, `legal-documents.json`) | |
 | `/system/` | The design system page (`pages/system.json`): internal, noindex, linked from nowhere | |

@@ -3,10 +3,10 @@
 // JSON-LD), the consent runtime's head script first and its data block (Neudesk's site guide 16.3), the page's language and its other regions' addresses (hreflang), the site-wide parts, and (review build
 // only) the page's entry for Neudesk's manifest, with its region. Structured data says only what the page shows.
 import "../styles/global.css";
-import { getImage } from "astro:assets";
 import { REVIEW, nd, ndHidden } from "@neudesk-app/astro/runtime";
-import { shareCard, shareSite } from "@neudesk-app/share-images/astro";
-import { image } from "../lib/images";
+import { cardAsk, cardOf, siteShare } from "../lib/cards";
+import { pictureOf } from "../lib/pictures";
+import { slugs } from "../lib/posts";
 import { consentHeadScript, consentRuntimeJson } from "@neudesk-app/astro/consent";
 import { site, navigation, footer, orderOf, keyAt, consentFor, consentRaw, localPath, NEW_TAB_NOTE, REGIONS, SOURCE, type Meta, type Region } from "../lib/content";
 import Nav from "../components/site/Nav.astro";
@@ -42,20 +42,14 @@ const shareDescription = v.shareDescription || v.description;
 // The share picture, in one order (Neudesk's share images, guide share-images.md 13.11): the card the design draws for the
 // page; else (no design, or a page that keeps its own picture, chosen in Neudesk) the page's own share_image; else the
 // item's own picture (a cover); else the site-wide picture; else none.
-const card = shareCard({
-  path: sourcePath, region: region.code, collection: meta.collection ?? null, handSet: !!v.shareImage, noindex,
-  values: {
-    seo_title: v.title, share_title: v.shareTitle, seo_description: v.description, share_description: v.shareDescription,
-    site_name: site.data.name, share_image_alt: v.shareImageAlt, image: meta.picture ?? null, collection: meta.collection ?? null,
-  },
-});
-const sharedFile = card ? null : v.shareImage ?? meta.picture ?? shareSite()?.image ?? null;
-const cropped = sharedFile ? await getImage({ src: image(sharedFile), width: 1200, height: 630, fit: "cover", format: "jpg" }) : null;
-const share = card ? { src: card.src, width: card.width, height: card.height } : cropped ? { src: cropped.src, width: 1200, height: 630 } : null;
+const card = await cardOf(cardAsk(meta, sourcePath, region));
+const sharedFile = card ? null : v.shareImage ?? meta.picture ?? siteShare();
+const cropped = sharedFile ? await pictureOf(sharedFile, "share") : null;
+const share = card ? { src: card.src, width: card.width, height: card.height } : cropped;
 const shareUrl = share ? new URL(share.src, Astro.site).href : null;
 const shareAlt = v.shareImageAlt || card?.alt || site.data.name;
 const entry = REVIEW ? JSON.stringify({
-  order: orderOf(path), region: region.code, ref, inCode,
+  order: orderOf(path, await slugs()), region: region.code, ref, inCode,
   units: [
     ...Object.entries(meta.keys).map(([slot, key]) => ({ key, kind: "meta", slot })),
     // The nav's and the footer's aria-labels: values with no element of their own.
