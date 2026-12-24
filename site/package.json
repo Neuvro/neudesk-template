@@ -17,7 +17,7 @@
     "words": "node scripts/check-words.mjs",
     "check": "astro check",
     "typecheck": "tsc -p worker/tsconfig.json --noEmit",
-    "test": "node --test worker/*.test.mjs integrations/*.test.mjs",
+    "test": "node --test worker/*.test.mjs integrations/*.test.mjs ../scripts/*.test.mjs",
     "guard": "node ../scripts/guard.mjs",
     "check:motion": "neudesk-motion-check",
     "check:seo": "neudesk seo dist",
@@ -38,12 +38,12 @@
     "@astrojs/cloudflare": "14.4.11",
     "@neudesk-app/astro": "0.6.0",
     "@neudesk-app/consent": "0.3.2",
-    "@neudesk-app/content": "0.2.0",
+    "@neudesk-app/content": "0.3.0",
     "@neudesk-app/headers": "0.2.0",
-    "@neudesk-app/media": "0.1.0",
+    "@neudesk-app/media": "0.2.0",
     "@neudesk-app/motion": "0.1.0",
     "@neudesk-app/redirects": "0.2.0",
-    "@neudesk-app/share-images": "0.5.0",
+    "@neudesk-app/share-images": "0.5.1",
     "@neudesk-app/worker": "0.4.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.14",
@@ -63,6 +63,10 @@
     "wrangler": "4.171.0"
   },
   "overrides": {
+    "@neudesk-app/cli": {
+      "@neudesk-app/astro": "$@neudesk-app/astro",
+      "@neudesk-app/consent": "$@neudesk-app/consent"
+    },
     "svgo": {
       "css-select": "7.0.0",
       "css-what": "8.1.0"

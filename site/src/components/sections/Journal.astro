@@ -5,10 +5,11 @@
 import Card from "../ui/Card.astro";
 import { nd, ndQuery } from "@neudesk-app/astro/runtime";
 import type { journalView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof journalView>; variant: "grid" }
 const { view: v, variant } = Astro.props;
 ---
-<section class="wrap section flex flex-col gap-48" aria-labelledby="journal-title" data-section="journal" data-variant={variant}>
+<section class="wrap section flex flex-col gap-48" aria-labelledby="journal-title" data-section="journal" data-variant={variant} {...component("journal")}>
   <div class="flex flex-wrap items-baseline justify-between gap-16">
     <h2 id="journal-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
     <a class="link text-label" href={v.link.href} data-reveal {...nd(v.link.label.key, "link")}>{v.link.label.value}</a>

@@ -3,6 +3,7 @@
 // summary. Each value keeps its Neudesk key; the whole card is the link, its title the link's words.
 import Picture from "./Picture.astro";
 import { nd } from "@neudesk-app/astro/runtime";
+import { component } from "../../lib/component";
 interface Props {
   href: string;
   title: { value: string; key: string };
@@ -12,7 +13,7 @@ interface Props {
 }
 const { href, title, summary, cover, eyebrow = [] } = Astro.props;
 ---
-<a class="card group flex flex-col gap-16" href={href}>
+<a class="card group flex flex-col gap-16" href={href} {...component("card")}>
   <span class="card-picture block overflow-hidden rounded-lg bg-surface">
     <Picture class="aspect-video w-full object-cover" file={cover.file} alt={cover.alt} shape="card" {...nd(cover.key, "image")} />
   </span>

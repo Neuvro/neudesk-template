@@ -35,6 +35,16 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+          fetch-depth: 2   # the change and what it goes onto, for "What this changes"
+      # What people publish in Neudesk (its branches neudesk/p<number>) is never held back by a check that isn't about
+      # it: those only report there. A code change, and a package update of Neudesk's (neudesk/update-*), must pass all.
+      - name: What this changes
+        id: change
+        working-directory: .
+        env:
+          BRANCH: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: bash scripts/what-changed.sh >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
@@ -60,35 +70,40 @@ jobs:
       - name: "Check: titles, descriptions, one h1, alt text, canonical, Open Graph, JSON-LD, sitemap; nothing of Neudesk's"
         run: npm run check:seo
       # Neudesk's review build: every key points at a value, and with its keys taken out it is the production build
-      # byte for byte. On a Neudesk publish's own branch it only reports: a review-build fault is the site's code to fix,
+      # byte for byte. On a Neudesk publish it only reports: a review-build fault is the site's code to fix,
       # never a reason to hold an editor's words back.
       - name: Review build (Neudesk's keys and manifest, framed only by Neudesk)
-        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm run build:review
       - name: Production carries nothing of Neudesk, and differs from the review build only by its keys
-        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm run check:builds
       - name: Neudesk's contract (pre-check), and every key pointing at a value
-        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm run check:neudesk
       - name: "The cookie banner: Accept, Reject and Choose the same component at the same weight on every page"
         run: npm run check:consent
       # Neudesk's consent scan (its site guide 16.9), after both builds: every page of the production build read for
       # what it loads, then the review build served here in Chromium under each location rule of the consent file, and
       # with Global Privacy Control: nothing that isn't necessary runs or is stored before a choice. Collection requests
-      # are aborted, so CI sends no hits. It writes dist-review/__neudesk/consent-scan.json and fails on a refusal.
+      # are aborted, so CI sends no hits. It writes dist-review/__neudesk/consent-scan.json and fails on a refusal. On a
+      # Neudesk publish that doesn't change the consent file it only reports.
       - name: Browser for the consent scan
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' && steps.change.outputs.consent == 'false' }}
         run: npx playwright install --with-deps --only-shell chromium
       - name: "The consent scan: Neudesk's rules on the consent file, with what each page loads and stores"
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' && steps.change.outputs.consent == 'false' }}
         run: npm run consent:scan
       - name: The review build is within the hand-over's limits
-        continue-on-error: ${{ startsWith(github.head_ref, 'neudesk/') }}
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm run check:handover
       - name: "The journal live: every page with a post is the built one, and shows what's published after the build"
         run: npm run check:live
       - name: "Drafts on the live journal: the review Worker draws the review build's pages, for Neudesk alone"
         run: npm run check:draft
       - name: "Check: known vulnerabilities in shipped dependencies (high and critical)"
+        # Stops a code change. On a Neudesk publish it only reports: an old package is the developer's to update.
+        continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm audit --omit=dev --audit-level=high
 
   browser:

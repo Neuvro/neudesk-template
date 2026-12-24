@@ -1,5 +1,6 @@
 # The review build for Neudesk (docs/kit/03-neudesk.md section 8; neudesk.json's build.workflow names this file). On
-# every push to main and to Neudesk's branches (never neudesk/nue/**, whose builds Neudesk refuses): the
+# every push to main and to Neudesk's branches (never neudesk/nue/**, or a package update's
+# neudesk/update-*: Neudesk refuses their builds, and new packages must not run beside GitHub's token): the
 # production build plus Neudesk's keys and manifest, framed only by Neudesk's app, with the consent scan, page
 # pictures and, on main, lab page speeds, handed to Neudesk with GitHub's own OIDC token. No secret is stored.
 # Neudesk shows main's build as the site, neudesk/staging's as Staging, and keeps the others as versions. The hand-over
@@ -11,7 +12,7 @@ name: Neudesk review build
 
 on:
   push:
-    branches: [main, "neudesk/**", "!neudesk/nue/**"]
+    branches: [main, "neudesk/**", "!neudesk/nue/**", "!neudesk/update-*"]
   repository_dispatch:   # Neudesk asks for the site's first build once it's connected (Neudesk's site guide 8.6)
     types: [neudesk-build]
   workflow_dispatch:   # send a build again by hand

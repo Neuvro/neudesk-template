@@ -1,12 +1,12 @@
 {
  "label": "Main",
  "items": [
-  { "label": "Work", "link": { "type": "page", "to": "work" } },
-  { "label": "Journal", "link": { "type": "page", "to": "journal" } },
-  { "label": "Documents", "link": { "type": "page", "to": "documents" } },
-  { "label": "Sample landing page", "link": { "type": "page", "to": "landing" } },
-  { "label": "Contact", "link": { "type": "page", "to": "contact" } },
-  { "label": "Sample project one", "link": { "type": "project", "to": 1 } },
-  { "label": "Example link", "link": { "type": "external", "to": "https://www.example.com/" } }
+  { "label": "Work", "link": { "type": "page", "to": "work" }, "new_tab": false },
+  { "label": "Journal", "link": { "type": "page", "to": "journal" }, "new_tab": false },
+  { "label": "Documents", "link": { "type": "page", "to": "documents" }, "new_tab": false },
+  { "label": "Sample landing page", "link": { "type": "page", "to": "landing" }, "new_tab": false },
+  { "label": "Contact", "link": { "type": "page", "to": "contact" }, "new_tab": false },
+  { "label": "Sample project one", "link": { "type": "project", "to": 1 }, "new_tab": false },
+  { "label": "Example link", "link": { "type": "external", "to": "https://www.example.com/" }, "new_tab": true }
  ]
 }

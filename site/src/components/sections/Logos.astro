@@ -9,12 +9,13 @@ import Picture from "../ui/Picture.astro";
 import Button from "../ui/Button.astro";
 import { nd, ndState } from "@neudesk-app/astro/runtime";
 import { uiView, type logosView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof logosView>; variant: "marquee" | "grid" }
 const { view: v, variant } = Astro.props;
 const ui = uiView();
 const tile = "flex items-center justify-center rounded-md bg-surface px-24 py-16";
 ---
-<section class="wrap section flex flex-col gap-48" aria-labelledby="logos-title" data-section="logos" data-variant={variant}>
+<section class="wrap section flex flex-col gap-48" aria-labelledby="logos-title" data-section="logos" data-variant={variant} {...component("logos")}>
   <h2 id="logos-title" class="max-w-prose text-label text-fg-muted" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
   {variant === "grid" && (
     <ul class="grid grid-cols-2 gap-16 sm:grid-cols-3 md:grid-cols-6" data-reveal-list>

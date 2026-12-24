@@ -25,7 +25,7 @@
             }
           }
         ],
-        "lists": [{ "path": "faq_items", "min": 1, "max": 12, "item": "question" }],
+        "lists": [{ "path": "own.faq.items", "min": 0, "max": 12, "item": "question" }],
         "queries": [
           {
             "path": "journal_query", "collection": "posts", "label": "Latest posts", "sorts": ["newest", "oldest", "title"],
@@ -35,12 +35,12 @@
         "links": [
           {
             "path": "hero_cta.link", "form": "typed", "kind": "type", "target": "to",
-            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }, "newTab": "new_tab"
           },
-          { "path": "hero_secondary_href", "form": "href" },
-          { "path": "pricing_href", "form": "href" },
-          { "path": "cta_primary.href", "form": "href" },
-          { "path": "cta_secondary.href", "form": "href" }
+          { "path": "hero_secondary_href", "form": "href", "newTab": "hero_secondary_new_tab" },
+          { "path": "pricing_href", "form": "href", "newTab": "pricing_new_tab" },
+          { "path": "cta_primary.href", "form": "href", "newTab": "new_tab" },
+          { "path": "cta_secondary.href", "form": "href", "newTab": "new_tab" }
         ]
       },
       {
@@ -62,16 +62,16 @@
             }
           }
         ],
-        "lists": [{ "path": "faq_items", "min": 1, "max": 12, "item": "question" }],
+        "lists": [{ "path": "own.faq.items", "min": 0, "max": 12, "item": "question" }],
         "links": [
           {
             "path": "hero_cta.link", "form": "typed", "kind": "type", "target": "to",
-            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }, "newTab": "new_tab"
           },
-          { "path": "hero_secondary_href", "form": "href" },
-          { "path": "pricing_href", "form": "href" },
-          { "path": "cta_primary.href", "form": "href" },
-          { "path": "cta_secondary.href", "form": "href" }
+          { "path": "hero_secondary_href", "form": "href", "newTab": "hero_secondary_new_tab" },
+          { "path": "pricing_href", "form": "href", "newTab": "pricing_new_tab" },
+          { "path": "cta_primary.href", "form": "href", "newTab": "new_tab" },
+          { "path": "cta_secondary.href", "form": "href", "newTab": "new_tab" }
         ]
       },
       { "path": "pages/*.json", "kind": "page" }
@@ -79,16 +79,22 @@
     "globals": [
       { "path": "globals/site.json", "fixed": ["lang"] },
       {
+        "path": "globals/questions.json",
+        "lists": [{ "path": "items", "min": 1, "max": 12, "item": "question" }]
+      },
+      {
         "path": "globals/navigation.json",
+        "lists": [{ "path": "items", "min": 1, "max": 8, "item": "link" }],
         "links": [
           {
             "path": "items.*.link", "form": "typed", "kind": "type", "target": "to",
-            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }
+            "kinds": { "page": "page", "project": "collection:projects", "external": "url" }, "newTab": "new_tab"
           }
         ]
       },
       {
         "path": "globals/footer.json",
+        "lists": [{ "path": "columns.*.links", "min": 1, "max": 8, "item": "link" }],
         "links": [
           {
             "path": "columns.*.links.*.link", "form": "typed", "kind": "type",
@@ -96,7 +102,8 @@
               "page": { "to": "page", "field": "page", "clears": ["anchor"] },
               "legal": { "to": "collection:legal-documents", "field": "document", "by": "key" },
               "external": { "to": "url", "field": "url" }
-            }
+            },
+            "newTab": "new_tab"
           }
         ]
       }
@@ -111,6 +118,7 @@
   "localization": { "regions": "site/src/config/regions.json", "overrides": "rows" },
   "redirects": { "path": "site/src/content/redirects.json", "max": 1000 },
   "consent": { "file": "site/src/content/consent.json" },
+  "design": { "tokens": "site/design/tokens.json" },
   "shareImages": { "file": "site/src/content/share-images.json", "fonts": "site/src/assets/fonts/share", "tokens": "site/design/tokens.json" },
   "styles": {
     "button": {
@@ -118,6 +126,24 @@
       "fields": ["pages/*.json#*.style", "pages/*.json#*_style"]
     }
   },
+  "components": [
+    { "name": "hero", "label": "Hero", "description": "The page's opening: a heading, a line, a picture and its buttons" },
+    { "name": "logos", "label": "Logos", "description": "A row of logos" },
+    { "name": "features", "label": "Features", "description": "What's on offer, as cards" },
+    { "name": "work", "label": "Work", "description": "The latest projects" },
+    { "name": "testimonials", "label": "Testimonials", "description": "What people say, in their own words" },
+    { "name": "pricing", "label": "Pricing", "description": "The plans and what each costs" },
+    { "name": "journal", "label": "Journal", "description": "The latest posts" },
+    {
+      "name": "faq", "label": "Questions", "description": "Questions and their answers",
+      "file": "globals/questions.json", "own": { "pages": "pages/*.json", "at": "own.faq" }
+    },
+    { "name": "cta", "label": "Call to action", "description": "A closing line and its buttons" },
+    { "name": "header", "label": "Header", "description": "The site's name and its menu", "group": "page", "file": "globals/navigation.json" },
+    { "name": "footer", "label": "Footer", "description": "The footer's links, and the regions", "group": "page", "file": "globals/footer.json" },
+    { "name": "button", "label": "Button", "group": "part", "style": "button" },
+    { "name": "card", "label": "Card", "description": "A project or a post: its picture, title and summary", "group": "part" }
+  ],
   "media": { "dir": "site/src/assets/img", "reference": "file", "maxMb": 15, "video": { "types": ["mp4", "webm"], "fields": ["pages/*.json#hero_image"] } },
   "downloads": [
     { "name": "documents", "dir": "site/public/files", "types": ["pdf"], "maxMb": 15, "collection": "documents", "field": "file" }

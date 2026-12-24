@@ -13,7 +13,7 @@ const PAGES = {
   posts: ["src/pages/[...region]/journal/index.astro", "src/pages/[...region]/journal/[slug].astro", "src/pages/[...region]/index.astro", "src/pages/sitemap.xml.ts"],
 };
 /** What stands in for a module on the pages drawn when somebody visits. */
-const STAND_INS = { "src/lib/posts.ts": "src/lib/posts.live.ts", "src/lib/pictures.ts": "src/lib/pictures.live.ts" };
+const STAND_INS = { "src/lib/posts.ts": "src/lib/posts.live.ts", "src/lib/pictures.ts": "src/lib/pictures.live.ts", "src/lib/cards.ts": "src/lib/cards.live.ts" };
 const root = new URL("..", import.meta.url);
 const path = (/** @type {string} */ f) => fileURLToPath(new URL(f, root));
 
@@ -58,9 +58,8 @@ export function live(names = liveNow()) {
     name: "live-stand-ins", enforce: "pre",
     applyToEnvironment: e => e.name === "ssr",
     async resolveId(id, from, o) {
-      // Share images are drawn at build: a live page has none of its own, and shows its item's picture instead.
-      if (id === "@neudesk-app/share-images/astro") return path("src/lib/share.live.ts");
       const to = await this.resolve(id, from, { ...o, skipSelf: true });
+      if (from && Object.values(STAND_INS).some(f => path(f) === from.split("?")[0])) return null; // a stand-in asking for the original
       const at = Object.entries(STAND_INS).find(([f]) => to?.id === path(f));
       return at ? path(at[1]) : null;
     },
@@ -71,6 +70,7 @@ export function live(names = liveNow()) {
     hooks: {
       "astro:config:setup": ({ injectRoute, updateConfig }) => {
         injectRoute({ pattern: "/_live/pictures.json", entrypoint: path("src/lib/pictures.json.ts"), prerender: true });
+        injectRoute({ pattern: "/_live/cards.json", entrypoint: path("src/lib/cards.json.ts"), prerender: true });
         updateConfig({ vite: { plugins: [standIns] } });
       },
       "astro:route:setup": ({ route }) => { if (pages.has(route.component)) route.prerender = false; },

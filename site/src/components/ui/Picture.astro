@@ -8,4 +8,4 @@ interface Props extends Omit<HTMLAttributes<"img">, "src" | "width" | "height" |
 const { file, shape, alt, loading = "lazy", class: cls, "class:list": list, ...rest } = Astro.props;
 const p = await pictureOf(file, shape);
 ---
-<img src={p.src} srcset={p.srcset} sizes={p.sizes} alt={alt} width={p.width} height={p.height} loading={loading} decoding="async" class:list={[cls, list]} {...rest} />
+{p && <img src={p.src} srcset={p.srcset} sizes={p.sizes} alt={alt} width={p.width} height={p.height} loading={loading} decoding="async" class:list={[cls, list]} {...rest} />}

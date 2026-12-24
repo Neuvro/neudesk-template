@@ -4,11 +4,12 @@
 import Action from "../ui/Action.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { ctaView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof ctaView>; variant: "band" | "split" }
 const { view: v, variant } = Astro.props;
 const band = variant === "band";
 ---
-<section class="wrap section" aria-labelledby="cta-title" data-section="cta" data-variant={variant}>
+<section class="wrap section" aria-labelledby="cta-title" data-section="cta" data-variant={variant} {...component("cta")}>
   <div class:list={band
     ? "flex flex-col items-center gap-24 rounded-lg bg-surface px-24 py-64 text-center sm:px-48 md:py-120"
     : "grid gap-32 border-t border-line pt-48 sm:grid-cols-2 sm:items-end md:grid-cols-12"}>

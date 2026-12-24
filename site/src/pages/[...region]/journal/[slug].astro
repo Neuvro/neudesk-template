@@ -22,9 +22,11 @@ const p = found.post;
 const { journal } = pagesIn(region);
 const self = new URL(localPath(p.path, region), Astro.site).href;
 const cover = await pictureOf(p.data.cover, "jpeg");
+const ld = articleLd({ headline: p.data.title, url: self, description: p.data.summary, image: cover ? new URL(cover.src, Astro.site).href : "", date: p.data.date });
+if (!cover) delete ld["image"];
 ---
 <Base meta={itemMeta(p, p.data.cover, "posts")} path={p.path} region={region} ogType="article"
-  jsonLd={articleLd({ headline: p.data.title, url: self, description: p.data.summary, image: new URL(cover.src, Astro.site).href, date: p.data.date })}>
+  jsonLd={ld}>
   <article class="wrap section flex flex-col gap-64">
     <PageHeader title={{ value: p.data.title, key: p.key("title") }} intro={{ value: p.data.summary, key: p.key("summary") }}>
       <p class="flex flex-wrap gap-12 text-label text-fg-muted" data-reveal>

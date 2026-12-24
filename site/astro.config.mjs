@@ -6,6 +6,7 @@ import securityHeaders from "@neudesk-app/headers/astro";
 import redirects, { downloads } from "@neudesk-app/redirects/astro";
 import shareImages from "@neudesk-app/share-images/astro";
 import { live } from "./integrations/live.mjs";
+import tokens from "./integrations/tokens.mjs";
 
 // Neudesk's review build (NEUDESK_REVIEW=1 only; nothing in any other build): keys, the manifest (with the consent
 // file's format and version), and the consent runtime's forced place (`?nd-consent-place`), which `neudesk consent scan`
@@ -33,7 +34,7 @@ export default defineConfig({
   // and data-astro-source-loc, which Neudesk's live preview points with. Never in a build.
   devToolbar: { enabled: true },
   vite: { plugins: [tailwindcss()] },
-  // In this order: the manifest takes its blocks out of the pages, then the redirects and the headers are written, then
+  // In this order: the styles are made from design/tokens.json before anything reads them, the manifest takes its blocks out of the pages, then the redirects and the headers are written, then
   // the downloads are checked against the headers.
-  integrations: [...lively.integrations, review, shareImages(), redirects(), headers, downloads()],
+  integrations: [tokens(), ...lively.integrations, review, shareImages(), redirects(), headers, downloads()],
 });

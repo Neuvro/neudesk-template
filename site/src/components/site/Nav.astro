@@ -2,22 +2,23 @@
 // The main navigation, from globals/navigation.json, and the site's name linking home. Each link carries its words'
 // key and its target's key (data-nd-link: a typed link Neudesk may change, neudesk.json `links`). The nav's aria-label
 // is a value with no element of its own, so the layout lists it in the page's units instead.
-import { navigation, hrefOf, pageOff, pageSaysOff, site, localPath, type Region } from "../../lib/content";
+import { navigation, hrefOf, opens, pageOff, pageSaysOff, site, localPath, type Region } from "../../lib/content";
 import { nd, ndHidden, ndLink } from "@neudesk-app/astro/runtime";
+import { component } from "../../lib/component";
 interface Props { /** The page's own address, its region's. */ path: string; region: Region }
 const { path, region } = Astro.props;
 ---
-<header class="wrap flex flex-wrap items-center justify-between gap-24 py-24">
+<header class="wrap flex flex-wrap items-center justify-between gap-24 py-24" {...component("header")}>
   <a class="link text-label" href={localPath("/", region)} {...nd(site.key.name, "link")}>{site.data.name}</a>
   <nav aria-label={navigation.data.label}>
     <ul class="flex flex-wrap gap-x-24 gap-y-8 text-label">
       {navigation.data.items.map((it, i) => {
         // A page off the site (guide 6.9) leaves the menu; the review build keeps its entry, marked; each keeps its key.
-        if (it.link.type === "page" && pageOff(it.link.to)) return null;
+        if (!it.label || (it.link.type === "page" && pageOff(it.link.to))) return null;
         const href = hrefOf(it.link, region);
         return (
           <li {...ndHidden({ hidden: it.link.type === "page" && pageSaysOff(it.link.to) })}>
-            <a class="link" href={href} aria-current={href === path ? "page" : undefined}
+            <a class="link" href={href} aria-current={href === path ? "page" : undefined} {...opens(it.new_tab)}
               {...ndLink(navigation.key(`items.${i}.link`))} {...nd(navigation.key(`items.${i}.label`), "link")}>{it.label}</a>
           </li>
         );

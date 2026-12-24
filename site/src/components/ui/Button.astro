@@ -4,14 +4,15 @@
 // its Neudesk keys (the words' and, for a declared link, the target's). Any other attribute goes on the element as given.
 import type { HTMLAttributes } from "astro/types";
 import type { ButtonStyle } from "../../lib/schema";
+import { component } from "../../lib/component";
 type Props = (HTMLAttributes<"a"> | HTMLAttributes<"button">) & { href?: string; variant?: ButtonStyle; nd?: Record<string, string> };
 const { href, variant = "style-1", nd = {}, class: extra, ...rest } = Astro.props;
 const look = {
   "style-1": "bg-accent text-on-accent hover:bg-fg active:bg-fg-muted",
   "style-2": "border border-fg text-fg hover:bg-fg hover:text-bg active:bg-fg-muted active:text-bg",
 }[variant];
-const cls = ["btn text-label", look, extra];
+const cls = ["btn text-label", look, extra], mark = component("button", variant);
 ---
 {href
-  ? <a class:list={cls} href={href} {...rest as HTMLAttributes<"a">} {...nd}><slot /></a>
-  : <button class:list={cls} {...{ type: "button", ...rest } as HTMLAttributes<"button">} {...nd}><slot /></button>}
+  ? <a class:list={cls} href={href} {...rest as HTMLAttributes<"a">} {...nd} {...mark}><slot /></a>
+  : <button class:list={cls} {...{ type: "button", ...rest } as HTMLAttributes<"button">} {...nd} {...mark}><slot /></button>}

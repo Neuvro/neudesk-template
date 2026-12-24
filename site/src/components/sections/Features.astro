@@ -6,10 +6,11 @@ import Picture from "../ui/Picture.astro";
 import SectionHead from "../ui/SectionHead.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { featuresView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof featuresView>; variant: "grid" | "tabs" }
 const { view: v, variant } = Astro.props;
 ---
-<section class="wrap section flex flex-col gap-48" aria-labelledby="features-title" data-section="features" data-variant={variant}>
+<section class="wrap section flex flex-col gap-48" aria-labelledby="features-title" data-section="features" data-variant={variant} {...component("features")}>
   <SectionHead id="features-title" title={v.title} intro={v.intro} />
   {variant === "grid" && (
     <ul class="grid gap-40 sm:grid-cols-2 md:grid-cols-3" data-reveal-list>

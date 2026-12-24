@@ -89,7 +89,7 @@ test("the consent log: the deploys' migrations make exactly the package's column
 test("the live items' database: the deploys' migrations are the packages' own, in their order", () => {
   const of = (name, f) => readFileSync(new URL(`node_modules/@neudesk-app/${name}/sql/${f}`, site), "utf8");
   const mine = new URL("migrations-neudesk/", site);
-  assert.deepEqual(readdirSync(mine).sort().map(f => readFileSync(new URL(f, mine), "utf8")), [of("worker", "0003_neudesk.sql"), of("content", "0001_content.sql"), of("media", "0001_media.sql")]);
+  assert.deepEqual(readdirSync(mine).sort().map(f => readFileSync(new URL(f, mine), "utf8")), [of("worker", "0003_neudesk.sql"), of("content", "0001_content.sql"), of("media", "0001_media.sql"), of("media", "0002_video.sql")]);
 });
 
 test("Neudesk's own addresses are closed until the site is connected", async () => {

@@ -19,7 +19,7 @@ const fit = o?.fit === "contain" ? "object-contain" : "object-cover";
 const focus = o && o.focus !== "50% 50%" ? o.focus : undefined;
 const film = isVideo(m.file);
 const ui = uiView();
-const poster = film && o?.poster ? (await pictureOf(o.poster, shape)).src : undefined;
+const poster = film && o?.poster ? (await pictureOf(o.poster, shape))?.src : undefined;
 const autoplay = !!o?.autoplay;
 const fade = o && o.loop && o.fade > 0 ? o.fade : 0;
 const trim = o && (o.start > 0 || o.end > 0) ? `#t=${o.start}${o.end > 0 ? `,${o.end}` : ""}` : "";

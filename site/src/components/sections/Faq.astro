@@ -1,15 +1,17 @@
 ---
 // Questions, in two named variants: "accordion" (each answer folded under its question until opened) and "list" (every
-// answer shown), the title beside the questions from 1024. The questions are a list Neudesk may change (neudesk.json
+// answer shown), the title beside the questions from 1024. The questions are shared by every page
+// (globals/questions.json), and a page may have its own (`own.faq` in its file). They are a list Neudesk may change (neudesk.json
 // `lists`: 1 to 12, guide 3.13): the list and each item carry their keys in the review build; any count from 1 to 12
 // keeps the layout. A question Neudesk added before its words were typed isn't shown, and the others keep their places
 // (their keys are their positions). The accordion's behaviour: Neudesk's `accordion` part, in src/scripts/parts/accordion.ts.
 import { nd } from "@neudesk-app/astro/runtime";
 import type { faqView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof faqView>; variant: "accordion" | "list" }
 const { view: v, variant } = Astro.props;
 ---
-<section id="questions" class="wrap section grid gap-48 md:grid-cols-3" aria-labelledby="faq-title" data-section="faq" data-variant={variant}>
+<section id="questions" class="wrap section grid gap-48 md:grid-cols-3" aria-labelledby="faq-title" data-section="faq" data-variant={variant} {...component("faq")}>
   <h2 id="faq-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
   {variant === "list" && (
     <dl class="flex flex-col md:col-span-2" data-reveal-list {...nd(v.listKey, "list")}>

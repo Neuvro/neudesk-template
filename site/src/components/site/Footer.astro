@@ -4,8 +4,9 @@
 // the button that reopens the cookie banner (Neudesk's site guide 16.4: the consent runtime sets data-consent-ask on it to
 // the visitor's rule; where the rule offers the choice by a link, it shows the file's `optout` words), and this page in
 // each region (its language named on the link; the code never sends a visitor to a region by their country).
-import { footer, footerHrefOf, pageOff, pageSaysOff, site, keyAt, type Region } from "../../lib/content";
+import { footer, footerHrefOf, opens, pageOff, pageSaysOff, site, keyAt, type Region } from "../../lib/content";
 import { nd, ndConsent, ndHidden, ndLink } from "@neudesk-app/astro/runtime";
+import { component } from "../../lib/component";
 interface Props {
   /** The cookie banner's words for reopening it (the consent file's `reopen`). */ reopen: string;
   /** The words for a rule that offers the choice by a link instead of a banner (the file's `optout`), when it has one. */ optout: string | null;
@@ -15,7 +16,7 @@ interface Props {
 const { reopen, optout, region, regions } = Astro.props;
 const f = footer.data;
 ---
-<footer class="border-t border-line">
+<footer class="border-t border-line" {...component("footer")}>
   <div class="wrap grid gap-48 py-64 md:grid-cols-4">
     <div class="flex flex-col items-start gap-12">
       <p class="text-label" {...nd(site.key.name)}>{site.data.name}</p>
@@ -39,9 +40,9 @@ const f = footer.data;
         <div class="flex flex-col gap-12">
           <p class="text-label text-fg-muted" {...nd(footer.key(`columns.${ci}.heading`))}>{c.heading}</p>
           <ul class="flex flex-col gap-8">
-            {c.links.map((l, li) => (l.link.type === "page" && pageOff(l.link.page) ? null : (
+            {c.links.map((l, li) => (!l.label || (l.link.type === "page" && pageOff(l.link.page)) ? null : (
               <li {...ndHidden({ hidden: l.link.type === "page" && pageSaysOff(l.link.page) })}>
-                <a class="link" href={footerHrefOf(l.link, region)} {...ndLink(footer.key(`columns.${ci}.links.${li}.link`))}
+                <a class="link" href={footerHrefOf(l.link, region)} {...opens(l.new_tab)} {...ndLink(footer.key(`columns.${ci}.links.${li}.link`))}
                   {...nd(footer.key(`columns.${ci}.links.${li}.label`), "link")}>{l.label}</a>
               </li>
             )))}

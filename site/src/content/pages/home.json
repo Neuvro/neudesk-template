@@ -57,9 +57,11 @@
    "type": "page",
    "to": "work"
   },
+  "new_tab": false,
   "style": "style-1"
  },
  "hero_secondary_href": "/documents/",
+ "hero_secondary_new_tab": false,
  "hero_secondary_style": "style-2",
  "logos_items": [
   {
@@ -93,6 +95,7 @@
   }
  ],
  "pricing_href": "/contact/",
+ "pricing_new_tab": false,
  "pricing_plans": [
   {
    "style": "style-2"
@@ -106,10 +109,12 @@
  ],
  "cta_primary": {
   "href": "/contact/",
+  "new_tab": false,
   "style": "style-1"
  },
  "cta_secondary": {
   "href": "/landing/",
+  "new_tab": false,
   "style": "style-2"
  },
  "translations": [
@@ -231,25 +236,6 @@
    ],
    "journal_title": "From the journal",
    "journal_link_label": "All posts",
-   "faq_title": "Questions",
-   "faq_items": [
-    {
-     "question": "Sample question one, supplied by the owner?",
-     "answer": "Sample answer one, supplied by the owner."
-    },
-    {
-     "question": "Sample question two, supplied by the owner?",
-     "answer": "Sample answer two, supplied by the owner."
-    },
-    {
-     "question": "Sample question three, supplied by the owner?",
-     "answer": "Sample answer three, supplied by the owner."
-    },
-    {
-     "question": "Sample question four, supplied by the owner?",
-     "answer": "Sample answer four, supplied by the owner."
-    }
-   ],
    "cta_title": "Sample call to action, supplied by the owner.",
    "cta_intro": "Sample sentence on what happens next, supplied by the owner.",
    "cta_primary": {
@@ -257,6 +243,12 @@
    },
    "cta_secondary": {
     "label": "See the sample landing page"
+   },
+   "own": {
+    "faq": {
+     "title": "",
+     "items": []
+    }
    }
   },
   {
@@ -267,12 +259,7 @@
    "hero_title": "Sample UK headline, supplied by the owner.",
    "hero_intro": "Sample UK introduction, supplied by the owner: a sample translation of the US words, in UK spelling.",
    "hero_image_alt": "Sample picture: abstract shapes in the site's colours.",
-   "logos_title": "Sample logos, supplied by the owner with each organisation's permission",
-   "faq_items": [
-    {
-     "question": "Sample UK question one, supplied by the owner (a sample translation)?"
-    }
-   ]
+   "logos_title": "Sample logos, supplied by the owner with each organisation's permission"
   }
  ]
 }

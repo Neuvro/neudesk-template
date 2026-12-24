@@ -27,7 +27,6 @@ const write = p => `INSERT INTO nd_items (collection, id, slug, title, day, type
   ON CONFLICT (collection, id) DO UPDATE SET slug = excluded.slug, title = excluded.title, day = excluded.day, type = excluded.type, data = excluded.data;`;
 const sql = text => { const f = join(state, "release.sql"); writeFileSync(f, `UPDATE nd_state SET writing = 1;\n${text}\nUPDATE nd_state SET writing = 0;\n`); d1("execute", "NEUDESK_DB", "--file", f, "-y"); };
 const posts = readdirSync("src/content/posts").map(f => JSON.parse(readFileSync(`src/content/posts/${f}`, "utf8"))).filter(p => p.status === "published");
-sql(posts.map(write).join("\n"));
 
 const serve = async () => {
   const child = spawn("npx", ["wrangler", "dev", "-c", CONFIG, "--port", String(PORT), "--persist-to", state, "--var", "ACCESS_REQUIRED:false", "--show-interactive-dev-session=false"], { stdio: ["ignore", "pipe", "pipe"], detached: true });
@@ -37,33 +36,50 @@ const serve = async () => {
   console.error(said); process.exit(1);
 };
 const get = async path => { const r = await fetch(BASE + path, { redirect: "manual" }); return { status: r.status, headers: r.headers, text: await r.text() }; };
-/** The page without what a build names by its own content: the names of its script and style files. */
-const plain = html => html.replace(/\/_astro\/[^"' ]+\.(css|js)/g, "/_astro/file.$1");
+/** The page without what a build names by its own content: the names of its script and style files, and how many style files its rules are cut into. */
+const plain = html => html.replace(/\/_astro\/[^"' ]+\.(css|js)/g, "/_astro/file.$1").replace(/(<link rel="stylesheet" href="\/_astro\/file\.css">)+/g, "<!-- style files -->");
+/** The rules of a page's style files, each by its selector: the builds may cut the files differently, never leave one out. */
+const rules = (html, read) => new Set([...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].flatMap(([, f]) => [...read(f).matchAll(/([^{};]+)\{/g)].map(m => m[1].trim())));
+const built = p => readFileSync(`dist${p.endsWith("/") ? `${p}index.html` : p}`, "utf8");
 
 let site = await serve();
+/** A release lets every page with a post go, so it's asked for again. */
+const release = async text => {
+  site.stop();
+  await new Promise(r => setTimeout(r, 500));
+  rmSync(join(state, "v3/cache"), { recursive: true, force: true });
+  sql(text);
+  site = await serve();
+};
 try {
   const { regions } = JSON.parse(readFileSync("src/config/regions.json", "utf8"));
   const pages = [...regions.flatMap(r => [r.prefix, `${r.prefix}journal/`, ...posts.map(p => `${r.prefix}journal/${p.slug}/`)]), "/sitemap.xml"];
+  // Before Neudesk's first items arrive, the pages show the site's own files.
+  for (const p of ["/", "/journal/", `/journal/${posts[0].slug}/`, "/sitemap.xml"]) { const at = await get(p); if (at.status !== 200) problems.push(`${p}: answered ${at.status} with no items yet`); else same(`${p} with no items yet`, plain(built(p)), plain(at.text)); }
+  await release(posts.map(write).join("\n"));
+
   const other = await get("/contact/");
   for (const p of pages) {
     const at = await get(p);
     if (at.status !== 200) { problems.push(`${p}: answered ${at.status}`); continue; }
-    same(p, plain(readFileSync(`dist${p.endsWith("/") ? `${p}index.html` : p}`, "utf8")), plain(at.text));
+    same(p, plain(built(p)), plain(at.text));
+    const has = rules(at.text, f => readFileSync(`${OUT}/client${f}`, "utf8")), lost = [...rules(built(p), f => readFileSync(`dist${f}`, "utf8"))].filter(s => !has.has(s));
+    if (lost.length) problems.push(`${p}: the live page has no style for ${lost.slice(0, 3).join(" | ")}`);
     for (const h of ["content-security-policy", "permissions-policy", "referrer-policy", "x-content-type-options", "strict-transport-security", "x-robots-tag"]) if (at.headers.get(h) !== other.headers.get(h)) problems.push(`${p}: ${h} is ${at.headers.get(h)}, a built page's ${other.headers.get(h)}`);
     for (const [, src] of at.text.matchAll(/(?:src|href|content)="([^"]*\/_astro\/[^"]+)"/g)) { const path = new URL(src, BASE).pathname; if ((await fetch(BASE + path)).status !== 200) problems.push(`${p}: ${path} isn't there`); }
+  }
+  for (const p of pages.filter(p => p.endsWith("/") && p !== "/")) {
+    const bare = await get(p.slice(0, -1));
+    if (bare.status < 300 || bare.status > 399 || new URL(bare.headers.get("location") ?? "/", BASE).pathname !== p) problems.push(`${p.slice(0, -1)}: answered ${bare.status} ${bare.headers.get("location")}, not on to ${p}`);
   }
   const missing = await get("/journal/no-such-post/");
   if (missing.status !== 404 || missing.text !== (await get("/no-such-page/")).text) problems.push(`/journal/no-such-post/: answered ${missing.status}, or another page than the site's own`);
 
-  site.stop();
-  await new Promise(r => setTimeout(r, 500));
-  rmSync(join(state, "v3/cache"), { recursive: true, force: true }); // as a release does: every page with a post is asked for again
   const [first, second] = posts;
-  sql([write({ ...first, slug: "sample-moved", title: "Sample title, changed" }), `DELETE FROM nd_items WHERE collection = 'posts' AND id = ${quote(second.id)};`, write({ ...first, id: 99, slug: "sample-new", title: "Sample post, added" })].join("\n"));
-  site = await serve();
+  await release([write({ ...first, slug: "sample-moved", title: "Sample title, changed" }), `DELETE FROM nd_items WHERE collection = 'posts' AND id = ${quote(second.id)};`, write({ ...first, id: 99, slug: "sample-new", title: "Sample post, added", cover: "sample-not-built.jpg" })].join("\n"));
   const list = (await get("/journal/")).text;
   if (!list.includes("Sample title, changed") || !list.includes("Sample post, added") || list.includes(`/journal/${second.slug}/`)) problems.push("/journal/: doesn't show what was published after the build");
-  if ((await get("/journal/sample-new/")).status !== 200) problems.push("/journal/sample-new/: a post added after the build isn't there");
+  if ((await get("/journal/sample-new/")).status !== 200) problems.push("/journal/sample-new/: a post added after the build, with a picture the build doesn't have, isn't there");
   if ((await get(`/journal/${second.slug}/`)).status !== 404) problems.push(`/journal/${second.slug}/: a post taken down is still there`);
   for (const r of regions) {
     const old = await get(`${r.prefix}journal/${first.slug}/`);

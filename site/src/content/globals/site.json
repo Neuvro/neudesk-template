@@ -15,7 +15,8 @@
   "slides_play": "Play the slides",
   "close": "Close",
   "film_pause": "Pause the video",
-  "film_play": "Play the video"
+  "film_play": "Play the video",
+  "new_tab": "Opens in a new tab"
  },
  "regions_label": "Region",
  "region_names": {
