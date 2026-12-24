@@ -36,30 +36,26 @@
     "@neudesk-app/headers": "0.2.0",
     "@neudesk-app/motion": "0.1.0",
     "@neudesk-app/redirects": "0.2.0",
-    "@neudesk-app/share-images": "0.5.1",
+    "@neudesk-app/share-images": "0.6.0",
     "@neudesk-app/worker": "0.4.1",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.13",
+    "astro": "7.5.2",
     "gsap": "3.15.1",
-    "lenis": "1.3.27",
+    "lenis": "1.3.31",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@cloudflare/workers-types": "5.20261203.1",
-    "@neudesk-app/cli": "0.6.0",
-    "axe-core": "4.14.0",
+    "@cloudflare/workers-types": "5.20261216.1",
+    "@neudesk-app/cli": "0.7.0",
+    "axe-core": "4.14.1",
     "chrome-launcher": "1.2.3",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.9.0",
     "playwright": "1.65.1",
     "typescript": "6.0.3",
-    "wrangler": "4.171.0"
+    "wrangler": "4.175.0"
   },
   "overrides": {
-    "@neudesk-app/cli": {
-      "@neudesk-app/astro": "$@neudesk-app/astro",
-      "@neudesk-app/consent": "$@neudesk-app/consent"
-    },
     "svgo": {
       "css-select": "7.0.0",
       "css-what": "8.1.0"
