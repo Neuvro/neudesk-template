@@ -3,10 +3,11 @@
 import Card from "../ui/Card.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { workView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof workView>; variant: "grid" }
 const { view: v, variant } = Astro.props;
 ---
-<section class="wrap section flex flex-col gap-48" aria-labelledby="work-title" data-section="work" data-variant={variant}>
+<section class="wrap section flex flex-col gap-48" aria-labelledby="work-title" data-section="work" data-variant={variant} {...component("work")}>
   <div class="flex flex-wrap items-baseline justify-between gap-16">
     <h2 id="work-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
     <a class="link text-label" href={v.link.href} data-reveal {...nd(v.link.label.key, "link")}>{v.link.label.value}</a>

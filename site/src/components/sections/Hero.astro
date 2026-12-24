@@ -6,11 +6,12 @@ import Action from "../ui/Action.astro";
 import Media from "../ui/Media.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { heroView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof heroView>; variant: "split" | "centered" }
 const { view: v, variant } = Astro.props;
 const split = variant === "split";
 ---
-<section class="wrap section" aria-labelledby="hero-title" data-section="hero" data-variant={variant}>
+<section class="wrap section" aria-labelledby="hero-title" data-section="hero" data-variant={variant} {...component("hero")}>
   <div class:list={split ? "grid items-center gap-40 sm:grid-cols-2 md:grid-cols-12 md:gap-32" : "flex flex-col gap-64"}>
     <div class:list={["flex flex-col gap-24", split ? "md:col-span-7" : "mx-auto max-w-prose items-center text-center"]}>
       <p class="text-label text-fg-muted" data-reveal {...nd(v.eyebrow.key)}>{v.eyebrow.value}</p>

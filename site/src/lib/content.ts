@@ -18,6 +18,7 @@ import legalJson from "../content/pages/legal.json";
 import notFoundJson from "../content/pages/404.json";
 import siteJson from "../content/globals/site.json";
 import navJson from "../content/globals/navigation.json";
+import questionsJson from "../content/globals/questions.json";
 import footerJson from "../content/globals/footer.json";
 import projectsJson from "../content/projects.json";
 import postsJson from "../content/posts.json";
@@ -49,6 +50,8 @@ const workIn = inEach("pages/work.json", S.workPage, workJson);
 const journalIn = inEach("pages/journal.json", S.journalPage, journalJson);
 const documentsIn = inEach("pages/documents.json", S.documentsPage, documentsJson);
 const legalIn = inEach("pages/legal.json", S.legalPage, legalJson);
+/** The questions, the same on every page but for what a page has of its own (`own.faq` in its file). */
+const questionsIn = inEach("globals/questions.json", S.questions, questionsJson);
 /** A region's page files. */
 export const pagesIn = (r: Region) => ({
   home: homeIn(r), landing: landingIn(r), contact: contactIn(r), work: workIn(r), journal: journalIn(r),
@@ -277,15 +280,21 @@ export const pricingView = (p: SectionsPage, r: Region) => ({
     action: { label: field(p, `pricing_plans.${i}.cta_label`, x.cta_label), href: localPath(p.data.pricing_href, r), newTab: p.data.pricing_new_tab, linkKey: keyAt(p, "pricing_href"), style: x.style, styleKey: keyAt(p, `pricing_plans.${i}.style`) } satisfies Action,
   })),
 });
-export const faqView = (p: SectionsPage) => ({
-  title: field(p, "faq_title", p.data.faq_title),
-  listKey: keyAt(p, "faq_items"),
-  items: shown(p.data.faq_items, x => !!(x.question.trim() && x.answer.trim())).map(({ item, i }) => ({
-    i, key: keyAt(p, `faq_items.${i}`),
-    question: field(p, `faq_items.${i}.question`, item.question),
-    answer: field(p, `faq_items.${i}.answer`, item.answer),
-  })),
-});
+/** The questions a page shows: its own value where it has one, the shared one everywhere else, each with the key of the file it
+ *  came from. A list is the page's own whole or not at all. */
+export const faqView = (p: SectionsPage, r: Region) => {
+  const main = questionsIn(r), own = p.data.own.faq;
+  const from = own.items.length ? { page: p, at: "own.faq.items", items: own.items } : { page: main, at: "items", items: main.data.items };
+  return {
+    title: own.title.trim() ? field(p, "own.faq.title", own.title) : field(main, "title", main.data.title),
+    listKey: keyAt(from.page, from.at),
+    items: shown(from.items, x => !!(x.question.trim() && x.answer.trim())).map(({ item, i }) => ({
+      i, key: keyAt(from.page, `${from.at}.${i}`),
+      question: field(from.page, `${from.at}.${i}.question`, item.question),
+      answer: field(from.page, `${from.at}.${i}.answer`, item.answer),
+    })),
+  };
+};
 export const ctaView = (p: SectionsPage, r: Region) => ({
   title: field(p, "cta_title", p.data.cta_title),
   intro: field(p, "cta_intro", p.data.cta_intro),

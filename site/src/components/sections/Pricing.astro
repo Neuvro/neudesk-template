@@ -6,11 +6,12 @@ import SectionHead from "../ui/SectionHead.astro";
 import Action from "../ui/Action.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { pricingView } from "../../lib/content";
+import { component } from "../../lib/component";
 interface Props { view: ReturnType<typeof pricingView>; variant: "cards" | "rows" }
 const { view: v, variant } = Astro.props;
 const cards = variant === "cards";
 ---
-<section class="wrap section flex flex-col gap-48" aria-labelledby="pricing-title" data-section="pricing" data-variant={variant}>
+<section class="wrap section flex flex-col gap-48" aria-labelledby="pricing-title" data-section="pricing" data-variant={variant} {...component("pricing")}>
   <SectionHead id="pricing-title" title={v.title} intro={v.intro} />
   <ul class:list={cards ? "grid gap-24 sm:grid-cols-2 md:grid-cols-3" : "flex flex-col"} data-reveal-list>
     {v.plans.map(p => (

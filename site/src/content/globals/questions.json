@@ -1,0 +1,34 @@
+{
+ "translations": [
+  {
+   "languages_code": "en-US",
+   "title": "Questions",
+   "items": [
+    {
+     "question": "Sample question one, supplied by the owner?",
+     "answer": "Sample answer one, supplied by the owner."
+    },
+    {
+     "question": "Sample question two, supplied by the owner?",
+     "answer": "Sample answer two, supplied by the owner."
+    },
+    {
+     "question": "Sample question three, supplied by the owner?",
+     "answer": "Sample answer three, supplied by the owner."
+    },
+    {
+     "question": "Sample question four, supplied by the owner?",
+     "answer": "Sample answer four, supplied by the owner."
+    }
+   ]
+  },
+  {
+   "languages_code": "en-GB",
+   "items": [
+    {
+     "question": "Sample UK question one, supplied by the owner (a sample translation)?"
+    }
+   ]
+  }
+ ]
+}
