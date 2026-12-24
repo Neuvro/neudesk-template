@@ -8,7 +8,7 @@ Read `AGENTS.md` (or `CLAUDE.md`) first. Every word on the site is sample conten
 person, number, quote or claim is real.
 
 ## Run it
-Node 22.23.5 (`.nvmrc`; Astro 7.4.13 needs 22.23.4 or later). From `site/`:
+Node 22.23.5 (`.nvmrc`; Astro 7.5.2 needs 22.23.4 or later). From `site/`:
 
 ```sh
 npm ci
@@ -121,7 +121,7 @@ known vulnerabilities, the review build's, and the consent scan unless the conse
 | Forms, assets, structured data, sharing, accessibility, speed | A contact form posting nowhere that says so | `/contact/` (`scripts/parts/form.ts`, the `form` part): says it sends nothing, above the form and when sent; errors beside fields and in a summary; no request, nothing stored; words kind `form` | `check-pages.mjs` (no request to anywhere, nothing stored); the screens |
 | | Media folders with one unused file | `src/assets/img/unused/sample-unused.jpg`, named by no content field, beside five folders of used pictures | Pre-check (16 files); no content names it |
 | | JSON-LD per page; `share_*` fields | `@neudesk-app/astro/runtime`'s JSON-LD builders; every page file's `share_title`, `share_description`, `share_image` | `neudesk seo` |
-| `shareImages` (`site/src/content/share-images.json`, fonts `site/src/assets/fonts/share`, tokens `site/design/tokens.json`) | Share images, switched off: the design file (`{ "version": 1, "enabled": false }`; Neudesk writes version 4, which this build reads: `format: 4`, `@neudesk-app/share-images` 0.5.1), an empty fonts folder, the design tokens file whose `color` group the design's colors may name, `shareImages()` from `@neudesk-app/share-images` in `astro.config.mjs`, `Base.astro`'s tags in one order (the page's generated card, unless the page keeps its own picture; then its own `share_image`, the item's picture and the site's default), `share_image_alt` beside every `share_image`; the cards' cache in `site/.cache/` (ignored) | Pre-check (contract); the build (nothing drawn while off; `og:image:type` and `og:image:alt` beside a picture); with a design switched on, a card per page at `/og/<region>/<path>.jpg` (the guide's `share-images.md`) |
+| `shareImages` (`site/src/content/share-images.json`, fonts `site/src/assets/fonts/share`, tokens `site/design/tokens.json`) | Share images, switched off: the design file (`{ "version": 1, "enabled": false }`; Neudesk writes up to version 5, which this build reads: `format: 5`, `@neudesk-app/share-images` 0.6.0), an empty fonts folder, the design tokens file whose `color` group the design's colors may name, `shareImages()` from `@neudesk-app/share-images` in `astro.config.mjs`, `Base.astro`'s tags in one order (the page's generated card, unless the page keeps its own picture; then its own `share_image`, the item's picture and the site's default), `share_image_alt` beside every `share_image`; the cards' cache in `site/.cache/` (ignored) | Pre-check (contract); the build (nothing drawn while off; `og:image:type` and `og:image:alt` beside a picture); with a design switched on, a card per page at `/og/<region>/<path>.jpg` (the guide's `share-images.md`) |
 | | `public/llms.txt` | `public/llms.txt` | Pre-check (site files) |
 | | The speed report in the review build | `neudesk speed` (`@neudesk-app/cli`) | Run locally: 4 results, Lighthouse 13.6.0 |
 | | Accessibility | Every page, in both regions, and the cookie banner open | `check-pages.mjs`: axe (WCAG 2.2 AA) clean at 1440, with and without reduced motion, and with the banner's settings open |
