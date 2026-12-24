@@ -40,6 +40,7 @@ A portfolio collects little, but it is still the owner's name on the address. Th
 ## 5. Dependencies
 - Exact versions, the lockfile committed, `npm ci` in CI.
 - Dependabot security updates on; a high or critical advisory fixed within 14 days (sooner if it's reachable from the built site).
+- CI runs `npm audit` on every pull request. It stops a code change; on what people publish in Neudesk it only reports, so an old package never holds a word back (`scripts/what-changed.sh`).
 - `npm audit` before adding anything; a new dependency has a reason in `decisions.md`.
 - Nothing loaded from a CDN at runtime: every script, style and font is bundled or self-hosted.
 
