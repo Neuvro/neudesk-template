@@ -14,3 +14,6 @@ playwright-report/
 site/wrangler.log
 site/wrangler.*.deploy.json
 .cache/
+# Made from site/design/tokens.json by every build (site/integrations/tokens.mjs)
+site/src/styles/tokens.css
+site/src/lib/tokens.ts
