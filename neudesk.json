@@ -114,6 +114,7 @@
   "localization": { "regions": "site/src/config/regions.json", "overrides": "rows" },
   "redirects": { "path": "site/src/content/redirects.json", "max": 1000 },
   "consent": { "file": "site/src/content/consent.json" },
+  "design": { "tokens": "site/design/tokens.json" },
   "shareImages": { "file": "site/src/content/share-images.json", "fonts": "site/src/assets/fonts/share", "tokens": "site/design/tokens.json" },
   "styles": {
     "button": {
