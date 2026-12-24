@@ -135,11 +135,12 @@ const pricing = {
     name: words, price: words, period: words, summary: words, features: z.array(words).min(1), cta_label: words, style: buttonStyle,
   })).min(1),
 };
-const faq = {
-  faq_title: words,
-  /** A list Neudesk may change (neudesk.json `lists`, 1 to 12): an item with no words yet is accepted and not shown. */
-  faq_items: z.array(faqItem).min(1).max(12),
-};
+/** What one page has of its own in the questions (neudesk.json `components`, `own`): each empty until the page differs from
+ *  globals/questions.json. A list with an item in it is the page's own whole. */
+const faq = { own: z.object({ faq: z.object({ title: text, items: z.array(faqItem).max(12) }) }) };
+/** The questions every page shows. A list Neudesk may change (neudesk.json `lists`, 1 to 12): an item with no words yet is
+ *  accepted and not shown. */
+export const questions = z.object({ title: words, items: z.array(faqItem).min(1).max(12) });
 const cta = {
   cta_title: words, cta_intro: words,
   cta_primary: z.object({ label: words, href, new_tab: newTab, style: buttonStyle }),

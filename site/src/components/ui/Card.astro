@@ -4,6 +4,7 @@
 import { Image } from "astro:assets";
 import { image } from "../../lib/images";
 import { nd } from "@neudesk-app/astro/runtime";
+import { component } from "../../lib/component";
 interface Props {
   href: string;
   title: { value: string; key: string };
@@ -13,7 +14,7 @@ interface Props {
 }
 const { href, title, summary, cover, eyebrow = [] } = Astro.props;
 ---
-<a class="card group flex flex-col gap-16" href={href}>
+<a class="card group flex flex-col gap-16" href={href} {...component("card")}>
   <span class="card-picture block overflow-hidden rounded-lg bg-surface">
     <Image class="aspect-video w-full object-cover" src={image(cover.file)} alt={cover.alt} width={800} {...nd(cover.key, "image")} />
   </span>

@@ -237,21 +237,6 @@
      "cta_label": "Ask about sample plan three"
     }
    ],
-   "faq_title": "Questions",
-   "faq_items": [
-    {
-     "question": "Sample landing page question one, supplied by the owner?",
-     "answer": "Sample landing page answer one, supplied by the owner."
-    },
-    {
-     "question": "Sample landing page question two, supplied by the owner?",
-     "answer": "Sample landing page answer two, supplied by the owner."
-    },
-    {
-     "question": "Sample landing page question three, supplied by the owner?",
-     "answer": "Sample landing page answer three, supplied by the owner."
-    }
-   ],
    "cta_title": "Sample call to action for the landing page, supplied by the owner.",
    "cta_intro": "Sample sentence on what happens next, supplied by the owner.",
    "cta_primary": {
@@ -259,6 +244,25 @@
    },
    "cta_secondary": {
     "label": "Back to the home page"
+   },
+   "own": {
+    "faq": {
+     "title": "",
+     "items": [
+      {
+       "question": "Sample landing page question one, supplied by the owner?",
+       "answer": "Sample landing page answer one, supplied by the owner."
+      },
+      {
+       "question": "Sample landing page question two, supplied by the owner?",
+       "answer": "Sample landing page answer two, supplied by the owner."
+      },
+      {
+       "question": "Sample landing page question three, supplied by the owner?",
+       "answer": "Sample landing page answer three, supplied by the owner."
+      }
+     ]
+    }
    }
   },
   {

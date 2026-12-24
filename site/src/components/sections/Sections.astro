@@ -31,7 +31,7 @@ const list: SectionsPage["data"]["sections"] = visibleSections(page.data.section
       case "features": return <div {...item}><Features view={featuresView(page)} variant={s.variant} /></div>;
       case "testimonials": return <div {...item}><Testimonials view={testimonialsView(page)} variant={s.variant} /></div>;
       case "pricing": return <div {...item}><Pricing view={pricingView(page, region)} variant={s.variant} /></div>;
-      case "faq": return <div {...item}><Faq view={faqView(page)} variant={s.variant} /></div>;
+      case "faq": return <div {...item}><Faq view={faqView(page, region)} variant={s.variant} /></div>;
       case "cta": return <div {...item}><Cta view={ctaView(page, region)} variant={s.variant} /></div>;
       case "work": return <div {...item}><Work view={workView(region)} variant={s.variant} /></div>;
       case "journal": return <div {...item}><Journal view={journalView(region)} variant={s.variant} /></div>;
