@@ -192,7 +192,7 @@ Data attributes, not utility classes, because the kit marks motion that way alre
 ## 12. The motion package
 `@neudesk-app/motion` keeps the site's motion settings in one checked file, `design/motion.json`. Neudesk has no screen
 that changes motion today: a developer tunes it by editing the file (Neudesk's site guide, `motion.md`):
-1. **The package** (`@neudesk-app/motion`), pinned: `npm install -E @neudesk-app/motion@0.1.0`, imported from
+1. **The package** (`@neudesk-app/motion`), pinned: `npm install -E @neudesk-app/motion@0.1.1`, imported from
    `"@neudesk-app/motion"`. The template has it. Its check, `npm run check:motion` (`neudesk-motion-check`), refuses a
    `design/motion.json` that breaks the format's rules; `verify` and CI run it.
 2. **The runtime** in the base layout's script, after `smooth()` and before the site's own motion: `useGsap(gsap)`,
