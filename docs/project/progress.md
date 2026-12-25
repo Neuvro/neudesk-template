@@ -1,5 +1,5 @@
 # Progress
-Last changed: Dec 24 2026
+Last changed: Dec 25 2026
 
 The template site: a website of sample content with every site feature Neudesk has. Owner: Neuvro. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
@@ -19,6 +19,7 @@ Nothing.
 ## Done
 | Date | What | Pull request |
 |---|---|---|
+| Dec 25 2026 | The menu's and the footer's lists and their links carry their keys in the review build, so a link can be moved, added and removed on the page. `check:pages` opens every page the build made, checks the banner of a site with nothing to ask (it never opens by itself) instead of stopping there, and always prints what the pages showed. Neudesk's newest packages (`astro` 0.7.0, `cli` 0.9.0, `redirects` 0.3.0 and the small steps of the rest). `neudesk doctor` still names `ui.new_tab`, a note only a screen reader speaks: cli 0.9.1 knows it | |
 | Dec 24 2026 | Newer packages, together: Astro 7.5.2, Wrangler 4.175.0, `@neudesk-app/share-images` 0.6.0, `@neudesk-app/cli` 0.7.0 and the small steps of the rest, each out for a week or Neudesk's own. The two `overrides` that held the cli to the site's packages are gone. Every page of the live build is the same but for one script's file name. Not taken: Astro 7.5.3 (too new) and TypeScript 7 (a large step) | |
 | Dec 24 2026 | The site says what it's made of (`components` in `neudesk.json`), and each component is marked in the review build. The questions are one shared list in `globals/questions.json`; a page may have its own title or its own list in `own.faq`, as the landing page does. The live build is the same file for file. The pre-check of `@neudesk-app/cli` 0.7 says it doesn't know `components` yet, which changes nothing | |
 | Dec 24 2026 | Words published in Neudesk are never held back by a security notice about an old package: on Neudesk's publish branches the checks that aren't about the change only report (`scripts/what-changed.sh`, tested). A code change, and a package update of Neudesk's, still pass every check | #6 |

@@ -1,12 +1,12 @@
 // Pages in a real browser (docs/kit/11-quality.md): at each size, no console error (CSP violations included), no
 // horizontal scroll, no request to another origin, nothing stored before the visitor chooses (Neudesk's site guide
-// 16.5); axe at WCAG 2.2 AA at 1440 x 900, light motion and reduced. Then the cookie banner once: Accept keeps the
-// choice (the consent file's record, `nd-consent`), the choice holds on the next page, the footer reopens it, axe clean
-// open. What each location rule loads and stores before a choice and after Accept is `neudesk consent scan --run`'s
+// 16.5); axe at WCAG 2.2 AA at 1440 x 900, light motion and reduced. Then the cookie banner once: on a site with
+// something to ask, Accept keeps the choice (the consent file's record, `nd-consent`) and it holds on the next page; on one
+// with nothing to ask (guide 16.4), it never opens by itself. On both the footer opens its settings, axe clean open. What each location rule loads and stores before a choice and after Accept is `neudesk consent scan --run`'s
 // (Neudesk's site guide 16.9), on the review build.
-//   node scripts/check-pages.mjs <base url> [paths...]     paths default to every page in dist/sitemap.xml, and a missing page (the 404)
+//   node scripts/check-pages.mjs <base url> [paths...]     paths default to every page the build made (each index.html in dist/), and a missing page (the 404)
 // Serve the production build with its real headers first: npm run build && npx wrangler dev
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 
@@ -25,9 +25,15 @@ const SIZES = [[360, 740], [390, 844], [768, 1024], [1366, 657], [1440, 900], [1
 const [base, ...given] = process.argv.slice(2);
 if (!base) { console.error("usage: node scripts/check-pages.mjs <base url> [paths...]"); process.exit(2); }
 const origin = new URL(base).origin;
-const fromSitemap = () => existsSync("dist/sitemap.xml")
-  ? [...readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname)
-  : ["/"];
+/** Each page of the build, the ones no sitemap lists too (noindex, internal). A site with live pages has its files in
+ *  dist/client, and its sitemap names the pages the Worker draws. */
+const everyPage = () => {
+  const root = existsSync("dist/client") ? "dist/client" : "dist";
+  const built = existsSync(root) ? readdirSync(root, { recursive: true }).map(f => `/${f.replaceAll("\\", "/")}`).filter(f => f.endsWith("/index.html")).map(f => f.slice(0, -"index.html".length)) : [];
+  const map = `${root}/sitemap.xml`;
+  const listed = existsSync(map) ? [...readFileSync(map, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname) : [];
+  return [...new Set([...built, ...listed])].sort();
+};
 /** Waits until nothing on screen fades any more (no opacity changed for 400 ms), 6 seconds at most. */
 const atRest = page => page.evaluate(async () => {
   const shot = () => [...document.querySelectorAll("body *")].map(e => getComputedStyle(e).opacity).join();
@@ -36,7 +42,8 @@ const atRest = page => page.evaluate(async () => {
   for (let i = 0; i < 30 && same < 2; i++) { await pause(); const now = shot(); same = now === last ? same + 1 : 0; last = now; }
 });
 const MISSING = "/a-page-that-does-not-exist/"; // answers the 404 page with status 404
-const paths = given.length ? given : [...fromSitemap(), MISSING];
+const paths = given.length ? given : [...everyPage(), MISSING];
+if (paths.length === 1 && !given.length) { console.error("dist/ holds no page: npm run build first"); process.exit(2); }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const problems = [];
 for (const path of paths) {
@@ -73,23 +80,31 @@ for (const path of paths) {
     }
   }
 }
-// The cookie banner, once: Accept, then the next page, then the footer's cookie settings.
-{
+// The cookie banner, once: Accept, then the next page, then the footer's cookie settings. What the banner does is read
+// from the page, and whether it should open from the consent file, as its runtime reads it: a service in a category people
+// choose about, or one that reads a Google signal such a category grants.
+const optional = new Set(CONSENT.categories.filter(c => !c.required).map(c => c.id));
+const ASKS = CONSENT.services.some(s => optional.has(s.category) || s.consentMode?.some(m => optional.has(CONSENT.signals?.[m])));
+const banner = async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(5000);
   page.on("pageerror", e => problems.push(`banner: script error: ${e.message}`));
   await page.goto(base + "/", { waitUntil: "load" });
   await page.waitForTimeout(1200);
-  if (!(await page.isVisible("[data-consent]"))) problems.push("banner: not shown on a first visit");
-  await page.click('[data-consent-action="accept"]');
-  await page.waitForTimeout(800);
-  const after = await stored(page);
-  if (!after.includes(`${RECORD.kind}:${RECORD.name}`)) problems.push(`banner: Accept kept no choice (${RECORD.name})`);
-  if (await page.isVisible("[data-consent]")) problems.push("banner: still shown after Accept");
-  // The next page: the menu's first link that isn't Home, so the check holds whatever pages the site has.
-  const next = await page.evaluate(() => [...document.querySelectorAll('nav a[href^="/"]')].map(a => a.getAttribute("href")).find(h => h !== "/") ?? "/");
-  await page.goto(base + next, { waitUntil: "load" });
-  await page.waitForTimeout(1200);
-  if (await page.isVisible("[data-consent]")) problems.push("banner: shown again on the next page after a choice");
+  const shown = await page.isVisible("[data-consent]");
+  if (shown !== ASKS) problems.push(ASKS ? "banner: not shown on a first visit" : "banner: shown on a site with nothing to ask");
+  if (shown) {
+    await page.click('[data-consent-action="accept"]');
+    await page.waitForTimeout(800);
+    const after = await stored(page);
+    if (!after.includes(`${RECORD.kind}:${RECORD.name}`)) problems.push(`banner: Accept kept no choice (${RECORD.name})`);
+    if (await page.isVisible("[data-consent]")) problems.push("banner: still shown after Accept");
+    // The next page: the menu's first link that isn't Home, so the check holds whatever pages the site has.
+    const next = await page.evaluate(() => [...document.querySelectorAll('nav a[href^="/"]')].map(a => a.getAttribute("href")).find(h => h !== "/") ?? "/");
+    await page.goto(base + next, { waitUntil: "load" });
+    await page.waitForTimeout(1200);
+    if (await page.isVisible("[data-consent]")) problems.push("banner: shown again on the next page after a choice");
+  }
   await page.click("[data-consent-open]");
   await page.waitForTimeout(900);
   if (!(await page.isVisible("[data-consent-settings]"))) problems.push("banner: the footer's cookie settings didn't open its settings");
@@ -97,7 +112,9 @@ for (const path of paths) {
   const audit = await page.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }));
   for (const v of audit.violations) problems.push(`banner open: axe ${v.id} (${v.impact}): ${v.help}: ${v.nodes[0].target.join(" ")}`);
   await page.close();
-}
+};
+// A step the page doesn't allow is one more problem, so what the pages showed is still printed.
+await banner().catch(e => problems.push(`banner: ${e.message.split("\n")[0]}`));
 await browser.close();
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
-console.log(`pages: ${paths.length} pages at ${SIZES.length} sizes, no errors, no sideways scroll, no other origins, nothing stored before a choice, axe clean; the banner's Accept, next page and reopen as designed`);
+console.log(`pages: ${paths.length} pages at ${SIZES.length} sizes, no errors, no sideways scroll, no other origins, nothing stored before a choice, axe clean; ${ASKS ? "the banner's Accept, next page and reopen" : "no banner, with nothing to ask, and the footer's settings"} as designed`);
