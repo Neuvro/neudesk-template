@@ -56,9 +56,12 @@ function film(root: HTMLElement) {
         setTimeout(() => { was.pause(); front = next; back = was; crossing = false; next.addEventListener("timeupdate", onTime); }, fade * 1000);
       }, () => { crossing = false; });
     } else if (!back && end > 0 && t >= end) {
-      if (loop) this.currentTime = start; else this.pause();
+      // The browser stops a film at the end its address names, so it's started again too.
+      if (loop) { this.currentTime = start; if (!held) void this.play().catch(() => say(false)); } else this.pause();
     }
   });
+  // The browser's own loop goes back to 0, so a film with a start goes back by itself (Media.astro gives it no `loop`).
+  if (loop && !back && !a.loop) a.addEventListener("ended", () => { a.currentTime = start; void a.play().catch(() => say(false)); });
   a.addEventListener("loadedmetadata", () => { if (start > 0 && a.currentTime < start) a.currentTime = start; });
 
   toggle?.addEventListener("click", () => {

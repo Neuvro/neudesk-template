@@ -31,7 +31,7 @@ const pause = film && autoplay && !o?.controls;
   <div class:list={["film relative overflow-hidden", cls]} data-film data-autoplay={autoplay ? "" : undefined} data-loop={o?.loop ? "" : undefined}
     data-fade={fade || undefined} data-start={o?.start || undefined} data-end={o?.end || undefined} data-focus={focus} {...nd(m.key, "image")}>
     <video class:list={["film-video size-full", fit]} src={src} poster={poster} preload="metadata" aria-label={m.alt || undefined}
-      muted={own!.muted} playsinline={own!.playsinline} controls={own!.controls} loop={!!o?.loop && !fade && !o?.end} data-film-video></video>
+      muted={own!.muted} playsinline={own!.playsinline} controls={own!.controls} loop={!!o?.loop && !fade && !o?.start && !o?.end} data-film-video></video>
     {fade > 0 && (
       <video class:list={["film-video film-twin absolute inset-0 size-full", fit]} src={src} preload="none" aria-hidden="true" tabindex="-1"
         muted playsinline data-film-twin></video>
