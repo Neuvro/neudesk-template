@@ -1,8 +1,8 @@
 # Tries newer small versions of this template's packages together, once a week, for Neudesk: the versions it offers
-# customers' sites are the ones this template passed every check on. OFF until the repository variable WEEKLY_PACKAGES
-# is "on" (Settings, Secrets and variables, Actions, Variables). A set that passes waits as a pull request: a person
-# merges it, and nothing here reaches a customer's site.
-# It is Neuvro's own, for the template: a site made from the template leaves the variable unset, or deletes this file.
+# customers' sites are the ones this template passed every check on. On since December 26, 2026, by Neuvro's owner; the repository variable
+# WEEKLY_PACKAGES set to "off" stops it (Settings, Secrets and variables, Actions, Variables). A set that passes waits as
+# a pull request: a person merges it, and nothing here reaches a customer's site.
+# It is Neuvro's own, for the template: in a site made from the template it never runs, and this file can be deleted.
 #
 # The packages' code runs only in the first job, which can read this public repository and nothing else. The second can
 # write, and runs none of it.
@@ -26,7 +26,7 @@ env:
 jobs:
   try:
     name: Newer versions, tried together
-    if: vars.WEEKLY_PACKAGES == 'on'
+    if: github.repository == 'Neuvro/neudesk-template' && vars.WEEKLY_PACKAGES != 'off'
     runs-on: ubuntu-24.04   # Playwright has no browser for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     permissions:
@@ -96,7 +96,8 @@ jobs:
           git push -f origin packages/weekly
           { echo "Small steps that have each been out for a week. Together they passed every check the site has (\`npm run verify\`), in the run that opened this."; echo; cat "$SET/list.md"; echo; echo "Once it's merged, renew the set Neudesk offers sites, in Neudesk's repository: \`node packages/compat/scripts/set.mjs <a copy of this template>\`."; } > "$RUNNER_TEMP/body.md"
           if [ "$(gh pr list --head packages/weekly --state open --json number --jq length)" = "0" ]; then
-            gh pr create --head packages/weekly --base main --title "Newer package versions, tried together" --body-file "$RUNNER_TEMP/body.md"
+            gh pr create --head packages/weekly --base main --title "Newer package versions, tried together" --body-file "$RUNNER_TEMP/body.md" \
+              || echo "::warning::GitHub didn't let this open the pull request (Settings, Actions, General, Workflow permissions). The set is on its branch: https://github.com/Neuvro/neudesk-template/compare/main...packages/weekly?expand=1"
           else
             gh pr edit packages/weekly --body-file "$RUNNER_TEMP/body.md"
           fi
