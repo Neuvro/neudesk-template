@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         if: steps.steps.outputs.found == 'yes'
         with:
-          node-version-file: site/.nvmrc
+          node-version-file: .nvmrc
       - name: Every check the site has
         if: steps.steps.outputs.found == 'yes'
         working-directory: site
