@@ -1,0 +1,102 @@
+# Tries newer small versions of this template's packages together, once a week, for Neudesk: the versions it offers
+# customers' sites are the ones this template passed every check on. OFF until the repository variable WEEKLY_PACKAGES
+# is "on" (Settings, Secrets and variables, Actions, Variables). A set that passes waits as a pull request: a person
+# merges it, and nothing here reaches a customer's site.
+# It is Neuvro's own, for the template: a site made from the template leaves the variable unset, or deletes this file.
+#
+# The packages' code runs only in the first job, which can read this public repository and nothing else. The second can
+# write, and runs none of it.
+name: Weekly packages
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-packages
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  try:
+    name: Newer versions, tried together
+    if: vars.WEEKLY_PACKAGES == 'on'
+    runs-on: ubuntu-24.04   # Playwright has no browser for ubuntu-latest (26.04) yet
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      found: ${{ steps.steps.outputs.found }}
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "24"   # its npm can leave out versions that came out in the last days
+      - name: The small steps out for a week or more
+        id: steps
+        run: |
+          mkdir -p "$RUNNER_TEMP/set"
+          node scripts/weekly-packages.mjs site "$RUNNER_TEMP/set/list.md"
+          if git diff --quiet -- site; then echo "found=no" >> "$GITHUB_OUTPUT"; else echo "found=yes" >> "$GITHUB_OUTPUT"; fi
+          cp site/package.json site/package-lock.json "$RUNNER_TEMP/set/"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        if: steps.steps.outputs.found == 'yes'
+        with:
+          node-version-file: site/.nvmrc
+      - name: Every check the site has
+        if: steps.steps.outputs.found == 'yes'
+        working-directory: site
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm run verify
+          npm audit --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.steps.outputs.found == 'yes'
+        with:
+          name: set
+          path: ${{ runner.temp }}/set
+          retention-days: 7
+
+  propose:
+    name: A pull request with them
+    needs: try
+    if: needs.try.outputs.found == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: set
+          path: ${{ runner.temp }}/set
+      - name: The branch and its pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SET: ${{ runner.temp }}/set
+        run: |
+          cp "$SET/package.json" "$SET/package-lock.json" site/
+          git config user.name "Neuvro Studios"
+          git config user.email "team@neuvro.com"
+          git switch -c packages/weekly
+          git commit -qam "Newer package versions, tried together"
+          git push -f origin packages/weekly
+          { echo "Small steps that have each been out for a week. Together they passed every check the site has (\`npm run verify\`), in the run that opened this."; echo; cat "$SET/list.md"; echo; echo "Once it's merged, renew the set Neudesk offers sites, in Neudesk's repository: \`node packages/compat/scripts/set.mjs <a copy of this template>\`."; } > "$RUNNER_TEMP/body.md"
+          if [ "$(gh pr list --head packages/weekly --state open --json number --jq length)" = "0" ]; then
+            gh pr create --head packages/weekly --base main --title "Newer package versions, tried together" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr edit packages/weekly --body-file "$RUNNER_TEMP/body.md"
+          fi
