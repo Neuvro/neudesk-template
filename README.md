@@ -4,7 +4,7 @@ Neudesk's template site: a website of clearly marked sample content, built with 
 every site feature Neudesk has. A new site starts as a copy of this repository in the owner's own GitHub, deployed on
 the owner's own Cloudflare account, behind Cloudflare Access and never indexed until launch. How to start one: `docs/kit/00-setup.md`.
 
-Read `AGENTS.md` (or `CLAUDE.md`) first. Every word on the site is sample content "supplied by the owner"; no company,
+Every word on the site is sample content "supplied by the owner"; no company,
 person, number, quote or claim is real.
 
 ## Run it
