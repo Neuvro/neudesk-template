@@ -40,7 +40,7 @@
 
 /* Hidden only while scripts run with motion on, so a page without its script, or with reduced motion, shows all. */
 @media (prefers-reduced-motion: no-preference) {
-  .js:not(.motion-ready) :is([data-reveal], [data-reveal-list] > *) { opacity: 0; }
+  .js:not(.motion-ready) :is([data-reveal], [data-reveal-list] > *, [data-split]) { opacity: 0; animation: motion-failsafe var(--dur-failsafe) step-end forwards; }
   /* Neudesk Motion recipes (design/motion.json): hidden until their runtime starts, never past the failsafe. */
   .js:not(.recipes-ready) [data-motion-recipe] { opacity: 0; animation: motion-failsafe var(--dur-failsafe) step-end forwards; }
 }
