@@ -46,8 +46,10 @@ if (Object.keys(preset).length) {
   }
   for (const k of Object.keys(t.motion.ease)) lines.push(`[data-motion][data-motion-ease="${k}"] { --motion-ease: var(--ease-${k}); }`);
 }
-for (const size of ["sm", "md"]) {
-  lines.push(`@media (width >= ${bp[size]}) { :root { --gutter: ${t.layout.gutter[size]}; --section-y: ${t.layout["section-y"][size]}; } }`);
+// Every width the file holds, in order, with what it changes there.
+for (const size of Object.keys(bp)) {
+  const at = ["gutter", "section-y"].filter(k => t.layout[k][size]).map(k => `--${k}: ${t.layout[k][size]};`);
+  if (at.length) lines.push(`@media (width >= ${bp[size]}) { :root { ${at.join(" ")} } }`);
 }
 writeFileSync(new URL("../src/styles/tokens.css", import.meta.url), lines.join("\n") + "\n");
 
