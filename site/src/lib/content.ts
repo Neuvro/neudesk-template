@@ -30,8 +30,21 @@ const keysOf = <T extends object>(file: string, data: T) =>
   Object.fromEntries(Object.keys(data).map(f => [f, `${file}#${f}`])) as { [K in keyof T]: string };
 /** The language every file's words are written in first (neudesk.json `content.languages.source`): the source region's. */
 export const SOURCE_LANGUAGE = SOURCE.language;
+type Issue = { path: PropertyKey[]; message: string; errors?: Issue[][] };
+/** What's wrong in words. A value that may be one of several shapes (a draft or a published item) is read as the shape it's nearest to. */
+const said = (i: Issue, at: PropertyKey[] = []): string[] => {
+  const path = [...at, ...i.path], near = i.errors?.filter(e => e.length).sort((a, b) => a.length - b.length)[0];
+  return near ? near.flatMap(n => said(n, path)) : [`${path.join(".") || "the file"}: ${i.message}`];
+};
+/** A schema's answer, or an error that names the file, its language and each field that's wrong. */
+const checked = <T>(schema: { parse(v: unknown): T }, value: unknown, where: string): T => {
+  try { return schema.parse(value); } catch (e) {
+    const issues = (e as { issues?: Issue[] }).issues;
+    throw new Error(`src/content/${where}: ${issues?.flatMap(i => said(i)).join("; ") ?? String(e)}`);
+  }
+};
 const load = <T extends object>(file: string, schema: { parse(v: unknown): T }, json: unknown, language = SOURCE_LANGUAGE) => {
-  const data = schema.parse(inLanguage(file, json, language, SOURCE_LANGUAGE));
+  const data = checked(schema, inLanguage(file, json, language, SOURCE_LANGUAGE), `${file} (${language})`);
   return { data, key: keysOf(file, data), file };
 };
 /** A file's value keys by path (`items.2.link`, `faq_items.0.question`). */
@@ -79,8 +92,8 @@ export const keyAt = (page: { file: string }, path: string) => `${page.file}#${p
 export const site = load("globals/site.json", S.site, siteJson);
 for (const r of REGIONS) if (!site.data.region_names[r.code]) throw new Error(`globals/site.json: no name for the region ${r.code}`);
 if (site.data.lang !== SOURCE.language) throw new Error(`globals/site.json: lang is ${site.data.lang}, the source region's language is ${SOURCE.language}`);
-export const navigation = { data: S.navigation.parse(navJson), key: pathKey("globals/navigation.json") };
-export const footer = { data: S.footer.parse(footerJson), key: pathKey("globals/footer.json") };
+export const navigation = { data: checked(S.navigation, navJson, "globals/navigation.json"), key: pathKey("globals/navigation.json") };
+export const footer = { data: checked(S.footer, footerJson, "globals/footer.json"), key: pathKey("globals/footer.json") };
 
 
 // ---------- Collections: only published items are shown ----------
@@ -88,16 +101,16 @@ const isPublished = <T extends { status: string }>(x: T | { status: "draft" }): 
 const itemKey = (collection: string, id: number) => (field: string) => `${collection}@${id}#${field}`;
 const newestFirst = (a: { date: string; id: number }, b: { date: string; id: number }) => b.date.localeCompare(a.date) || b.id - a.id;
 
-export const projects = S.projects.parse(projectsJson).items.filter(isPublished<S.Project>)
+export const projects = checked(S.projects, projectsJson, "projects.json").items.filter(isPublished<S.Project>)
   .map(p => ({ data: p, key: itemKey("projects", p.id), path: `/work/${p.slug}/` }));
-export const posts = S.posts.parse(postsJson).items.filter(isPublished<S.Post>).sort(newestFirst)
+export const posts = checked(S.posts, postsJson, "posts.json").items.filter(isPublished<S.Post>).sort(newestFirst)
   .map(p => ({ data: p, key: itemKey("posts", p.id), path: `/journal/${p.slug}/` }));
-export const legalDocuments = S.legalDocuments.parse(legalDocumentsJson).items.filter(isPublished<S.LegalDocument>)
+export const legalDocuments = checked(S.legalDocuments, legalDocumentsJson, "legal-documents.json").items.filter(isPublished<S.LegalDocument>)
   .map(d => ({ data: d, key: itemKey("legal-documents", d.id), path: `/legal/${d.slug}/` }));
 /** Documents in the downloads folder (neudesk.json `downloads`, public/files/), each linked as it is. That each file is
  *  there is checked at build by downloads() (@neudesk-app/redirects). */
 export const FILES = "/files/";
-export const documents = S.documents.parse(documentsItemsJson).items.filter(isPublished<S.Document>).sort(newestFirst)
+export const documents = checked(S.documents, documentsItemsJson, "documents.json").items.filter(isPublished<S.Document>).sort(newestFirst)
   .map(d => ({ data: d, key: itemKey("documents", d.id), href: `${FILES}${d.file}` }));
 
 for (const [name, list] of [["projects", projects], ["posts", posts], ["legal-documents", legalDocuments]] as const) {
