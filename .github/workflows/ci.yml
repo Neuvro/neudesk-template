@@ -51,6 +51,11 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      # The browser takes 15 to 25 seconds, most of it system packages, and nothing before the scan needs it: it installs
+      # beside the steps in between, and "ready" waits for what's left of it and fails when it failed.
+      - name: "Browser for the consent scan: started"
+        run: |
+          nohup bash -c 'npx playwright install --with-deps --only-shell chromium; echo $? > "$RUNNER_TEMP/browser.exit"' > "$RUNNER_TEMP/browser.log" 2>&1 &
       - name: "Guard: names from the Worker's, behind Access, unindexed"
         run: npm run guard
       - name: Values only from tokens
@@ -88,9 +93,13 @@ jobs:
       # with Global Privacy Control: nothing that isn't necessary runs or is stored before a choice. Collection requests
       # are aborted, so CI sends no hits. It writes dist-review/__neudesk/consent-scan.json and fails on a refusal. On a
       # Neudesk publish that doesn't change the consent file it only reports.
-      - name: Browser for the consent scan
+      - name: "Browser for the consent scan: ready"
         continue-on-error: ${{ steps.change.outputs.publish == 'true' && steps.change.outputs.consent == 'false' }}
-        run: npx playwright install --with-deps --only-shell chromium
+        timeout-minutes: 5
+        run: |
+          until [ -s "$RUNNER_TEMP/browser.exit" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/browser.log"
+          exit "$(cat "$RUNNER_TEMP/browser.exit")"
       - name: "The consent scan: Neudesk's rules on the consent file, with what each page loads and stores"
         continue-on-error: ${{ steps.change.outputs.publish == 'true' && steps.change.outputs.consent == 'false' }}
         run: npm run consent:scan
