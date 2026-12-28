@@ -50,6 +50,11 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      # The browser takes 15 to 25 seconds, most of it system packages, and nothing before the scan needs it: it installs
+      # beside the steps in between, and "ready" waits for what's left of it and fails when it failed.
+      - name: "Browser for the consent scan, pictures and page speeds: started"
+        run: |
+          nohup bash -c 'npx playwright install --with-deps --only-shell chromium; echo $? > "$RUNNER_TEMP/browser.exit"' > "$RUNNER_TEMP/browser.log" 2>&1 &
       - name: Review build (production's, framed only by Neudesk's app, with Neudesk's keys and manifest)
         run: npm run build:review
       - name: Every key points at a value
@@ -57,9 +62,13 @@ jobs:
       - name: Production build (the consent scan reads its pages)
         run: npm run build
       # Pictures and page speeds are optional for Neudesk: either may fail without stopping the hand-over.
-      - name: Browser for the consent scan, pictures and page speeds
+      - name: "Browser for the consent scan, pictures and page speeds: ready"
         continue-on-error: true
-        run: npx playwright install --with-deps --only-shell chromium
+        timeout-minutes: 5
+        run: |
+          until [ -s "$RUNNER_TEMP/browser.exit" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/browser.log"
+          exit "$(cat "$RUNNER_TEMP/browser.exit")"
       # Neudesk's consent scan (its site guide 16.9), after both builds and before the hand-over, so the review build
       # carries /__neudesk/consent-scan.json: Neudesk keeps it and refuses at publish a consent file it refuses. A
       # refusal here never holds the hand-over back (CI stops the pull request instead).
