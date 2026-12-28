@@ -102,6 +102,22 @@ jobs:
         continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
         run: npm audit --omit=dev --audit-level=high
 
+  # A publish from Neudesk that these checks refuse ends at once and says so, in place of waiting two hours. Never make
+  # `neudesk/site-checks` a required check: it's set only when something failed.
+  tell-neudesk:
+    name: Say so to Neudesk
+    needs: checks
+    if: ${{ failure() && startsWith(github.head_ref, 'neudesk/') && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - run: gh api -X POST "repos/$REPO/statuses/$SHA" -f state=failure -f context=neudesk/site-checks -f description="The site's checks failed"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+
   browser:
     name: Browser checks
     if: github.event_name == 'workflow_dispatch'

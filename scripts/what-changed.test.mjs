@@ -54,5 +54,7 @@ test("ci.yml: the known vulnerabilities stop a code change and only report on a 
   const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   const step = ci.split(/\n(?= {6}- )/).find(s => s.includes("npm audit"));
   assert.match(step, /continue-on-error: \$\{\{ steps\.change\.outputs\.publish == 'true' \}\}/);
-  assert.doesNotMatch(ci, /startsWith\(github\.head_ref/);
+  // The checks ask what-changed.sh; only the job that tells Neudesk they failed reads the branch's name.
+  assert.match(ci, /\n {2}tell-neudesk:/);
+  assert.doesNotMatch(ci.replace(/\n {2}tell-neudesk:[\s\S]*?(?=\n {2}\w[\w-]*:|$)/, ""), /startsWith\(github\.head_ref/);
 });
