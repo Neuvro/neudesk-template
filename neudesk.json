@@ -162,6 +162,7 @@
     "robots": "site/public/robots.txt",
     "llms": "site/public/llms.txt",
     "favicon": "site/public/favicon.svg",
-    "appleTouchIcon": "site/public/apple-touch-icon.png"
+    "appleTouchIcon": "site/public/apple-touch-icon.png",
+    "domain": ".neudesk/domain.json"
   }
 }

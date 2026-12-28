@@ -20,6 +20,7 @@ concurrency:
 
 permissions:
   contents: read
+  deployments: write   # says where the domain stands (npx neudesk domain)
 
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
@@ -96,3 +97,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TEAM: ${{ steps.access.outputs.team }}
           AUD: ${{ steps.access.outputs[steps.worker.outputs.aud] }}
+
+      # The site's own domain, typed in Neudesk (.neudesk/domain.json, Neudesk's file): a small Pages project hands its
+      # visits to the Worker. It does nothing while the file names no domain, never opens a site behind Access, and never
+      # fails a deploy.
+      - name: The domain
+        run: npx neudesk domain wrangler.production.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}

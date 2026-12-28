@@ -68,7 +68,7 @@ Use the question tool (AGENTS.md, How to ask the owner). Record each answer in `
 - **Check:** `gh api repos/<owner>/<name> --jq '{allow_squash_merge, delete_branch_on_merge, visibility}'` shows squash `true`; after step 4 of this list, `gh api repos/<owner>/<name>/rulesets` lists `main`.
 
 ## Step 3. Local tools
-1. Node 22.23.5, the version `.nvmrc` names (`nvm install` reads it): `node --version` says v22.23.4 or later. Astro 7.4.13 refuses an older Node, and CI uses exactly `.nvmrc`'s.
+1. Node 22.23.5, the version `.nvmrc` names (`nvm install` reads it): `node --version` says v22.23.4 or later. Astro refuses an older Node, and CI uses exactly `.nvmrc`'s.
 2. Git with the owner's name and email for their own commits (`git config user.name`, `git config user.email`). Commits are the owner's.
 3. GitHub CLI: `gh --version`, signed in (step 2).
 4. Nothing else globally: Astro, Wrangler, Playwright and Lighthouse come with the project (`npm ci`).
@@ -80,10 +80,13 @@ The site starts as a copy of Neuvro's template site, `Neuvro/neudesk-template` (
 2. **Make it the owner's**, in one commit:
    - take the template's note (the quoted block under the first heading) out of `AGENTS.md` and `CLAUDE.md`, and rewrite the opening of `README.md` for the site (keep its tables: they are this site's map until phase 4 changes them);
    - the site's short name (step 1) for the template's: the Worker's `name` and its databases' names in `site/wrangler.production.jsonc`, the same with `-staging` in `site/wrangler.staging.jsonc`, `name` in `site/package.json` (then `npm install --package-lock-only` in `site/`), and the Workers' row in `README.md`;
+   - the rate limits' numbers: every `namespace_id` in the two Worker files, each a number no other site on the owner's Cloudflare account has (a limit is counted per number for the whole account, so two sites with the template's numbers would block each other's visitors). The guard refuses the template's own;
+   - Neuvro's weekly job, which is the template's: delete `.github/workflows/weekly-packages.yml`, `scripts/weekly-packages.mjs` and `scripts/weekly-packages.test.mjs`, and its words in `README.md`;
+   - the newest Neudesk packages, if npm has newer ones than `site/package.json`: `npm outdated` in `site/` lists them, and Neudesk's site guide, `upgrade.md`, says how to install them and what each asks of a site;
    - the live address: `site` in `site/astro.config.mjs`, and the addresses in `site/public/robots.txt` and `site/public/llms.txt`, to the domain from step 1, or `https://<name>.<subdomain>.workers.dev` until launch (the subdomain is step 5's);
    - `LICENSE` is the template's (MIT). Move it into `docs/kit/`, beside the docs it covers, and give the site's own content no licence unless the owner wants one;
    - `docs/project/` stays as the template's sample notes until phase 1 replaces it.
-3. In `site/`: `npm ci` (the lockfile is committed), then `npx playwright install chromium` (the browser for the checks).
+3. In `site/`: `npm ci` (the lockfile is committed), then `npx playwright install chromium` (the browser for the checks). Where a Chromium is already there and none may be downloaded, name it instead: `CHROMIUM_PATH=/path/to/chromium` before each command.
 4. In `site/`: `npm run verify`: every check, both builds, Neudesk's pre-check, the consent check and the hand-over dry run.
 5. Work on a branch: `git switch -c setup`, commit, push, open a pull request (`gh pr create`).
 - **Check:** `grep -rlnE 'nd-template|neudesk-template' --exclude-dir=node_modules --exclude-dir=kit --exclude-dir=project .` lists nothing (the kit names the template it came from; `docs/project/` is phase 1's); `npm run verify` ends with "Dry run: within the limits"; the pull request's CI job "Build and code checks" is green.
@@ -91,7 +94,7 @@ The site starts as a copy of Neuvro's template site, `Neuvro/neudesk-template` (
 ## Step 5. Cloudflare
 1. The owner's account, two-factor sign-in on. In Workers and Pages, the owner picks their `workers.dev` subdomain (once per account).
 2. **Zero Trust:** the owner opens Zero Trust once on the account and picks its team name; the team domain is `<team>.cloudflareaccess.com`. The deploys put each Worker behind Access with it (`neudesk access`, from `@neudesk-app/cli`).
-3. **The API token** (the owner makes it; you never see it): Cloudflare dashboard, My Profile, API Tokens, Create Token, **Create Custom Token**, account permissions **Workers Scripts: Edit**, **D1: Edit**, **Access: Apps and Policies: Edit**, **Access: Organizations, Identity Providers, and Groups: Read**. Account resources: only their account. Name it `github-deploy-<name>`.
+3. **The API token** (the owner makes it; you never see it): Cloudflare dashboard, My Profile, API Tokens, Create Token, **Create Custom Token**, account permissions **Workers Scripts: Edit**, **D1: Edit**, **Access: Apps and Policies: Edit**, **Access: Organizations, Identity Providers, and Groups: Read**, **Cloudflare Pages: Edit** (for the domain the owner later types in Neudesk; without it the deploy still works and says `key_cannot`). Account resources: only their account. Name it `github-deploy-<name>`.
 4. The owner adds the **secrets** to GitHub, never to chat: the repository's Settings, Secrets and variables, Actions, **New repository secret**:
    - `CLOUDFLARE_API_TOKEN`: the token;
    - `ACCESS_ALLOWED_EMAILS`: who may open the site before launch, comma-separated (the owner, and Neuvro's reviewers if they review).

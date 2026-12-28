@@ -28,7 +28,8 @@ export default defineConfig({
   // On (Astro's default, said here so it stays on): in `astro dev` every element then carries data-astro-source-file
   // and data-astro-source-loc, which Neudesk's live preview points with. Never in a build.
   devToolbar: { enabled: true },
-  vite: { plugins: [tailwindcss()] },
+  // No script goes into a page: Astro would write a small one there, and the security headers refuse it.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
   // In this order: the styles are made from design/tokens.json before anything reads them, the manifest takes its blocks out of the pages, then the redirects and the headers are written, then
   // the downloads are checked against the headers.
   integrations: [tokens(), review, shareImages(), redirects(), headers, downloads()],

@@ -30,6 +30,7 @@ function film(root: HTMLElement) {
   const end = Number(root.dataset.end ?? 0);
   let front = a, back = twin;
   let held = false; // paused by the visitor's button, for good
+  let asked = false; // played by the visitor's button: their own press plays it, with less motion asked for too
   let crossing = false;
   if (twin) twin.style.transitionDuration = `${fade}s`;
   const endOf = (v: HTMLVideoElement) => (end > 0 ? end : v.duration || Infinity);
@@ -38,8 +39,9 @@ function film(root: HTMLElement) {
     toggle.setAttribute("aria-pressed", String(!playing));
     label.textContent = (playing ? toggle.dataset.pause : toggle.dataset.play) ?? "";
   };
-  const play = () => { if (!held && !still() && !document.hidden) void front.play().then(() => say(true), () => say(false)); };
+  const play = () => { if (!held && (asked || !still()) && !document.hidden) void front.play().then(() => say(true), () => say(false)); };
   const stop = () => { front.pause(); back?.pause(); say(false); };
+  const inView = () => { const b = root.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
   const rest = () => { stop(); front.currentTime = start; };
 
   front.addEventListener("timeupdate", function onTime(this: HTMLVideoElement) {
@@ -66,10 +68,16 @@ function film(root: HTMLElement) {
 
   toggle?.addEventListener("click", () => {
     held = !front.paused;
+    asked = !held;
     if (held) stop(); else play();
   });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { front.pause(); back?.pause(); } else if (autoplay) play(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { front.pause(); back?.pause(); } else if (autoplay && inView()) play(); });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  motion.addEventListener("change", () => { if (still()) rest(); else if (autoplay) play(); });
-  if (autoplay && !still()) play(); else say(false);
+  motion.addEventListener("change", () => { if (still()) rest(); else if (autoplay && inView()) play(); });
+  // A film told once stops on its last picture, and its button plays it again.
+  if (!loop) a.addEventListener("ended", () => { held = true; say(false); });
+  // It starts as it comes into view, not before anyone sees it, and rests while it's out of view.
+  if (!autoplay) return say(false);
+  say(false);
+  new IntersectionObserver(seen => { if (seen.at(-1)?.isIntersecting) play(); else if (!front.paused) { front.pause(); back?.pause(); } }, { threshold: 0.4 }).observe(root);
 }

@@ -15,13 +15,13 @@ npm ci
 npm run dev                  # astro dev, with the dev toolbar (elements carry data-astro-source-file and -loc)
 npm run verify               # every check below, both builds, Neudesk's pre-check, the hand-over's dry run
 npm run build && npx wrangler dev -c wrangler.production.jsonc --var ACCESS_REQUIRED:false --port 8787
-npm run check:pages          # against that Worker: 7 sizes, console, CSP, sideways scroll, other origins, storage, axe, the banner
+npm run check:pages          # against that Worker: 7 sizes, console, CSP, sideways scroll, the Tab key, menus on a phone, other origins, storage, axe, the banner
 npm run motion -- http://localhost:8787/    # the load-ins as a timeline
 node scripts/record-interaction.mjs http://localhost:8787 tabs    # a change of state as a timeline (marquee, tabs, carousel, accordion, banner; dialog, popover, block-tabs, block-accordion, block-carousel; motion-enter, motion-hover, motion-reveal)
 node scripts/screens.mjs http://localhost:8787 ../screens         # every section at the four review sizes
 ```
 `check:consent` and `consent:scan` (in `verify`) run after both builds; the scan's browser part needs Playwright's Chromium
-(`npx playwright install chromium`). `wrangler d1 migrations apply CONSENT_DB --local -c wrangler.production.jsonc` once
+(`npx playwright install chromium`, or `CHROMIUM_PATH` naming one that's there). `wrangler d1 migrations apply CONSENT_DB --local -c wrangler.production.jsonc` once
 gives the local Worker its consent log (both migrations), so a choice in the banner answers 204 locally.
 
 ## Where things are
@@ -62,7 +62,7 @@ and replace `docs/project/` in phase 1.
 ## What `neudesk.json` declares, where it is met, and what proves it
 The checks: CI (`.github/workflows/ci.yml`) runs every one of them on each pull request; `npm run verify` runs them
 locally. On what people publish in Neudesk (`scripts/what-changed.sh`), a check that isn't about the change only reports:
-known vulnerabilities, the review build's, and the consent scan unless the consent file changes. "Pre-check" is `npm run check:neudesk` (`neudesk precheck` from `@neudesk-app/cli`, with `--keys dist-review`).
+known vulnerabilities, the review build's, and the consent scan unless the consent file changes. When one stops a publish, the job `tell-neudesk` says so to Neudesk at once. "Pre-check" is `npm run check:neudesk` (`neudesk precheck` from `@neudesk-app/cli`, with `--keys dist-review`).
 
 | Entry | Met by | Proved by |
 |---|---|---|
@@ -87,7 +87,7 @@ known vulnerabilities, the review build's, and the consent scan unless the conse
 | `downloads` (`documents`: `site/public/files`, PDF, collection `documents`, field `file`) | `public/files/sample-document-280c59a0.pdf`; `public/_headers` (`/files/*` as attachments, nosniff) | Pre-check (Downloads); `downloads()` (`@neudesk-app/redirects`) at build; `npm test` (`headers.test.mjs`) |
 | `locks`: `legal` delegated, the legal documents' `slug`, `key` and one `status` absolute; `documents` delegated; `releases` with `where` (`type` is `release`); every post's `type` | `neudesk.json` | Pre-check (Locks: 7, two delegated, one `where`) |
 | `build.workflow` | `.github/workflows/neudesk-review.yml`: `[main, "neudesk/**", "!neudesk/nue/**", "!neudesk/update-*"]`, `id-token: write`, review build, production build, the consent scan, pictures, speeds on `main`, hand-over | Pre-check (workflow); `npm run check:handover` (dry run within the limits) |
-| `siteFiles`: `robots`, `llms`, `favicon`, `appleTouchIcon` | `public/robots.txt`, `public/llms.txt`, `public/favicon.svg`, `public/apple-touch-icon.png`; linked in `Base.astro` | Pre-check (site files) |
+| `siteFiles`: `robots`, `llms`, `favicon`, `appleTouchIcon`, `domain` | `public/robots.txt`, `public/llms.txt`, `public/favicon.svg`, `public/apple-touch-icon.png`, linked in `Base.astro`; `.neudesk/domain.json`, which only Neudesk writes and `deploy.yml` reads after the deploy (`neudesk domain`) | Pre-check (site files) |
 | Page search settings: `seo_noindex`, `seo_canonical` in each page file; detail pages' `slug` | `schema.ts`, `content.ts` (`metaOf`, `itemMeta`), `Base.astro` (robots meta, canonical), `pages/sitemap.xml.ts` (noindex pages left out; both regions); the manifest's `slug`, `canonical`, `noindex` slots | Pre-check with `--keys` (44 slots in both regions, each naming a field of its kind); `neudesk seo` (canonical is a page, noindex not in the sitemap) |
 | Review build keys (`data-nd-key`, `data-nd-kind`, `data-nd-link`) and the manifest | Every component marks what it shows with `nd` and `ndLink` (`@neudesk-app/astro/runtime`); `@neudesk-app/astro`'s integration (`astro.config.mjs`) keys any value a component leaves unmarked, then writes the manifest from each page's entry (pages in the route table's order, `ref`, `region`; meta units, values with no element of their own, words in code, and `consent: { format, version }`) | Pre-check with `--keys` (every key and link resolves); `npm run check:builds` (production byte for byte the review build without its keys); `neudesk seo` (no `data-nd-` in production) |
 | Page pictures and page speeds | `neudesk pictures`, `neudesk speed` (`@neudesk-app/cli`) in `neudesk-review.yml` (optional steps); each region's pictures under its code (`/__neudesk/pictures/uk/...`) | Run locally on the review build |

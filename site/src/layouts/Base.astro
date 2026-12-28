@@ -4,7 +4,7 @@
 // only) the page's entry for Neudesk's manifest, with its region. Structured data says only what the page shows.
 import "../styles/global.css";
 import { getImage } from "astro:assets";
-import { REVIEW, nd, ndHidden } from "@neudesk-app/astro/runtime";
+import { REVIEW, ldText, nd, ndHidden } from "@neudesk-app/astro/runtime";
 import { shareCard, shareSite } from "@neudesk-app/share-images/astro";
 import { image } from "../lib/images";
 import { consentHeadScript, consentRuntimeJson } from "@neudesk-app/astro/consent";
@@ -54,7 +54,7 @@ const cropped = sharedFile ? await getImage({ src: image(sharedFile), width: 120
 const share = card ? { src: card.src, width: card.width, height: card.height } : cropped ? { src: cropped.src, width: 1200, height: 630 } : null;
 const shareUrl = share ? new URL(share.src, Astro.site).href : null;
 const shareAlt = v.shareImageAlt || card?.alt || site.data.name;
-const entry = REVIEW ? JSON.stringify({
+const entry = REVIEW ? ldText({
   order: orderOf(path), region: region.code, ref, inCode,
   units: [
     ...Object.entries(meta.keys).map(([slot, key]) => ({ key, kind: "meta", slot })),
@@ -92,7 +92,7 @@ const entry = REVIEW ? JSON.stringify({
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script type="application/ld+json" set:html={ldText(jsonLd)} />}
     <script is:inline data-own>document.documentElement.classList.add("js")</script>
     <script type="application/json" data-nd-consent set:html={consentRuntimeJson(consentRaw)}></script>
     {entry && <script type="application/json" data-nd-page set:html={entry} />}
