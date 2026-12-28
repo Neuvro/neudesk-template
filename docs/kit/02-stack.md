@@ -3,9 +3,11 @@
 What the site is built with, why, the exact versions, where every file is, and how they fit. The starter (`docs/kit/00-setup.md` step 4) already holds all of it, proven by its own checks: both builds, every check, Neudesk's pre-check and hand-over dry run, the headers under the real Worker, the page checks with axe, and recorded timelines of the load-ins and of the marquee, tabs, carousel and accordion, with no console error.
 
 ## 1. The pieces
+The versions here are those of the day this was written; `site/package.json` has the ones in use.
+
 | Piece | Version (pinned) | What it does |
 |---|---|---|
-| **Astro** | 7.4.13 | Builds every page to plain HTML at build time (`output: "static"`). No server, no client router. |
+| **Astro** | in `site/package.json` | Builds every page to plain HTML at build time (`output: "static"`). No server, no client router. |
 | **Tailwind CSS** | 4.3.5 (with `@tailwindcss/vite` 4.3.5) | Styling through utility classes, with a **closed theme**: only the design's tokens exist (`04-foundations.md`). |
 | **GSAP** | 3.15.1 | Motion: ScrollTrigger, CustomEase, SplitText, Flip and the other plugins ship in the one npm package, free under GSAP's standard licence. Bundled with the site, never from a CDN. |
 | **Lenis** | 1.3.27 (optional) | Smooth scrolling, if the design asks for it (`07-motion.md` section 6). Off under reduced motion. |
@@ -15,9 +17,7 @@ What the site is built with, why, the exact versions, where every file is, and h
 | **GitHub** and **GitHub Actions** | | The code, pull requests, CI, the deploy, Neudesk's connection. Actions pinned by commit. |
 | **Playwright** | 1.65.1 | Browser checks, motion timelines, Neudesk's page pictures. |
 | **Lighthouse** and **chrome-launcher** | 13.6.0, 1.2.3 | Lab page speeds for Neudesk (`03-neudesk.md` section 8). |
-| **Node** | 22.23.5 exactly in `.nvmrc` (`engines`: 22.23.4 or later) | Builds and scripts. Astro 7.4.13 refuses Node before 22.23.4. `.nvmrc` names an exact version, never a bare `22`: GitHub's runner resolves a bare major to the Node it has cached, which can be older (a test site's CI got 22.22.3 and stopped at `astro check`). |
-
-`npm audit` reported nothing on these versions (Nov 21 2026). Astro 7.4.13 is past the two moderate advisories `npm audit` reports for 7.4.12.
+| **Node** | 22.23.5 exactly in `.nvmrc` (`engines`: 22.23.4 or later) | Builds and scripts. Astro refuses Node before 22.23.4. `.nvmrc` names an exact version, never a bare `22`: GitHub's runner resolves a bare major to the Node it has cached, which can be older (a test site's CI got 22.22.3 and stopped at `astro check`). |
 
 ## 2. Versions
 - **Exact versions only** (`--save-exact`), and `package-lock.json` committed. `npm ci` in CI.
@@ -135,7 +135,7 @@ const { data: h, key: k } = home;
 
 **Adding a collection** (projects, writing, talks): one file `src/content/<name>.json` holding `{ "items": [...] }`, each item with a whole-number `id` and a `status`; its schema accepts a `"draft"` item with empty fields; its loader shows only `"published"` items; its entry in `neudesk.json` (`03-neudesk.md` section 4); its detail route with `getStaticPaths`.
 
-**Scripts** in `.astro` files are bundled by Astro into `/_astro/*.js` (no inline code). The one inline script, in `Base.astro`, is marked `data-own`, and its hash goes into the CSP at build. Any other inline script stops the build.
+**Scripts** in `.astro` files are bundled by Astro into `/_astro/*.js` (no inline code). The one inline script, in `Base.astro`, is marked `data-own`, and its hash goes into the CSP at build. Any other inline script stops the build, so `astro.config.mjs` sets `vite.build.assetsInlineLimit` to `0`: Astro would otherwise write a small component's script into the page itself.
 
 **Page transitions:** the browser's own cross-document view transitions (`@view-transition { navigation: auto; }` in `global.css`, off under reduced motion). No client router: each page loads fresh, so scripts start clean on every page (`07-motion.md` section 7).
 
@@ -146,6 +146,14 @@ const { data: h, key: k } = home;
 - **The theme is closed and static.** `tokens.css` resets every namespace (`--color-*: initial`, `--spacing-*: initial` and the rest) and defines only the design's values, as `@theme static`, so every token is a CSS variable whether or not a class uses it (`04-foundations.md` section 1). `bg-red-500`, `p-25` or `rounded-3xl` make no CSS at all. The class names are the token names: `bg-surface`, `text-fg-muted`, `px-32`, `gap-24`, `rounded-pill`, `text-display`, `shadow-raised`.
 - **Spacing classes are pixels on the design's scale:** `px-32` is 32px (`--spacing-32`). `npm run tokens:check` fails on a step not on the scale and on any arbitrary value (`w-[13px]`, `bg-[#fff]`).
 - Responsive variants use the token breakpoints: `sm:`, `md:`, `lg:`, `xl:` (`06-layout-responsive.md`).
+- **In a component's `<style>`,** a width is `@variant`, written inside the rule, with `@reference` on top (`tokens:check` refuses a width in pixels):
+  ```css
+  @reference "../../styles/global.css";
+  .card { padding: var(--spacing-16);
+    @variant md { padding: var(--spacing-32); }   /* right: stays this component's own */
+  }
+  @variant md { .card { padding: var(--spacing-32); } }   /* wrong: loses the component's scope, so it is too weak here and reaches other components */
+  ```
 - Repeated class sets become a component, not `@apply` (`05-components.md`).
 - In CSS files outside `tokens.css`, use `var(--token)` only.
 

@@ -43,12 +43,13 @@ Mark each block; `src/scripts/motion/reveal.ts` does the rest:
 <ul data-reveal-list>{items.map(i => <li>...</li>)}</ul>   <!-- each child reveals on its own -->
 ```
 - A block reveals when its top passes 92% of the window: fades over `reveal`, rises `distance.rise` over `rise`, in reading order with the capped stagger.
+- **Hide with `opacity`, never `autoAlpha` or `visibility`:** the Tab key passes over anything `visibility: hidden`, so every link and button still under the window would be out of a keyboard's reach. A block that takes the focus before it has come in shows at once. `npm run check:pages` presses Tab through every page and fails on one it can't reach.
 - `global.css` hides marked blocks only while scripts run with motion on (`.js:not(.motion-ready)`), so a page without its script, or with reduced motion, shows everything.
 - A card or panel reveals as one; a list or grid reveals item by item (`data-reveal-list`), never as one block.
 - An element with its own transitions keeps them; never put `data-reveal` on an element a loop animates.
 
 ## 5. Headlines (in the starter)
-`data-split` on a heading: `src/scripts/motion/title.ts` splits it into lines with SplitText (masks, `aria: "auto"` so screen readers read the words once), and each line rises from its mask; once risen, the masks stop clipping, so a tight display line-height never cuts a descender (g, p, y) off the line above. It re-splits when fonts load or the width changes (`autoSplit`).
+`data-split` on a heading: `src/scripts/motion/title.ts` splits it into lines with SplitText as it comes into view (masks, `aria: "auto"` so screen readers read the words once), and each line rises from its mask; once risen, the masks stop clipping, so a tight display line-height never cuts a descender (g, p, y) off the line above. It re-splits when fonts load or the width changes (`autoSplit`).
 ```astro
 <h1 class="text-display" data-split {...nd(k.hero_title)}>{h.hero_title}</h1>
 ```
@@ -118,12 +119,12 @@ export function filterTo(list: HTMLElement, keep: (item: HTMLElement) => boolean
   for (const item of items) item.hidden = !keep(item);
   Flip.from(state, {
     duration: dur.slow, ease: ease.out, absolute: true, nested: true,
-    onLeave: gone => gsap.to(gone, { autoAlpha: 0, duration: dur.fast }),
-    onEnter: come => gsap.fromTo(come, { autoAlpha: 0, y: distance.rise }, { autoAlpha: 1, y: 0, duration: dur.base, stagger: stagger.each }),
+    onLeave: gone => gsap.to(gone, { opacity: 0, duration: dur.fast }),
+    onEnter: come => gsap.fromTo(come, { opacity: 0, y: distance.rise }, { opacity: 1, y: 0, duration: dur.base, stagger: stagger.each }),
   });
 }
 ```
-The list's height eases between the two states, the count updates, and a live region says how many matched.
+The list's height eases between the two states, the count updates, and a live region says how many matched. Neudesk's `collection` part (`@neudesk-app/astro/parts`) does the filtering, the count and the live region for you, moved by the same motion; it leaves the page's address and the list without a script to the site.
 
 **Tabs** (the starter's `parts/tabs.ts`): the highlight slides to the chosen tab (transform only), the panels crossfade over each other, the panel's container eases to the new height, all from wherever they are. Arrow keys, Home and End move between tabs (roles `tablist`, `tab`, `tabpanel`).
 
@@ -145,6 +146,8 @@ The list's height eases between the two states, the count updates, and a live re
 - The starter's marquee (`parts/marquee.ts`) does all of this: the set and a copy (`aria-hidden`, no keys) on one row, a cycle as long as the set's width at `speed.loop`, held under the pointer, a Pause button whose words crossfade, and under reduced motion (or without its script) the logos wrapped at rest.
 
 ## 9. Proving motion
+Judge motion on the finished build (`npm run build && npm run serve`), not under `astro dev`: there the styles arrive after the scripts have measured the page, so blocks far down can stay hidden after a jump.
+
 A screenshot never proves motion. Record it:
 1. Serve the build with its real headers: `npm run build && npm run serve`.
 2. `node scripts/record-motion.mjs http://localhost:8787/ "<selector>"` samples each matching element's opacity and transform every frame from navigation start, prints when each shows and where it is at fixed times, and fails on any console error.
