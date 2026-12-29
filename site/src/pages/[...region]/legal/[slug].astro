@@ -3,14 +3,15 @@ import Base from "../../../layouts/Base.astro";
 import PageHeader from "../../../components/ui/PageHeader.astro";
 import Prose from "../../../components/ui/Prose.astro";
 import CookiePolicy from "../../../components/site/CookiePolicy.astro";
-import { pagesIn, legalDocuments, consentFor, itemMeta, localPath, PAGES, REGIONS, regionParam, type Region } from "../../../lib/content";
+import { pagesIn, legalDocuments, consentFor, itemMeta, linkTo, localPath, REGIONS, regionParam, type Region } from "../../../lib/content";
 import { documentLd } from "@neudesk-app/astro/runtime";
-import { nd, ndState } from "@neudesk-app/astro/runtime";
+import { nd, ndHidden, ndState } from "@neudesk-app/astro/runtime";
 export function getStaticPaths() {
   return REGIONS.flatMap(region => legalDocuments.map(d => ({ params: { region: regionParam(region), slug: d.data.slug }, props: { d, region } })));
 }
 const { d, region } = Astro.props as { d: (typeof legalDocuments)[number]; region: Region };
 const { legal } = pagesIn(region);
+const back = linkTo("legal", region);
 // The consent file's cookie policy page (Neudesk's site guide 16.10): its tables after the document's own words, or with
 // `policy.write` "neudesk", Neudesk's whole page in place of them.
 const policy = consentFor(region).policy;
@@ -24,7 +25,7 @@ const cookiePolicy = d.path === policy.page ? policy.write : null;
         <span {...nd(legal.key.updated_label)}>{legal.data.updated_label}</span>
         <time datetime={d.data.updated} {...nd(d.key("updated"))}>{d.data.updated}</time>
       </p>
-      <a class="link text-label" href={localPath(PAGES.legal, region)} data-reveal {...nd(legal.key.back_label, "link")}>{legal.data.back_label}</a>
+      {back && <a class="link text-label" href={back.href} data-reveal {...ndHidden(back)} {...nd(legal.key.back_label, "link")}>{legal.data.back_label}</a>}
     </PageHeader>
     {cookiePolicy !== "neudesk" && <Prose id="text" html={d.data.body} ndKey={d.key("body")} />}
     {cookiePolicy && <CookiePolicy language={region.language} />}

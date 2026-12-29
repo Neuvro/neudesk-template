@@ -46,6 +46,8 @@ before(() => {
   });
   edit("globals/navigation.json", d => { d.items[0].link = { type: "external", to: "mailto:o'name@example.com" }; });
   edit("globals/footer.json", d => { d.columns[0].links[0].link = { type: "external", url: "tel:5550100" }; });
+  // Three pages taken off the site.
+  for (const p of ["work", "journal", "legal"]) edit(`pages/${p}.json`, d => { d.hidden = true; });
   run("node_modules/astro/bin/astro.mjs", "build");
   run("scripts/build-review.mjs");
 });
@@ -69,4 +71,23 @@ test("a link goes wherever Neudesk's link editor can send it, the same in every 
     assert.match(home, /href="mailto:o(?:'|&#39;|&#x27;)name@example\.com"/);
     assert.ok(landing.includes('href="/llms.txt"'), r);
   }
+});
+
+test("a page off the site has no link left that the code made", () => {
+  // Links held in content (a text, a button) are Neudesk's to change with the page.
+  for (const r of ["", "/uk"]) for (const [f, lists] of [["", ["work", "journal", "legal"]], ["work/sample-project-one", ["work"]], ["journal/sample-article", ["journal"]], ["legal/privacy", ["legal"]]])
+    for (const p of lists) assert.ok(!page(join(r, f)).includes(`href="${r}/${p}/"`), `${r}/${f}: ${p}`);
+  // The review build keeps each, marked, for the person who took the page off.
+  assert.match(page("work/sample-project-one", "dist-review"), /<a [^>]*href="\/work\/"[^>]*data-nd-hidden/);
+});
+
+test("a video that neither plays by itself nor has the browser's controls has a Play button", () => {
+  edit("pages/landing.json", d => {
+    d.sections[0].hidden = false;
+    Object.assign(d.hero_image, { autoplay: false, controls: false });
+  });
+  run("node_modules/astro/bin/astro.mjs", "build");
+  const words = JSON.parse(readFileSync(at("src/content/globals/site.json"), "utf8")).ui;
+  const button = page("landing").match(/<button[^>]*data-film-toggle[\s\S]*?<\/button>/)?.[0];
+  assert.ok(button?.includes(`>${words.film_play}<`), button ?? "no button");
 });
