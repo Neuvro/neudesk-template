@@ -7,21 +7,23 @@
 // changed where they are. The button's label is keyed by the review build itself (@neudesk-app/astro), as its words are the value as it is.
 import { Image } from "astro:assets";
 import Button from "../ui/Button.astro";
-import { image } from "../../lib/images";
+import { WIDTHS, image, sizesOf } from "../../lib/images";
 import { nd, ndState } from "@neudesk-app/astro/runtime";
 import { uiView, type logosView } from "../../lib/content";
 import { component } from "../../lib/component";
-interface Props { view: ReturnType<typeof logosView>; variant: "marquee" | "grid" }
-const { view: v, variant } = Astro.props;
+interface Props { view: ReturnType<typeof logosView>; variant: "marquee" | "grid"; heading?: "h1" | "h2" | undefined }
+const { view: v, variant, heading: Heading = "h2" } = Astro.props;
 const ui = uiView();
+// How wide a logo is drawn: its share of the grid's columns, and at most that in the marquee's tiles.
+const sizes = sizesOf({ base: 1 / 2, sm: 1 / 3, md: 1 / 6 });
 const tile = "flex items-center justify-center rounded-md bg-surface px-24 py-16";
 ---
 <section class="wrap section flex flex-col gap-48" aria-labelledby="logos-title" data-section="logos" data-variant={variant} {...component("logos")}>
-  <h2 id="logos-title" class="max-w-prose text-label text-fg-muted" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+  <Heading id="logos-title" class="max-w-prose text-label text-fg-muted" data-reveal {...nd(v.title.key)}>{v.title.value}</Heading>
   {variant === "grid" && (
     <ul class="grid grid-cols-2 gap-16 sm:grid-cols-3 md:grid-cols-6" data-reveal-list>
       {v.items.map(l => (
-        <li class={tile}><Image class="w-full" src={image(l.file)} alt={l.alt} width={480} {...nd(l.key, "image")} /></li>
+        <li class={tile}><Image class="w-full" src={image(l.file)} alt={l.alt} width={480} widths={WIDTHS} sizes={sizes} {...nd(l.key, "image")} /></li>
       ))}
     </ul>
   )}
@@ -30,10 +32,10 @@ const tile = "flex items-center justify-center rounded-md bg-surface px-24 py-16
       <div class="marquee-window w-full" data-marquee-window>
         <ul class="marquee-track flex flex-wrap gap-16" data-marquee-track data-reveal-list>
           {v.items.map(l => (
-            <li class:list={[tile, "marquee-item"]} data-marquee-item><Image class="w-full" src={image(l.file)} alt={l.alt} width={480} {...nd(l.key, "image")} /></li>
+            <li class:list={[tile, "marquee-item"]} data-marquee-item><Image class="w-full" src={image(l.file)} alt={l.alt} width={480} widths={WIDTHS} sizes={sizes} {...nd(l.key, "image")} /></li>
           ))}
           {v.items.map((l, i) => (
-            <li class:list={[tile, "marquee-item"]} data-marquee-item data-marquee-copy={i === 0 ? "" : undefined} aria-hidden="true"><Image class="w-full" src={image(l.file)} alt="" width={480} /></li>
+            <li class:list={[tile, "marquee-item"]} data-marquee-item data-marquee-copy={i === 0 ? "" : undefined} aria-hidden="true"><Image class="w-full" src={image(l.file)} alt="" width={480} widths={WIDTHS} sizes={sizes} /></li>
           ))}
         </ul>
       </div>

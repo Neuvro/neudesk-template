@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { defineMotion, knob } from "@neudesk-app/motion";
+import { enters } from "./enter";
 import { ease } from "./tokens";
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -35,7 +36,7 @@ export const titles = defineMotion("titles", {
         if (risen) { open(); return; } // split again (a new width, a font that arrived): it has risen already
         tween = gsap.from(self.lines, {
           yPercent: 105, duration: k.duration / 1000, ease: easeOf(k.ease), stagger: (k.beat / 1000) * 1.5,
-          scrollTrigger: { trigger: el, start: "top 92%", once: true }, onComplete: open,
+          scrollTrigger: { trigger: el, start: enters, once: true }, onComplete: open,
         });
         return tween;
       },

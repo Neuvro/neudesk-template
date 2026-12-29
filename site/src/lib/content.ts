@@ -130,6 +130,9 @@ const pageHref = (ref: string): string => {
   if (!h) throw new Error(`No page with ref ${ref}`);
   return h;
 };
+/** A link the code makes to one of the site's pages: null while the page is off the site (guide 6.9), so nothing leads to a
+ *  page that isn't there. The review build keeps it, `hidden`, for `ndHidden` to mark. */
+export const linkTo = (ref: PageRef, r: Region) => (pageOff(ref) ? null : { href: localPath(PAGES[ref], r), hidden: pageSaysOff(ref) });
 
 /** Navigation and buttons: `{ type, to }`, in the region's addresses. */
 export const hrefOf = (l: S.Link, r: Region): string => {
@@ -319,7 +322,7 @@ export const workView = (r: Region) => {
   const home = homeIn(r);
   return {
     title: field(home, "work_title", home.data.work_title),
-    link: { label: field(home, "work_link_label", home.data.work_link_label), href: localPath(PAGES.work, r) },
+    link: { label: field(home, "work_link_label", home.data.work_link_label), to: linkTo("work", r) },
     projects: projects.map(p => ({ ...p, href: localPath(p.path, r) })),
   };
 };
@@ -327,7 +330,7 @@ export const journalView = (r: Region) => {
   const home = homeIn(r), journal = journalIn(r);
   return {
     title: field(home, "journal_title", home.data.journal_title),
-    link: { label: field(home, "journal_link_label", home.data.journal_link_label), href: localPath(PAGES.journal, r) },
+    link: { label: field(home, "journal_link_label", home.data.journal_link_label), to: linkTo("journal", r) },
     // The posts the page's query asks for (neudesk.json `queries`): its order, how many, a type, a post first.
     queryKey: keyAt(home, "journal_query"),
     posts: queryOf(posts, home.data.journal_query, { id: p => String(p.data.id), date: p => p.data.date, title: p => unmarked(p.data.title), field: (p, name) => (name === "type" ? p.data.type : undefined) })

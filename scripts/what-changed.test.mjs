@@ -58,3 +58,26 @@ test("ci.yml: the known vulnerabilities stop a code change and only report on a 
   assert.match(ci, /\n {2}tell-neudesk:/);
   assert.doesNotMatch(ci.replace(/\n {2}tell-neudesk:[\s\S]*?(?=\n {2}\w[\w-]*:|$)/, ""), /startsWith\(github\.head_ref/);
 });
+
+/** The steps of a workflow that may fail without stopping it, each with what lets it. */
+const mayFail = ci => Object.fromEntries(ci.split(/\n(?= {6}- )/).filter(s => /^\s*continue-on-error:/m.test(s))
+  .map(s => [s.match(/- name: (.*)/)?.[1].replace(/^"|"$/g, "") ?? s.trim().split("\n")[0], s.match(/continue-on-error: (.*)/)[1]]));
+const PUBLISH = "${{ steps.change.outputs.publish == 'true' }}";
+const NO_CONSENT = "${{ steps.change.outputs.publish == 'true' && steps.change.outputs.consent == 'false' }}";
+const MAY_FAIL = {
+  "Review build (Neudesk's keys and manifest, framed only by Neudesk)": PUBLISH,
+  "Production carries nothing of Neudesk, and differs from the review build only by its keys": PUBLISH,
+  "Neudesk's contract (pre-check), and every key pointing at a value": PUBLISH,
+  "Browser for the consent scan: ready": NO_CONSENT,
+  "The consent scan: Neudesk's rules on the consent file, with what each page loads and stores": NO_CONSENT,
+  "The review build is within the hand-over's limits": PUBLISH,
+  "Check: known vulnerabilities in shipped dependencies (high and critical)": PUBLISH,
+};
+
+test("ci.yml: these checks only report, and only on a publish; every other one always stops the change", () => {
+  const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  assert.deepEqual(mayFail(ci), MAY_FAIL);
+  // One more check let off, or one let off on every change, is caught.
+  assert.notDeepEqual(mayFail(ci.replace("      - name: Types (the Worker)", "$&\n        continue-on-error: true")), MAY_FAIL);
+  assert.notDeepEqual(mayFail(ci.replace(PUBLISH, "true")), MAY_FAIL);
+});

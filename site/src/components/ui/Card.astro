@@ -2,7 +2,7 @@
 // A card that links to a detail page: its picture, an optional line above the title (a kind, a date), the title and a
 // summary. Each value keeps its Neudesk key; the whole card is the link, its title the link's words.
 import { Image } from "astro:assets";
-import { image } from "../../lib/images";
+import { WIDTHS, image } from "../../lib/images";
 import { nd } from "@neudesk-app/astro/runtime";
 import { component } from "../../lib/component";
 interface Props {
@@ -10,13 +10,15 @@ interface Props {
   title: { value: string; key: string };
   summary: { value: string; key: string };
   cover: { file: string; alt: string; key: string };
+  /** How wide its picture is drawn in the caller's grid: `sizesOf` (lib/images.ts). */
+  sizes: string;
   eyebrow?: { value: string; key: string }[];
 }
-const { href, title, summary, cover, eyebrow = [] } = Astro.props;
+const { href, title, summary, cover, sizes, eyebrow = [] } = Astro.props;
 ---
 <a class="card group flex flex-col gap-16" href={href} {...component("card")}>
   <span class="card-picture block overflow-hidden rounded-lg bg-surface">
-    <Image class="aspect-video w-full object-cover" src={image(cover.file)} alt={cover.alt} width={800} {...nd(cover.key, "image")} />
+    <Image class="aspect-video w-full object-cover" src={image(cover.file)} alt={cover.alt} width={800} widths={WIDTHS} sizes={sizes} {...nd(cover.key, "image")} />
   </span>
   {eyebrow.length > 0 && (
     <span class="flex gap-12 text-label text-fg-muted">{eyebrow.map(e => <span {...nd(e.key)}>{e.value}</span>)}</span>

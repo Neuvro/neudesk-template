@@ -7,7 +7,9 @@
 // motion-enter (fade, rise, scale, replayed), motion-hover (lift, glow, by pointer and by keyboard), motion-reveal
 // (scrolled into view from below).
 // Prints each step with its time and, per part, its values at each step and 100, 300 and 600 ms after it; writes the
-// rows and the steps as JSON to --out. Fails on any console error. Serve the build first (npx wrangler dev).
+// rows and the steps as JSON to --out. Fails on any console error, a step that couldn't be done, a sampled part that
+// isn't on the page and, with --reduce, a part that moves over several frames instead of changing at once. Serve the
+// build first (npx wrangler dev).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -17,7 +19,9 @@ const flag = (name, d) => (args.find(a => a.startsWith(`--${name}=`)) ?? `=${d}`
 const [base, part] = args.filter(a => !a.startsWith("--"));
 const reduce = args.includes("--reduce");
 
-// Each preset: the page, the part's root (scrolled to the middle of the window), the elements sampled, and the steps.
+// Each preset: the page, the part's root (scrolled to the middle of the window), the elements sampled, and the steps:
+// what happens, how, how long to record after it, and STILL on a step whose control isn't shown under reduced motion.
+const STILL = "no control under reduced motion";
 const PRESETS = {
   marquee: {
     path: "/", root: "[data-marquee]",
@@ -26,8 +30,8 @@ const PRESETS = {
       ["running, on screen", null, 1500],
       ["pointer over it: eases to a stop", p => p.hover("[data-marquee-window]"), 1200],
       ["pointer away: eases back", p => p.mouse.move(5, 5), 1200],
-      ["Pause pressed: stops, the words crossfade", p => p.click("[data-marquee-toggle]"), 1200],
-      ["Play pressed: runs again", p => p.click("[data-marquee-toggle]"), 1200],
+      ["Pause pressed: stops, the words crossfade", p => p.click("[data-marquee-toggle]"), 1200, STILL],
+      ["Play pressed: runs again", p => p.click("[data-marquee-toggle]"), 1200, STILL],
     ],
   },
   tabs: {
@@ -61,6 +65,15 @@ const PRESETS = {
       ["Preferences switched on", p => p.click("[data-category=preferences]"), 600],
       ["Save: the banner drops away", p => p.click('[data-consent-action="save"]'), 700],
       ["Cookie settings in the footer: it rises in again, as chosen", p => p.click("[data-consent-open]"), 900],
+    ],
+    // A site with nothing to ask about shows no banner by itself: the footer's link opens it, its settings unfolded.
+    shown: ".consent-panel",
+    unasked: [
+      ["first visit: nothing to ask, no banner", null, 900],
+      ["Cookie settings in the footer: the banner rises in", p => p.click("[data-consent-open]"), 900],
+      ["Preferences switched on", p => p.click("[data-category=preferences]"), 600],
+      ["Save: the banner drops away", p => p.click('[data-consent-action="save"]'), 700],
+      ["Cookie settings again: it rises in, as chosen", p => p.click("[data-consent-open]"), 900],
     ],
   },
   accordion: {
@@ -138,10 +151,10 @@ const PRESETS = {
     sample: [["fade", "[data-motion=fade]"], ["rise", "[data-motion=rise]"], ["scale", "[data-motion=scale]"]],
     steps: [
       ["at rest (the load's run long over)", null, 300],
-      ["Replay fade", p => p.click("li:has([data-motion=fade]) [data-motion-replay]"), 1200],
-      ["Replay rise", p => p.click("li:has([data-motion=rise]) [data-motion-replay]"), 400],
-      ["Replay rise again mid-way (interrupted: from the start)", p => p.click("li:has([data-motion=rise]) [data-motion-replay]"), 1400],
-      ["Replay scale", p => p.click("li:has([data-motion=scale]) [data-motion-replay]"), 900],
+      ["Replay fade", p => p.click("li:has([data-motion=fade]) [data-motion-replay]"), 1200, STILL],
+      ["Replay rise", p => p.click("li:has([data-motion=rise]) [data-motion-replay]"), 400, STILL],
+      ["Replay rise again mid-way (interrupted: from the start)", p => p.click("li:has([data-motion=rise]) [data-motion-replay]"), 1400, STILL],
+      ["Replay scale", p => p.click("li:has([data-motion=scale]) [data-motion-replay]"), 900, STILL],
     ],
   },
   "motion-hover": {
@@ -214,10 +227,16 @@ await page.evaluate(sample => {
   requestAnimationFrame(tick);
 }, preset.sample);
 page.setDefaultTimeout(2000);
-for (const [name, act, wait] of preset.steps) {
+const faults = [];
+let steps = preset.steps;
+if (preset.unasked) { await page.waitForTimeout(600); if (!await page.locator(preset.shown).isVisible()) steps = preset.unasked; }
+for (const [name, act, wait, still] of steps) {
   let done = name;
-  // A control that isn't there (the marquee's button under reduced motion) is reported, not failed.
-  if (act) try { await act(page); } catch { done = `${name}: not possible here (its control isn't shown)`; }
+  if (act) try { await act(page); } catch (e) {
+    done = `${name}: not done, its control isn't shown`;
+    if (reduce && still) done += " (right under reduced motion)";
+    else faults.push(`the step couldn't be done: ${name} (${String(e.message).split("\n")[0]})`);
+  }
   await page.evaluate(n => window.__mark(n), done);   // marked once the step has happened
   await page.waitForTimeout(wait);
 }
@@ -230,7 +249,7 @@ const out = flag("out", "");
 const tag = `${part}-${flag("width", 1440)}${reduce ? "-reduced" : ""}`;
 if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, `${tag}.json`), JSON.stringify({ part, reduce, marks, rows })); }
 // x and y travel, the horizontal scale (or a turn's cosine), from the transform; the CSS translate property apart.
-const short = r => `o=${r.opacity.toFixed(2)} ${r.transform === "none" ? "none" : r.transform.replace(/matrix\(([^)]*)\)/, (_, m) => { const v = m.split(",").map(Number); return `x=${v[4].toFixed(1)} y=${v[5].toFixed(1)} sx=${v[0].toFixed(3)}`; })}${r.translate && r.translate !== "none" ? ` translate=${r.translate}` : ""}${r.scale && r.scale !== "none" ? ` scale=${(+r.scale).toFixed(3)}` : ""}${r.shadow && r.shadow !== "none" ? " shadow" : ""} h=${r.height}${r.hidden ? " hidden" : ""}`;
+const short = r => `o=${r.opacity.toFixed(2)} ${r.transform === "none" ? "none" : r.transform.replace(/matrix\(([^)]*)\)/, (_, m) => { const v = m.split(",").map(parseFloat); return `x=${v[4].toFixed(1)} y=${v[5].toFixed(1)} sx=${v[0].toFixed(3)}`; })}${r.translate && r.translate !== "none" ? ` translate=${r.translate}` : ""}${r.scale && r.scale !== "none" ? ` scale=${(+r.scale).toFixed(3)}` : ""}${r.shadow && r.shadow !== "none" ? " shadow" : ""} h=${r.height}${r.hidden ? " hidden" : ""}`;
 const lines = [`${tag}: ${rows.length} samples over ${rows.at(-1)?.t ?? 0} ms`];
 for (const m of marks) {
   lines.push(`@${m.t}ms ${m.name}`);
@@ -241,13 +260,24 @@ for (const m of marks) {
 }
 // Frame-to-frame jumps: the largest change of x, and of y, between two frames, per part, from the transform and the
 // CSS translate property together (a swap would show as one big jump).
-const at = (r, i) => (r.transform.startsWith("matrix(") ? +r.transform.slice(7).split(",")[4 + i] : 0) + (parseFloat((r.translate ?? "").split(" ")[i] ?? "") || 0);
+const at = (r, i) => (r.transform.startsWith("matrix(") ? parseFloat(r.transform.slice(7).split(",")[4 + i]) : 0) + (parseFloat((r.translate ?? "").split(" ")[i] ?? "") || 0);
 for (const [name] of preset.sample) {
   const mine = rows.filter(r => r.name === name);
   const jump = i => mine.slice(1).reduce((m, r, j) => Math.max(m, Math.abs(at(r, i) - at(mine[j], i))), 0);
+  if (!mine.length) { faults.push(`${name} isn't on the page`); continue; }
   lines.push(`largest frame-to-frame move of ${name}: x ${jump(0).toFixed(1)} px, y ${jump(1).toFixed(1)} px`);
+  // At rest under reduced motion: a change is one frame's, or two, never a run of them.
+  if (reduce) {
+    let run = 0, longest = 0;
+    for (const [j, now] of mine.slice(1).entries()) {
+      run = ["opacity", "transform", "translate", "scale"].some(k => now[k] !== mine[j][k]) ? run + 1 : 0;
+      longest = Math.max(longest, run);
+    }
+    if (longest > 2) faults.push(`${name} moves under reduced motion (${longest} frames in a row)`);
+  }
 }
 lines.push(`console errors: ${errors.length ? "\n" + errors.join("\n") : "none"}`);
+if (faults.length) lines.push(`faults:\n${faults.join("\n")}`);
 console.log(lines.join("\n"));
 if (out) writeFileSync(join(out, `${tag}.txt`), lines.join("\n") + "\n");
-if (errors.length) process.exit(1);
+if (errors.length || faults.length) process.exit(1);

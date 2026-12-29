@@ -13,7 +13,7 @@ interface Props { consent: ReturnType<typeof consentFor> }
 const { consent: c } = Astro.props;
 const w = c.words;
 ---
-<div class="consent" role="region" aria-labelledby="consent-title" hidden data-consent {...ndOverlay()}>
+<div class="consent" role="region" aria-labelledby="consent-title" hidden data-consent data-lenis-prevent {...ndOverlay()}>
   <div class="consent-panel flex max-w-prose flex-col gap-24 rounded-lg bg-surface p-24 shadow-raised sm:p-32" data-consent-panel>
     <div class="flex flex-col gap-12">
       <h2 id="consent-title" class="text-lead">{w.title}</h2>
@@ -47,7 +47,9 @@ const w = c.words;
   .consent {
     position: fixed; z-index: 50; inset-inline: var(--gutter); inset-block-end: var(--gutter);
     max-block-size: calc(100% - var(--gutter) * 2); overflow-y: auto; overscroll-behavior: contain;
+    pointer-events: none; /* only its panel takes the pointer: the page beside it can be pressed */
   }
+  .consent > * { pointer-events: auto; }
   /* What the runtime shows by taking away `hidden` fades in: Save once Choose opens the settings, the reloading note. */
   .consent :global([data-consent-action="save"]), .consent-reloading {
     transition: opacity var(--dur-fast) var(--ease-out);

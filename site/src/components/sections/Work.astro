@@ -1,22 +1,23 @@
 ---
 // Selected work: the published projects as cards, two columns from 1024, with a link to all of them.
 import Card from "../ui/Card.astro";
-import { nd } from "@neudesk-app/astro/runtime";
+import { sizesOf } from "../../lib/images";
+import { nd, ndHidden } from "@neudesk-app/astro/runtime";
 import type { workView } from "../../lib/content";
 import { component } from "../../lib/component";
-interface Props { view: ReturnType<typeof workView>; variant: "grid" }
-const { view: v, variant } = Astro.props;
+interface Props { view: ReturnType<typeof workView>; variant: "grid"; heading?: "h1" | "h2" | undefined }
+const { view: v, variant, heading: Heading = "h2" } = Astro.props;
 ---
 <section class="wrap section flex flex-col gap-48" aria-labelledby="work-title" data-section="work" data-variant={variant} {...component("work")}>
   <div class="flex flex-wrap items-baseline justify-between gap-16">
-    <h2 id="work-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
-    <a class="link text-label" href={v.link.href} data-reveal {...nd(v.link.label.key, "link")}>{v.link.label.value}</a>
+    <Heading id="work-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</Heading>
+    {v.link.to && <a class="link text-label" href={v.link.to.href} data-reveal {...ndHidden(v.link.to)} {...nd(v.link.label.key, "link")}>{v.link.label.value}</a>}
   </div>
   <ul class="grid gap-48 sm:grid-cols-2" data-reveal-list>
     {v.projects.map(p => (
       <li>
         <Card href={p.href} title={{ value: p.data.title, key: p.key("title") }} summary={{ value: p.data.summary, key: p.key("summary") }}
-          cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }} />
+          cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }} sizes={sizesOf({ sm: 1 / 2 })} />
       </li>
     ))}
   </ul>

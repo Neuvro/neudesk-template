@@ -1,0 +1,37 @@
+{
+ "items": [
+  {
+   "id": 1,
+   "key": "terms",
+   "status": "published",
+   "slug": "terms",
+   "title": "Sample terms of use",
+   "updated": "2026-11-01",
+   "body": "<p>Sample terms of use, supplied by the owner's legal team.</p><h2>Sample section</h2><p>Sample paragraph, supplied by the owner's legal team.</p>",
+   "seo_title": "Sample terms of use | Sample site name",
+   "seo_description": "Sample description of the terms of use for search results, supplied by the owner's legal team."
+  },
+  {
+   "id": 2,
+   "key": "privacy",
+   "status": "published",
+   "slug": "privacy",
+   "title": "Sample privacy notice",
+   "updated": "2026-11-01",
+   "body": "<p>Sample privacy notice, supplied by the owner's legal team.</p>",
+   "seo_title": "Sample privacy notice | Sample site name",
+   "seo_description": "Sample description of the privacy notice for search results, supplied by the owner's legal team."
+  },
+  {
+   "id": 3,
+   "key": "cookies",
+   "status": "published",
+   "slug": "cookies",
+   "title": "Sample cookie policy",
+   "updated": "2026-11-21",
+   "body": "<p>Sample cookie policy, supplied by the owner's legal team.</p><h2>Sample section</h2><p>Sample paragraph, supplied by the owner's legal team.</p>",
+   "seo_title": "Sample cookie policy | Sample site name",
+   "seo_description": "Sample description of the cookie policy for search results, supplied by the owner's legal team."
+  }
+ ]
+}

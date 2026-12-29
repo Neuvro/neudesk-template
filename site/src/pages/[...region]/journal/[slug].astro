@@ -3,15 +3,16 @@ import Base from "../../../layouts/Base.astro";
 import { Image, getImage } from "astro:assets";
 import PageHeader from "../../../components/ui/PageHeader.astro";
 import Prose from "../../../components/ui/Prose.astro";
-import { pagesIn, posts, itemMeta, keyAt, localPath, PAGES, REGIONS, regionParam, type Region } from "../../../lib/content";
-import { image } from "../../../lib/images";
+import { pagesIn, posts, itemMeta, keyAt, linkTo, localPath, REGIONS, regionParam, type Region } from "../../../lib/content";
+import { WIDTHS, image, sizesOf } from "../../../lib/images";
 import { articleLd } from "@neudesk-app/astro/runtime";
-import { nd } from "@neudesk-app/astro/runtime";
+import { nd, ndHidden } from "@neudesk-app/astro/runtime";
 export function getStaticPaths() {
   return REGIONS.flatMap(region => posts.map(p => ({ params: { region: regionParam(region), slug: p.data.slug }, props: { p, region } })));
 }
 const { p, region } = Astro.props as { p: (typeof posts)[number]; region: Region };
 const { journal } = pagesIn(region);
+const back = linkTo("journal", region);
 const self = new URL(localPath(p.path, region), Astro.site).href;
 const cover = await getImage({ src: image(p.data.cover), width: 1200, format: "jpg" });
 ---
@@ -23,9 +24,9 @@ const cover = await getImage({ src: image(p.data.cover), width: 1200, format: "j
         <span {...nd(keyAt(journal, `type_labels.${p.data.type}`))}>{journal.data.type_labels[p.data.type]}</span>
         <time datetime={p.data.date} {...nd(p.key("date"))}>{p.data.date}</time>
       </p>
-      <a class="link text-label" href={localPath(PAGES.journal, region)} data-reveal {...nd(journal.key.back_label, "link")}>{journal.data.back_label}</a>
+      {back && <a class="link text-label" href={back.href} data-reveal {...ndHidden(back)} {...nd(journal.key.back_label, "link")}>{journal.data.back_label}</a>}
     </PageHeader>
-    <Image id="cover" class="w-full rounded-lg" src={image(p.data.cover)} alt={p.data.cover_alt} width={1600} loading="eager" data-reveal {...nd(p.key("cover"), "image")} />
+    <Image id="cover" class="w-full rounded-lg" src={image(p.data.cover)} alt={p.data.cover_alt} width={1600} widths={WIDTHS} sizes={sizesOf({})} loading="eager" fetchpriority="high" data-reveal {...nd(p.key("cover"), "image")} />
     <Prose id="text" html={p.data.body} ndKey={p.key("body")} />
   </article>
 </Base>

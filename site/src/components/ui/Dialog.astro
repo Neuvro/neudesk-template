@@ -4,7 +4,8 @@
 // and a click outside close it. Without JavaScript the button opens it where the browser has invoker commands
 // (`commandfor`, `command="show-modal"`) and Close always works (a dialog form). The site's script
 // (src/scripts/parts/dialog.ts) opens it where invoker commands are missing, keeps Tab inside it and puts focus back on
-// the button that opened it. It fades and rises in and out over the motion tokens; at once under reduced motion.
+// the button that opened it. The wheel scrolls it, not the page behind (`data-lenis-prevent`: smooth scrolling
+// leaves it alone). It fades and rises in and out over the motion tokens; at once under reduced motion.
 // Its words: the button's and the title from props, each with its key; Close from globals/site.json `ui`.
 import Button from "./Button.astro";
 import { nd } from "@neudesk-app/astro/runtime";
@@ -24,7 +25,7 @@ const ui = uiView();
 ---
 <div class="kit-dialog" data-kit-dialog>
   <Button variant={variant} aria-haspopup="dialog" commandfor={id} command="show-modal" data-dialog-open nd={nd(open.key)}>{open.value}</Button>
-  <dialog id={id} class="kit-dialog-box" aria-labelledby={`${id}-title`} closedby="any">
+  <dialog id={id} class="kit-dialog-box" aria-labelledby={`${id}-title`} closedby="any" data-lenis-prevent>
     <div class="flex flex-col gap-24 p-32">
       <h2 id={`${id}-title`} class="text-lead" {...nd(title.key)}>{title.value}</h2>
       <div class="flex flex-col gap-16 text-fg-muted"><slot /></div>

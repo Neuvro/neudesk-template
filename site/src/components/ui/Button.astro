@@ -9,7 +9,7 @@ type Props = (HTMLAttributes<"a"> | HTMLAttributes<"button">) & { href?: string;
 const { href, variant = "style-1", nd = {}, class: extra, ...rest } = Astro.props;
 const look = {
   "style-1": "bg-accent text-on-accent hover:bg-fg active:bg-fg-muted",
-  "style-2": "border border-fg text-fg hover:bg-fg hover:text-bg active:bg-fg-muted active:text-bg",
+  "style-2": "text-fg shadow-ring hover:bg-fg hover:text-bg active:bg-fg-muted active:text-bg",
 }[variant];
 const cls = ["btn text-label", look, extra], mark = component("button", variant);
 ---

@@ -4,20 +4,20 @@
 // at a time, the others off screen until chosen). The tabs' behaviour: Neudesk's `tabs` part, in src/scripts/parts/tabs.ts.
 import { Image } from "astro:assets";
 import SectionHead from "../ui/SectionHead.astro";
-import { image } from "../../lib/images";
+import { WIDTHS, image, sizesOf } from "../../lib/images";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { featuresView } from "../../lib/content";
 import { component } from "../../lib/component";
-interface Props { view: ReturnType<typeof featuresView>; variant: "grid" | "tabs" }
-const { view: v, variant } = Astro.props;
+interface Props { view: ReturnType<typeof featuresView>; variant: "grid" | "tabs"; heading?: "h1" | "h2" | undefined }
+const { view: v, variant, heading } = Astro.props;
 ---
 <section class="wrap section flex flex-col gap-48" aria-labelledby="features-title" data-section="features" data-variant={variant} {...component("features")}>
-  <SectionHead id="features-title" title={v.title} intro={v.intro} />
+  <SectionHead heading={heading} id="features-title" title={v.title} intro={v.intro} />
   {variant === "grid" && (
     <ul class="grid gap-40 sm:grid-cols-2 md:grid-cols-3" data-reveal-list>
       {v.items.map(f => (
         <li class="flex flex-col gap-16">
-          <Image class="aspect-video w-full rounded-md bg-surface object-cover" src={image(f.image.file)} alt={f.image.alt} width={800} {...nd(f.image.key, "image")} />
+          <Image class="aspect-video w-full rounded-md bg-surface object-cover" src={image(f.image.file)} alt={f.image.alt} width={800} widths={WIDTHS} sizes={sizesOf({ sm: 1 / 2, md: 1 / 3 })} {...nd(f.image.key, "image")} />
           <h3 class="text-lead" {...nd(f.title.key)}>{f.title.value}</h3>
           <p class="text-fg-muted" {...nd(f.body.key)}>{f.body.value}</p>
         </li>
@@ -40,7 +40,7 @@ const { view: v, variant } = Astro.props;
           <div role="tabpanel" id={`features-panel-${i}`} aria-labelledby={`features-tab-${i}`} tabindex="0" hidden={i !== 0}
             class="grid items-center gap-32 rounded-lg sm:grid-cols-2 md:grid-cols-12">
             <p class="max-w-prose text-lead text-fg-muted md:col-span-5" data-reveal {...nd(f.body.key)}>{f.body.value}</p>
-            <Image class="aspect-video w-full rounded-lg bg-surface object-cover md:col-span-7" src={image(f.image.file)} alt={f.image.alt} width={1200}
+            <Image class="aspect-video w-full rounded-lg bg-surface object-cover md:col-span-7" src={image(f.image.file)} alt={f.image.alt} width={1200} widths={WIDTHS} sizes={sizesOf({ sm: 1 / 2, md: 7 / 12 })}
               data-reveal {...nd(f.image.key, "image")} />
           </div>
         ))}

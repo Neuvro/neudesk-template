@@ -3,6 +3,8 @@
 // the parts don't call it: every change happens at once (the package's `instant`).
 // `motion` is the site's motion for every part; `accordionMotion`, `formMotion` and `loopOf` are where one part moves
 // its own way.
+// Everything fades by opacity only, never GSAP's autoAlpha: that hides with `visibility` too, and what's hidden so can't
+// take the focus a part moves to it, nor be read out as it changes.
 import { gsap } from "gsap";
 import type { Motion } from "@neudesk-app/astro/parts";
 import { dur, ease, stagger, distance } from "./tokens";
@@ -25,19 +27,18 @@ export const motion: Motion = {
   // In from nothing (a beat late when it follows another change); out from wherever it is, at rest again once gone.
   fade(el, show, done, delay) {
     if (show) {
-      gsap.fromTo(el, { autoAlpha: 0 }, {
-        autoAlpha: 1, duration: dur.base, ease: ease.out, delay: delay ? dur.fast : 0,
-        onComplete: () => { gsap.set(el, { clearProps: "opacity,visibility" }); done?.(); },
+      gsap.fromTo(el, { opacity: 0 }, {
+        opacity: 1, duration: dur.base, ease: ease.out, delay: delay ? dur.fast : 0,
+        onComplete: () => { gsap.set(el, { clearProps: "opacity" }); done?.(); },
       });
       return;
     }
     gsap.to(el, {
-      autoAlpha: 0, duration: dur.base, ease: ease.out,
-      onComplete: () => { done?.(); gsap.set(el, { clearProps: "opacity,visibility" }); },
+      opacity: 0, duration: dur.base, ease: ease.out,
+      onComplete: () => { done?.(); gsap.set(el, { clearProps: "opacity" }); },
     });
   },
-  // The banner rising in, and dropping away. In by opacity only, never visibility: the banner's part moves focus into it
-  // as it opens (Cookie settings), and an element hidden by visibility can't take it.
+  // The banner rising in, and dropping away.
   rise(el, show, done) {
     if (show) {
       gsap.fromTo(el, { opacity: 0, y: distance.rise }, {
@@ -46,7 +47,7 @@ export const motion: Motion = {
       return;
     }
     gsap.to(el, {
-      autoAlpha: 0, y: distance.rise, duration: dur.base, ease: ease.out,
+      opacity: 0, y: distance.rise, duration: dur.base, ease: ease.out,
       onComplete: () => { done?.(); gsap.set(el, { clearProps: "all" }); },
     });
   },
@@ -64,9 +65,9 @@ export const motion: Motion = {
   swap(el, words) {
     gsap.killTweensOf(el);
     gsap.timeline()
-      .to(el, { autoAlpha: 0, duration: dur.fast, ease: ease.out })
+      .to(el, { opacity: 0, duration: dur.fast, ease: ease.out })
       .call(() => { el.textContent = words; })
-      .to(el, { autoAlpha: 1, duration: dur.fast, ease: ease.out });
+      .to(el, { opacity: 1, duration: dur.fast, ease: ease.out });
   },
   stop(...els) {
     gsap.killTweensOf(els);
@@ -80,19 +81,18 @@ export const accordionMotion: Motion = {
   ...motion,
   fade(el, show, done, delay) {
     if (show) {
-      gsap.fromTo(el, { autoAlpha: 0 }, {
-        autoAlpha: 1, duration: dur.base, delay: delay ? stagger.each : 0, ease: ease.out,
-        onComplete: () => { gsap.set(el, { clearProps: "opacity,visibility" }); done?.(); },
+      gsap.fromTo(el, { opacity: 0 }, {
+        opacity: 1, duration: dur.base, delay: delay ? stagger.each : 0, ease: ease.out,
+        onComplete: () => { gsap.set(el, { clearProps: "opacity" }); done?.(); },
       });
       return;
     }
-    gsap.to(el, { autoAlpha: 0, duration: dur.fast, ease: ease.out, onComplete: () => done?.() });
+    gsap.to(el, { opacity: 0, duration: dur.fast, ease: ease.out, onComplete: () => done?.() });
   },
 };
 
 // The form's errors, summary and message: each opens to its height (what's under it eases down, never jumps), then
-// fades and rises in a beat after, half the usual distance. Opacity only, never visibility: the part moves focus to
-// the summary or the message as it appears, and an element hidden by visibility can't take it.
+// fades and rises in a beat after, half the usual distance.
 export const formMotion: Motion = {
   ...motion,
   rise(el, show, done) {
@@ -104,9 +104,9 @@ export const formMotion: Motion = {
   },
 };
 
-// A loop that moves a track left by `distance` px every `cycle` seconds, without end (the marquee): it eases to a run
+// A loop that moves a track left by `distance` px, `pace` px a second, without end (the marquee): it eases to a run
 // or a stop over `slow`, and is rebuilt at a new distance from where it is. Killed, the track is put back at rest.
-export const loopOf = (cycle: number): NonNullable<Motion["loop"]> => (el, distance) => {
+export const loopOf = (pace: number): NonNullable<Motion["loop"]> => (el, distance) => {
   let tween: gsap.core.Tween | null = null;
   let running = false;
   const apply = (smooth: boolean) => {
@@ -120,7 +120,7 @@ export const loopOf = (cycle: number): NonNullable<Motion["loop"]> => (el, dista
   const build = (d: number) => {
     const at = tween ? tween.progress() : 0;
     tween?.kill();
-    tween = gsap.fromTo(el, { x: 0 }, { x: -d, duration: cycle, ease: "none", repeat: -1, paused: true });
+    tween = gsap.fromTo(el, { x: 0 }, { x: -d, duration: d / pace, ease: "none", repeat: -1, paused: true });
     tween.progress(at);
     apply(false);
   };

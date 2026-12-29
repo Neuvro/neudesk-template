@@ -8,11 +8,11 @@
 import { nd } from "@neudesk-app/astro/runtime";
 import type { faqView } from "../../lib/content";
 import { component } from "../../lib/component";
-interface Props { view: ReturnType<typeof faqView>; variant: "accordion" | "list" }
-const { view: v, variant } = Astro.props;
+interface Props { view: ReturnType<typeof faqView>; variant: "accordion" | "list"; heading?: "h1" | "h2" | undefined }
+const { view: v, variant, heading: Heading = "h2" } = Astro.props;
 ---
 <section id="questions" class="wrap section grid gap-48 md:grid-cols-3" aria-labelledby="faq-title" data-section="faq" data-variant={variant} {...component("faq")}>
-  <h2 id="faq-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</h2>
+  <Heading id="faq-title" class="text-h2" data-reveal {...nd(v.title.key)}>{v.title.value}</Heading>
   {variant === "list" && (
     <dl class="flex flex-col md:col-span-2" data-reveal-list {...nd(v.listKey, "list")}>
       {v.items.map(q => (

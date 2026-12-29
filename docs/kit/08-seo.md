@@ -53,7 +53,8 @@ JSON-LD, built from what the page shows, never claiming anything the page doesn'
 ## 7. Pictures
 - Alt text from content, describing what the picture shows and why it's there (`09-copy.md` section 5). Decorative pictures: empty alt.
 - Descriptive file names (`harbour-identity-poster.webp`), not `IMG_0042`.
-- Astro's `<Image>` / `<Picture>` makes the sizes and modern formats; set `sizes` from the frame's widths; width and height always set; lazy below the first screen; the first screen's main picture loads eagerly with `fetchpriority="high"`.
+- Astro's `<Image>` / `<Picture>` makes the sizes and modern formats: `widths={WIDTHS}`, and `sizes={sizesOf({ sm: 1 / 2, md: 5 / 12 })}`, the picture's share of the page's width from each breakpoint, read off the frame (both in `src/lib/images.ts`; `Media` and `Card` take `sizes` from their caller). Width and height always set; lazy below the first screen; the first screen's main picture loads eagerly with `fetchpriority="high"` (`Media` adds it).
+- A picture or a font is a file of its own, never written into a page or a style as data (`assetsInlineLimit: 0` in `astro.config.mjs`). `npm run check:seo` fails on one that is, and on a picture in one width only.
 
 ## 8. Speed (it's part of search)
 Google's "good" thresholds for real visitors: **Largest Contentful Paint within 2.5 s, Interaction to Next Paint within 200 ms, Cumulative Layout Shift under 0.1.**
@@ -74,7 +75,7 @@ In order, with the owner:
 1. Every page approved; no placeholder left (`grep -rn "supplied by the owner" src/content` finds nothing); `npm run verify` and the page checks pass (`11-quality.md`).
 2. **The domain on Cloudflare:** the domain's DNS on the owner's Cloudflare account; the Worker's Settings, Domains and Routes, **Add Custom Domain** for the main host (choose `www.` or the bare domain, once). The other host redirects to it (a Cloudflare Redirect Rule, 301).
 3. `site` in `astro.config.mjs` and the repository variable `LIVE_URL` set to the domain; `workers_dev: false` in `wrangler.production.jsonc`, so only one address serves the site. Merge; the deploy records the new address.
-4. Access and `noindex` off for production, in one pull request: `ACCESS_REQUIRED` and `NOINDEX` to `"false"` in `wrangler.production.jsonc`; the Access step out of `deploy.yml`, or the next deploy puts it back; and the guard's before-launch rules (`scripts/guard.mjs`) kept for staging only. Then the owner removes the production Worker's app in Zero Trust, Access. Staging keeps all of it.
+4. Access and `noindex` off for production, in one pull request: `launched` to `true` in `scripts/launched.json`; `ACCESS_REQUIRED` and `NOINDEX` to `"false"` in `wrangler.production.jsonc`; and the Access step out of `deploy.yml`, or the next deploy puts it back. The guard and the Worker configs' test read `launched.json`, so neither is edited: they refuse a site opened by one of the two alone, and hold staging to Access, `noindex` and its password as before. Then the owner removes the production Worker's app in Zero Trust, Access. Staging keeps all of it.
 5. `robots.txt` allows crawling and names the sitemap on the domain.
 6. Check on the domain: every page answers 200, a missing page 404, redirects 301 once, the security headers present, `frame-ancestors 'none'`, sharing tags with absolute addresses (a platform's link preview tool).
 7. **Google Search Console:** a Domain property, verified by DNS (a TXT record on Cloudflare), the sitemap submitted. Bing Webmaster Tools (import from Search Console).

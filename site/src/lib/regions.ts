@@ -9,14 +9,14 @@ export type Region = { code: string; prefix: string; language: string; follows?:
 export const REGIONS: readonly Region[] = config.regions;
 export const SOURCE: Region = REGIONS[0]!;
 for (const r of REGIONS) {
-  if (!/^[a-z]{2,3}$/.test(r.code) || !/^\/([a-z]{2,3}\/)?$/.test(r.prefix) || !/^[a-z]{2,3}-[A-Z]{2}$/.test(r.language)) {
+  if (!/^[a-z]{2,8}$/.test(r.code) || !/^\/([a-z]{2,8}\/)?$/.test(r.prefix) || !/^[a-z]{2,3}-[A-Z]{2}$/.test(r.language)) {
     throw new Error(`src/config/regions.json: ${JSON.stringify(r)} isn't a region (code, /prefix/, language such as en-GB)`);
   }
 }
 if (SOURCE.prefix !== "/") throw new Error("src/config/regions.json: the first region is the source, at /");
 
-/** A site path in a region: `/work/` is `/uk/work/` in the UK. Downloads (`/files/`) and other addresses stay as
- *  they are. */
-export const localPath = (href: string, r: Region): string => inRegion(href, r.prefix);
+/** A site path in a region: `/work/` is `/uk/work/` in the UK. A file (`/files/report.pdf`, `/llms.txt`), of which there
+ *  is one for every region, and addresses outside the site stay as they are. */
+export const localPath = (href: string, r: Region): string => inRegion(href, r.prefix, /^\/files\/|\.[a-z0-9]+$/i);
 /** A region's address for Astro's [...region] parameter: none for the source. */
 export const regionParam = (r: Region) => paramOf(r.prefix);

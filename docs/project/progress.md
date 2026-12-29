@@ -1,5 +1,5 @@
 # Progress
-Last changed: Dec 28 2026
+Last changed: Dec 29 2026
 
 The template site: a website of sample content with every site feature Neudesk has. Owner: Neuvro. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
@@ -19,6 +19,7 @@ Nothing.
 ## Done
 | Date | What | Pull request |
 |---|---|---|
+| Dec 29 2026 | What an owner can change no longer breaks a page: a page whose hero is taken out keeps a main heading, a link can be an email, a phone number or a document, a page taken off the site leaves no link behind, and a region's code can be up to 8 letters. The last line of a page always comes in, a press on a button that is still rising counts, the wheel scrolls an open dialog and not the page behind, a video always has a button to play it, and pictures come at the size a screen needs. The launch is said in one file (`scripts/launched.json`). The checks catch more: words inside expressions, a picture or a font written into a page, a recording that couldn't be made. The button's ring and the row's pace are tokens. |  |
 | Dec 28 2026 | A publish waits less: the browser the consent scan needs installs beside the checks before it, in CI and in the review build. Every check is still there, in the same order. |  |
 | Dec 25 2026 | The menu's and the footer's lists and their links carry their keys in the review build, so a link can be moved, added and removed on the page. `check:pages` opens every page the build made, checks the banner of a site with nothing to ask (it never opens by itself) instead of stopping there, and always prints what the pages showed. Neudesk's newest packages (`astro` 0.7.0, `cli` 0.9.0, `redirects` 0.3.0 and the small steps of the rest). `neudesk doctor` still names `ui.new_tab`, a note only a screen reader speaks: cli 0.9.1 knows it | |
 | Dec 24 2026 | Newer packages, together: Astro 7.5.2, Wrangler 4.175.0, `@neudesk-app/share-images` 0.6.0, `@neudesk-app/cli` 0.7.0 and the small steps of the rest, each out for a week or Neudesk's own. The two `overrides` that held the cli to the site's packages are gone. Every page of the live build is the same but for one script's file name. Not taken: Astro 7.5.3 (too new) and TypeScript 7 (a large step) | |

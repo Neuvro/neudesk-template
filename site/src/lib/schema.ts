@@ -13,9 +13,35 @@ const rich = text.superRefine((v, ctx) => { const p = richProblem(v, { downloads
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date such as 2026-11-01");
 /** A page's last address part, as Neudesk's address change writes it (guide 13.5). */
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens");
-/** A site path such as /work/ (with an optional #section), as Neudesk's href links write it (guide 3.12). */
-const sitePath = z.string().regex(/^\/[a-z0-9\-/]*(#[A-Za-z0-9_-]+)?$/, "a site path such as /work/");
-const https = z.url({ protocol: /^https$/ });
+// ---------- Addresses (guide 3.12) ----------
+// What Neudesk's link editor writes, by its own rules, so a link somebody chose there never stops a publish; anything
+// else (http:, javascript:, //host, a name and password) fails the build. It checks that the page or the file is there.
+const SPACE = /[\u0000-\u001f\u007f\s]/;
+/** A site path: a page such as /work/ or /work/#questions, or a file the site serves such as /files/report.pdf. */
+const isPath = (v: string): boolean => {
+  const at = v.indexOf("#"), path = at < 0 ? v : v.slice(0, at);
+  return /^\/(?!\/)/.test(path) && !/[\\?]|\.\./.test(path) && !SPACE.test(v) && (at < 0 || /^[A-Za-z0-9_-]+$/.test(v.slice(at + 1)));
+};
+/** A web address: https, on a host with a name (never a number), with no name and password before it. */
+const isWeb = (v: string): boolean => {
+  if (!/^https:/i.test(v) || v.includes("\\") || SPACE.test(v) || !URL.canParse(v)) return false;
+  const { username, password, hostname } = new URL(v);
+  return !username && !password && hostname.includes(".") && !/^\d+(\.\d+){3}$|^\[/.test(hostname);
+};
+/** An email, with a subject or not: whatever the person typed there, spaces and quotes included. */
+const isEmail = (v: string): boolean => {
+  const to = /^mailto:([^?]+)(?:\?|$)/i.exec(v)?.[1];
+  try { return !!to && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(decodeURIComponent(to)); } catch { return false; }
+};
+const isPhone = (v: string): boolean => /^tel:\+?[0-9 -]+$/i.test(v) && /^\d{3,20}$/.test(v.replace(/\D/g, ""));
+/** The editor takes `https:example.com` too, which a browser reads as a page of this site: written whole here. */
+const whole = (v: string) => v.replace(/^https:\/*/i, "https://");
+const sitePath = z.string().trim().refine(isPath, "a site path such as /work/");
+const https = z.string().trim().refine(isWeb, "an https address such as https://www.example.com/").transform(whole);
+/** An address outside the site: https, an email or a phone number. */
+const outside = z.string().trim().refine(v => isWeb(v) || isEmail(v) || isPhone(v), "an https address, an email (mailto:name@example.com) or a phone number (tel:+1 555 0100)").transform(whole);
+/** A link people may change, as a string: any of them, or a page or a file of the site. */
+export const href = z.union([sitePath, outside]);
 
 // ---------- Page settings (guide 13) ----------
 const shareImage = z.object({ file: z.string().nullable() });
@@ -41,14 +67,14 @@ export type PageMeta = z.infer<typeof pageMeta>;
 export const link = z.discriminatedUnion("type", [
   z.object({ type: z.literal("page"), to: z.string().min(1) }),
   z.object({ type: z.literal("project"), to: z.union([z.number().int().positive(), z.string().min(1)]) }),
-  z.object({ type: z.literal("external"), to: https }),
+  z.object({ type: z.literal("external"), to: outside }),
 ]);
 export type Link = z.infer<typeof link>;
 /** The footer: each kind keeps its target in a field of its own; a legal document by its key, never its address. */
 export const footerLink = z.discriminatedUnion("type", [
   z.object({ type: z.literal("page"), page: z.string().min(1), anchor: z.string().regex(/^[A-Za-z0-9_-]+$/).optional() }),
   z.object({ type: z.literal("legal"), document: z.string().min(1) }),
-  z.object({ type: z.literal("external"), url: https }),
+  z.object({ type: z.literal("external"), url: outside }),
 ]);
 export type FooterLink = z.infer<typeof footerLink>;
 
@@ -84,8 +110,6 @@ const media = z.union([picture, z.object({
 export type MediaValue = z.infer<typeof media>;
 /** Whether the link beside it opens in a new tab (guide 3.12, `newTab` in neudesk.json): every link people may change has it. */
 const newTab = z.boolean();
-/** A link people may change, as a string (guide 3.12): a site path, or an https address. */
-const href = z.union([sitePath, https]);
 
 /** The sections a page can hold, each with its named variants (docs/kit/05-components.md section 4). */
 export const SECTIONS = {
@@ -115,7 +139,7 @@ const faqItem = z.object({ question: text, answer: text });
 const hero = {
   hero_eyebrow: words, hero_title: words, hero_intro: words, hero_image: media, hero_image_alt: words,
   hero_cta: z.object({ label: words, link, new_tab: newTab, style: buttonStyle }),
-  hero_secondary_label: words, hero_secondary_href: sitePath, hero_secondary_new_tab: newTab, hero_secondary_style: buttonStyle,
+  hero_secondary_label: words, hero_secondary_href: href, hero_secondary_new_tab: newTab, hero_secondary_style: buttonStyle,
 };
 const logos = {
   logos_title: words,
@@ -222,7 +246,7 @@ const ui = z.object({
 export const site = z.object({
   lang: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/), name: words, skip_link: words, email: z.email(), ui,
   /** The region links' label, and each region's name by its code (src/config/regions.json). */
-  regions_label: words, region_names: z.record(z.string().regex(/^[a-z]{2,3}$/), words),
+  regions_label: words, region_names: z.record(z.string().regex(/^[a-z]{2,8}$/), words),
 });
 /** A menu's links are lists Neudesk may change (neudesk.json `lists`): one with no words yet is accepted and not shown. */
 export const navigation = z.object({ label: words, items: z.array(z.object({ label: text, link, new_tab: newTab })) });

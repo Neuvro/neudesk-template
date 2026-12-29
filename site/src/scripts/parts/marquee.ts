@@ -5,17 +5,15 @@
 // (WCAG 2.2.2), the button's words crossfading. The loop is the site's (../motion/parts.ts, `loopOf`).
 // Reduced motion: no loop at all; the logos wrap, at rest (Logos.astro). The part follows the setting live: switched
 // on with the page open, the loop ends and the track goes back to rest; switched off, it runs again.
-// Its pace: each logo crosses one logo's width in PACE `rise` durations (the kit has no token for a loop's pace).
+// Its pace is the token motion.speed.loop, pixels a second: a wider set takes longer, and every loop moves at one speed.
 import { marquee, onState } from "@neudesk-app/astro/parts";
 import { motion, loopOf } from "../motion/parts";
-import { dur } from "../motion/tokens";
-const PACE = 5;
+import { speed } from "../motion/tokens";
 
 export function marquees() {
   for (const root of document.querySelectorAll<HTMLElement>("[data-marquee]")) {
-    const items = root.querySelectorAll("[data-marquee-item]:not([aria-hidden])").length;
     // Neudesk's Editor shows the button on its still canvas, where nothing moves and it would be hidden (Logos.astro).
     onState(root, option => { root.dataset.button = option; });
-    marquee(root, { ...motion, loop: loopOf(dur.rise * PACE * items) });
+    marquee(root, { ...motion, loop: loopOf(speed.loop) });
   }
 }
