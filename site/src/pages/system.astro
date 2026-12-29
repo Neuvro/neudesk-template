@@ -31,6 +31,7 @@ const eases = Object.entries(tokens.motion.ease);
 const values: [string, string][] = [
   ...Object.entries(tokens.motion.stagger).map(([n, v]): [string, string] => [tokenName("motion", "stagger", n), `${v} ms`]),
   ...Object.entries(tokens.motion.distance).map(([n, v]): [string, string] => [tokenName("motion", "distance", n), `${v} px`]),
+  ...Object.entries(tokens.motion.speed).map(([n, v]): [string, string] => [tokenName("motion", "speed", n), `${v} px/s`]),
   ...Object.entries(tokens.motion.scale).map(([n, v]): [string, string] => [tokenName("motion", "scale", n), String(v)]),
   ...Object.entries(tokens.breakpoint).map(([n, v]): [string, string] => [tokenName("breakpoint", n), v]),
   [tokenName("layout", "wrap"), tokens.layout.wrap],

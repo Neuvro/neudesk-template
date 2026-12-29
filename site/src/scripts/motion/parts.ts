@@ -104,9 +104,9 @@ export const formMotion: Motion = {
   },
 };
 
-// A loop that moves a track left by `distance` px every `cycle` seconds, without end (the marquee): it eases to a run
+// A loop that moves a track left by `distance` px, `pace` px a second, without end (the marquee): it eases to a run
 // or a stop over `slow`, and is rebuilt at a new distance from where it is. Killed, the track is put back at rest.
-export const loopOf = (cycle: number): NonNullable<Motion["loop"]> => (el, distance) => {
+export const loopOf = (pace: number): NonNullable<Motion["loop"]> => (el, distance) => {
   let tween: gsap.core.Tween | null = null;
   let running = false;
   const apply = (smooth: boolean) => {
@@ -120,7 +120,7 @@ export const loopOf = (cycle: number): NonNullable<Motion["loop"]> => (el, dista
   const build = (d: number) => {
     const at = tween ? tween.progress() : 0;
     tween?.kill();
-    tween = gsap.fromTo(el, { x: 0 }, { x: -d, duration: cycle, ease: "none", repeat: -1, paused: true });
+    tween = gsap.fromTo(el, { x: 0 }, { x: -d, duration: d / pace, ease: "none", repeat: -1, paused: true });
     tween.progress(at);
     apply(false);
   };

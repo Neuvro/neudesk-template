@@ -58,6 +58,7 @@ export const ease = ${JSON.stringify(t.motion.ease)} as const;
 export const duration = ${JSON.stringify(t.motion.duration)} as const; // milliseconds
 export const stagger = ${JSON.stringify(t.motion.stagger)} as const; // milliseconds
 export const distance = ${JSON.stringify(t.motion.distance)} as const; // pixels
+export const speed = ${JSON.stringify(t.motion.speed ?? {})} as const; // pixels a second
 export const scale = ${JSON.stringify(t.motion.scale ?? {})} as const;
 export const preset = ${JSON.stringify(t.motion.preset ?? {})} as const; // the motion presets data-motion names
 export const breakpoint = ${JSON.stringify(Object.fromEntries(Object.entries(bp).map(([k, v]) => [k, parseInt(v, 10)])))} as const; // pixels
