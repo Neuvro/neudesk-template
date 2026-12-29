@@ -16,6 +16,17 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase letters, 
 /** A site path such as /work/ (with an optional #section), as Neudesk's href links write it (guide 3.12). */
 const sitePath = z.string().regex(/^\/[a-z0-9\-/]*(#[A-Za-z0-9_-]+)?$/, "a site path such as /work/");
 const https = z.url({ protocol: /^https$/ });
+/** A document the site serves, such as /files/report.pdf: the kinds of file Neudesk offers as a link. */
+const servedFile = z.string().regex(/^\/(?!\/)(?!.*\.\.)[^\s\\?#"'<>]+\.(?:pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|txt|zip|epub)$/i, "a document such as /files/report.pdf");
+/** An address outside the site, as Neudesk writes one: https, an email (a subject at most) or a phone number. */
+const outside = z.union([
+  https,
+  z.string().regex(/^mailto:[^\s"<>]+$/i, "an email such as mailto:name@example.com"),
+  z.string().regex(/^tel:\+?[0-9 -]*[0-9][0-9 -]*$/i, "a phone number such as tel:+1 555 0100"),
+]);
+/** A link people may change, as a string (guide 3.12): everything Neudesk's link editor may write in one. Anything else
+ *  (http:, javascript:) fails the build. */
+export const href = z.union([sitePath, servedFile, outside]);
 
 // ---------- Page settings (guide 13) ----------
 const shareImage = z.object({ file: z.string().nullable() });
@@ -41,14 +52,14 @@ export type PageMeta = z.infer<typeof pageMeta>;
 export const link = z.discriminatedUnion("type", [
   z.object({ type: z.literal("page"), to: z.string().min(1) }),
   z.object({ type: z.literal("project"), to: z.union([z.number().int().positive(), z.string().min(1)]) }),
-  z.object({ type: z.literal("external"), to: https }),
+  z.object({ type: z.literal("external"), to: outside }),
 ]);
 export type Link = z.infer<typeof link>;
 /** The footer: each kind keeps its target in a field of its own; a legal document by its key, never its address. */
 export const footerLink = z.discriminatedUnion("type", [
   z.object({ type: z.literal("page"), page: z.string().min(1), anchor: z.string().regex(/^[A-Za-z0-9_-]+$/).optional() }),
   z.object({ type: z.literal("legal"), document: z.string().min(1) }),
-  z.object({ type: z.literal("external"), url: https }),
+  z.object({ type: z.literal("external"), url: outside }),
 ]);
 export type FooterLink = z.infer<typeof footerLink>;
 
@@ -84,8 +95,6 @@ const media = z.union([picture, z.object({
 export type MediaValue = z.infer<typeof media>;
 /** Whether the link beside it opens in a new tab (guide 3.12, `newTab` in neudesk.json): every link people may change has it. */
 const newTab = z.boolean();
-/** A link people may change, as a string (guide 3.12): a site path, or an https address. */
-const href = z.union([sitePath, https]);
 
 /** The sections a page can hold, each with its named variants (docs/kit/05-components.md section 4). */
 export const SECTIONS = {
@@ -115,7 +124,7 @@ const faqItem = z.object({ question: text, answer: text });
 const hero = {
   hero_eyebrow: words, hero_title: words, hero_intro: words, hero_image: media, hero_image_alt: words,
   hero_cta: z.object({ label: words, link, new_tab: newTab, style: buttonStyle }),
-  hero_secondary_label: words, hero_secondary_href: sitePath, hero_secondary_new_tab: newTab, hero_secondary_style: buttonStyle,
+  hero_secondary_label: words, hero_secondary_href: href, hero_secondary_new_tab: newTab, hero_secondary_style: buttonStyle,
 };
 const logos = {
   logos_title: words,

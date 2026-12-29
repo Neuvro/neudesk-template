@@ -34,6 +34,18 @@ before(() => {
   // The hero taken out of one page, and hidden on the other.
   edit("pages/home.json", d => { d.sections = d.sections.filter(s => s.section !== "hero"); });
   edit("pages/landing.json", d => { d.sections.find(s => s.section === "hero").hidden = true; });
+  // A link of each kind Neudesk's link editor writes, in each place it's offered.
+  edit("pages/home.json", d => {
+    d.pricing_href = "tel:+1 555 0100";
+    d.cta_primary.href = "mailto:name@example.com?subject=Hello%20there";
+    d.cta_secondary.href = "/files/sample-document-280c59a0.pdf";
+  });
+  edit("pages/landing.json", d => {
+    d.hero_secondary_href = "https://www.example.com/a?b=c#d";
+    d.pricing_href = "/llms.txt";
+  });
+  edit("globals/navigation.json", d => { d.items[0].link = { type: "external", to: "mailto:o'name@example.com" }; });
+  edit("globals/footer.json", d => { d.columns[0].links[0].link = { type: "external", url: "tel:5550100" }; });
   run("node_modules/astro/bin/astro.mjs", "build");
   run("scripts/build-review.mjs");
 });
@@ -48,4 +60,13 @@ test("a page keeps one main heading whatever sections it has", () => {
 
 test("the two builds are the same page", () => {
   run("node_modules/.bin/neudesk", "compare", "dist", "dist-review");
+});
+
+test("a link goes wherever Neudesk's link editor can send it, the same in every region", () => {
+  for (const r of ["", "uk"]) {
+    const home = page(r), landing = page(join(r, "landing"));
+    for (const href of ["tel:+1 555 0100", "mailto:name@example.com?subject=Hello%20there", "/files/sample-document-280c59a0.pdf", "tel:5550100"]) assert.ok(home.includes(`href="${href}"`), `${r}: ${href}`);
+    assert.match(home, /href="mailto:o(?:'|&#39;|&#x27;)name@example\.com"/);
+    assert.ok(landing.includes('href="/llms.txt"'), r);
+  }
 });
