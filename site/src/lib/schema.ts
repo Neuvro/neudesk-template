@@ -13,20 +13,35 @@ const rich = text.superRefine((v, ctx) => { const p = richProblem(v, { downloads
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date such as 2026-11-01");
 /** A page's last address part, as Neudesk's address change writes it (guide 13.5). */
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens");
-/** A site path such as /work/ (with an optional #section), as Neudesk's href links write it (guide 3.12). */
-const sitePath = z.string().regex(/^\/[a-z0-9\-/]*(#[A-Za-z0-9_-]+)?$/, "a site path such as /work/");
-const https = z.url({ protocol: /^https$/ });
-/** A document the site serves, such as /files/report.pdf: the kinds of file Neudesk offers as a link. */
-const servedFile = z.string().regex(/^\/(?!\/)(?!.*\.\.)[^\s\\?#"'<>]+\.(?:pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|txt|zip|epub)$/i, "a document such as /files/report.pdf");
-/** An address outside the site, as Neudesk writes one: https, an email (a subject at most) or a phone number. */
-const outside = z.union([
-  https,
-  z.string().regex(/^mailto:[^\s"<>]+$/i, "an email such as mailto:name@example.com"),
-  z.string().regex(/^tel:\+?[0-9 -]*[0-9][0-9 -]*$/i, "a phone number such as tel:+1 555 0100"),
-]);
-/** A link people may change, as a string (guide 3.12): everything Neudesk's link editor may write in one. Anything else
- *  (http:, javascript:) fails the build. */
-export const href = z.union([sitePath, servedFile, outside]);
+// ---------- Addresses (guide 3.12) ----------
+// What Neudesk's link editor writes, by its own rules, so a link somebody chose there never stops a publish; anything
+// else (http:, javascript:, //host, a name and password) fails the build. It checks that the page or the file is there.
+const SPACE = /[\u0000-\u001f\u007f\s]/;
+/** A site path: a page such as /work/ or /work/#questions, or a file the site serves such as /files/report.pdf. */
+const isPath = (v: string): boolean => {
+  const at = v.indexOf("#"), path = at < 0 ? v : v.slice(0, at);
+  return /^\/(?!\/)/.test(path) && !/[\\?]|\.\./.test(path) && !SPACE.test(v) && (at < 0 || /^[A-Za-z0-9_-]+$/.test(v.slice(at + 1)));
+};
+/** A web address: https, on a host with a name (never a number), with no name and password before it. */
+const isWeb = (v: string): boolean => {
+  if (!/^https:/i.test(v) || v.includes("\\") || SPACE.test(v) || !URL.canParse(v)) return false;
+  const { username, password, hostname } = new URL(v);
+  return !username && !password && hostname.includes(".") && !/^\d+(\.\d+){3}$|^\[/.test(hostname);
+};
+/** An email, with a subject or not: whatever the person typed there, spaces and quotes included. */
+const isEmail = (v: string): boolean => {
+  const to = /^mailto:([^?]+)(?:\?|$)/i.exec(v)?.[1];
+  try { return !!to && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(decodeURIComponent(to)); } catch { return false; }
+};
+const isPhone = (v: string): boolean => /^tel:\+?[0-9 -]+$/i.test(v) && /^\d{3,20}$/.test(v.replace(/\D/g, ""));
+/** The editor takes `https:example.com` too, which a browser reads as a page of this site: written whole here. */
+const whole = (v: string) => v.replace(/^https:\/*/i, "https://");
+const sitePath = z.string().trim().refine(isPath, "a site path such as /work/");
+const https = z.string().trim().refine(isWeb, "an https address such as https://www.example.com/").transform(whole);
+/** An address outside the site: https, an email or a phone number. */
+const outside = z.string().trim().refine(v => isWeb(v) || isEmail(v) || isPhone(v), "an https address, an email (mailto:name@example.com) or a phone number (tel:+1 555 0100)").transform(whole);
+/** A link people may change, as a string: any of them, or a page or a file of the site. */
+export const href = z.union([sitePath, outside]);
 
 // ---------- Page settings (guide 13) ----------
 const shareImage = z.object({ file: z.string().nullable() });
