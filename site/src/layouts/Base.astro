@@ -135,8 +135,8 @@ const entry = REVIEW ? ldText({
       const lenis = getLenis();
       if (lenis) useScroller({ y: () => lenis.scroll, to: y => lenis.scrollTo(y, { immediate: true }) });
       startMotion({ file: motionFile, tokens });
+      start(); // first: it's what shows the page, so a fault in anything after it hides nothing
       titles();
-      start();
       marquees();
       films();
       tabs();

@@ -42,8 +42,8 @@ Mark each block; `src/scripts/motion/reveal.ts` does the rest:
 <p data-reveal {...nd(k.work_intro)}>{h.work_intro}</p>
 <ul data-reveal-list>{items.map(i => <li>...</li>)}</ul>   <!-- each child reveals on its own -->
 ```
-- A block reveals when its top passes 92% of the window: fades over `reveal`, rises `distance.rise` over `rise`, in reading order with the capped stagger.
-- **Hide with `opacity`, never `autoAlpha` or `visibility`:** the Tab key passes over anything `visibility: hidden`, so every link and button still under the window would be out of a keyboard's reach. A block that takes the focus before it has come in shows at once. `npm run check:pages` presses Tab through every page and fails on one it can't reach.
+- A block reveals when its top passes 92% of the window, or at the page's end when it sits too near it for that (`enters` in `motion/enter.ts`): fades over `reveal`, rises `distance.rise` over `rise`, in reading order with the capped stagger.
+- **Hide with `opacity`, never `autoAlpha` or `visibility`,** in every script (`scripts/motion.test.mjs` refuses them): the Tab key passes over anything `visibility: hidden`, so every link and button still under the window would be out of a keyboard's reach. A block that takes the focus before it has come in shows at once, without moving it: a press gives the focus too, and a button that jumps under the pointer misses its click. `npm run check:pages` presses Tab through every page and fails on one it can't reach, and on a block still hidden at the page's end.
 - `global.css` hides marked blocks only while scripts run with motion on (`.js:not(.motion-ready)`), so a page without its script, or with reduced motion, shows everything.
 - A card or panel reveals as one; a list or grid reveals item by item (`data-reveal-list`), never as one block.
 - An element with its own transitions keeps them; never put `data-reveal` on an element a loop animates.
