@@ -19,7 +19,7 @@ const { open, variant = "style-2", id = idOf(open.key) } = Astro.props;
 ---
 <div class="kit-popover" data-kit-popover style={`--kit-anchor: --${id}`}>
   <Button variant={variant} class="kit-popover-button" popovertarget={id} data-popover-open nd={nd(open.key)}>{open.value}</Button>
-  <div id={id} popover="auto" class="kit-popover-panel">
+  <div id={id} popover="auto" class="kit-popover-panel" data-lenis-prevent>
     <div class="flex max-w-prose flex-col gap-12 p-24"><slot /></div>
   </div>
 </div>

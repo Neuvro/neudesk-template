@@ -1,9 +1,10 @@
 // Pages in a real browser (docs/kit/11-quality.md): at each size, no console error (CSP violations included), no
 // horizontal scroll, no request to another origin, nothing stored before the visitor chooses (Neudesk's site guide
 // 16.5); axe at WCAG 2.2 AA at 1440 x 900, light motion and reduced; at 1440 the Tab key reaches every link, button and
-// field of a page just opened, and at 390 every menu and popover opens inside the screen. Then the cookie banner once: on a site with
+// field of a page just opened, nothing is still hidden at a page's end, and at 390 every menu and popover opens inside the screen; the
+// wheel over an open dialog leaves the page behind still. Then the cookie banner once: on a site with
 // something to ask, Accept keeps the choice (the consent file's record, `nd-consent`) and it holds on the next page; on one
-// with nothing to ask (guide 16.4), it never opens by itself. On both the footer opens its settings, axe clean open. What each location rule loads and stores before a choice and after Accept is `neudesk consent scan --run`'s
+// with nothing to ask (guide 16.4), it never opens by itself. On both the footer opens its settings, axe clean open, the page beside them still pressable. What each location rule loads and stores before a choice and after Accept is `neudesk consent scan --run`'s
 // (Neudesk's site guide 16.9), on the review build.
 //   node scripts/check-pages.mjs <base url> [paths...]     paths default to every page the build made (each index.html in dist/), and a missing page (the 404)
 // Serve the production build with its real headers first: npm run build && npx wrangler dev
@@ -49,7 +50,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const problems = [];
 /** What the Tab key can't reach: every link, button and field there is once the page has been scrolled through, less what
  *  Tab stopped at on a page just opened. A load-in that hides with `visibility` fails here. One radio of a group counts. */
-const unreached = async page => {
+const unreached = async (page, where) => {
   await page.evaluate(() => {
     window.__reached = new Set();
     document.addEventListener("focusin", e => window.__reached.add(e.target));
@@ -60,6 +61,10 @@ const unreached = async page => {
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= total; y += 600) { await page.evaluate(top => window.scrollTo(0, top), y); await page.waitForTimeout(120); }
   await page.waitForTimeout(1200);
+  // At the page's end every load-in has played, its last line's too.
+  const unseen = await page.evaluate(() => [...document.querySelectorAll("[data-reveal], [data-reveal-list] > *")]
+    .filter(el => el.checkVisibility({ visibilityProperty: true }) && +getComputedStyle(el).opacity < 1).map(el => (el.textContent.trim() || el.tagName).slice(0, 40)));
+  if (unseen.length) problems.push(`${where}: still hidden once scrolled to its end: ${unseen.slice(0, 5).join("; ")}`);
   return page.evaluate(all => [...document.querySelectorAll(all)]
     .filter(el => el.tabIndex >= 0 && !window.__reached.has(el) && !el.closest("[inert]") && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }))
     .filter(el => el.type !== "radio" || ![...document.getElementsByName(el.name)].some(o => window.__reached.has(o)))
@@ -114,7 +119,7 @@ const look = async (path, [width, height, scale = 1], reduce) => {
   if (width === 390 && !reduce) for (const m of await hanging(page)) problems.push(`${where}: hangs off the screen when opened: ${m}`);
   if (width === 1440 && !reduce) {
     await page.goto(base + path, { waitUntil: "load" });
-    const missed = await unreached(page);
+    const missed = await unreached(page, where);
     if (missed.length) problems.push(`${where}: the Tab key passes over ${missed.length}: ${missed.slice(0, 5).join("; ")}`);
   }
   await page.close();
@@ -158,13 +163,39 @@ const banner = async () => {
   await page.click("[data-consent-open]");
   await page.waitForTimeout(900);
   if (!(await page.isVisible("[data-consent-settings]"))) problems.push("banner: the footer's cookie settings didn't open its settings");
+  // Beside its panel the page can still be pressed.
+  const covers = await page.evaluate(() => {
+    const box = document.querySelector("[data-consent]").getBoundingClientRect(), panel = document.querySelector("[data-consent-panel]").getBoundingClientRect();
+    return [(box.left + panel.left) / 2, (box.right + panel.right) / 2].some(x => (x < panel.left - 1 || x > panel.right + 1) && document.elementFromPoint(x, panel.top + panel.height / 2)?.closest("[data-consent]"));
+  });
+  if (covers) problems.push("banner: the page beside its panel can't be pressed");
   await page.evaluate(AXE);
   const audit = await page.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }));
   for (const v of audit.violations) problems.push(`banner open: axe ${v.id} (${v.impact}): ${v.help}: ${v.nodes[0].target.join(" ")}`);
   await page.close();
 };
+// A dialog, where the build has one: the wheel over it never moves the page behind.
+const dialog = async () => {
+  const file = path => `${existsSync("dist/client") ? "dist/client" : "dist"}${path}index.html`;
+  const path = paths.find(p => existsSync(file(p)) && readFileSync(file(p), "utf8").includes("data-dialog-open"));
+  if (!path) return;
+  const page = await browser.newPage({ viewport: { width: 1366, height: 400 } });
+  page.setDefaultTimeout(5000);
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.waitForTimeout(1200);
+  await page.click("[data-dialog-open]");
+  await page.waitForTimeout(700);
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(683, 200);
+  for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(80); }
+  await page.waitForTimeout(900);
+  const moved = await page.evaluate(y => Math.round(window.scrollY - y), before);
+  if (moved) problems.push(`${path}: the wheel over an open dialog moved the page behind it by ${moved}px`);
+  await page.close();
+};
 // A step the page doesn't allow is one more problem, so what the pages showed is still printed.
 await banner().catch(e => problems.push(`banner: ${e.message.split("\n")[0]}`));
+await dialog().catch(e => problems.push(`dialog: ${e.message.split("\n")[0]}`));
 await browser.close();
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
 console.log(`pages: ${paths.length} pages at ${SIZES.length} sizes, no errors, no sideways scroll, every control within the Tab key's reach, no other origins, nothing stored before a choice, axe clean; ${ASKS ? "the banner's Accept, next page and reopen" : "no banner, with nothing to ask, and the footer's settings"} as designed`);
