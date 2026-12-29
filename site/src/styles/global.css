@@ -14,6 +14,8 @@
 
 @layer base {
   html { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); }
+  /* A line break typed in Neudesk is a "\n" in the content: here it is one on the page (Neudesk's site guide, 3.11). */
+  h1, h2, h3, h4, p, li, dt, dd, blockquote, label, a, button { white-space: pre-line; }
   :focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 }
 
