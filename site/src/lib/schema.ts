@@ -231,7 +231,7 @@ const ui = z.object({
 export const site = z.object({
   lang: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/), name: words, skip_link: words, email: z.email(), ui,
   /** The region links' label, and each region's name by its code (src/config/regions.json). */
-  regions_label: words, region_names: z.record(z.string().regex(/^[a-z]{2,3}$/), words),
+  regions_label: words, region_names: z.record(z.string().regex(/^[a-z]{2,8}$/), words),
 });
 /** A menu's links are lists Neudesk may change (neudesk.json `lists`): one with no words yet is accepted and not shown. */
 export const navigation = z.object({ label: words, items: z.array(z.object({ label: text, link, new_tab: newTab })) });

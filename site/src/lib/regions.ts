@@ -9,7 +9,7 @@ export type Region = { code: string; prefix: string; language: string; follows?:
 export const REGIONS: readonly Region[] = config.regions;
 export const SOURCE: Region = REGIONS[0]!;
 for (const r of REGIONS) {
-  if (!/^[a-z]{2,3}$/.test(r.code) || !/^\/([a-z]{2,3}\/)?$/.test(r.prefix) || !/^[a-z]{2,3}-[A-Z]{2}$/.test(r.language)) {
+  if (!/^[a-z]{2,8}$/.test(r.code) || !/^\/([a-z]{2,8}\/)?$/.test(r.prefix) || !/^[a-z]{2,3}-[A-Z]{2}$/.test(r.language)) {
     throw new Error(`src/config/regions.json: ${JSON.stringify(r)} isn't a region (code, /prefix/, language such as en-GB)`);
   }
 }
