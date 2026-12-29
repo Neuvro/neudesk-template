@@ -7,12 +7,12 @@ import Action from "../ui/Action.astro";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { pricingView } from "../../lib/content";
 import { component } from "../../lib/component";
-interface Props { view: ReturnType<typeof pricingView>; variant: "cards" | "rows" }
-const { view: v, variant } = Astro.props;
+interface Props { view: ReturnType<typeof pricingView>; variant: "cards" | "rows"; heading?: "h1" | "h2" | undefined }
+const { view: v, variant, heading } = Astro.props;
 const cards = variant === "cards";
 ---
 <section class="wrap section flex flex-col gap-48" aria-labelledby="pricing-title" data-section="pricing" data-variant={variant} {...component("pricing")}>
-  <SectionHead id="pricing-title" title={v.title} intro={v.intro} />
+  <SectionHead heading={heading} id="pricing-title" title={v.title} intro={v.intro} />
   <ul class:list={cards ? "grid gap-24 sm:grid-cols-2 md:grid-cols-3" : "flex flex-col"} data-reveal-list>
     {v.plans.map(p => (
       <li class:list={cards ? "flex flex-col gap-24 rounded-lg bg-surface p-32" : "grid gap-24 border-t border-line py-32 sm:grid-cols-2 md:grid-cols-12 md:items-center md:gap-32"}>
