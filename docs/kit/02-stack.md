@@ -32,6 +32,7 @@ AGENTS.md, CLAUDE.md          the instruction set
 neudesk.json                  Neudesk's contract file (03-neudesk.md); its paths start at the root (`site/src/content`)
 docs/                         this kit, and the site's own docs (docs/project/)
 scripts/guard.mjs             refuses a deploy that would be public or indexed before launch, or with another site's names
+scripts/launched.json         whether the site is public: false until launch day (08-seo.md section 11)
 scripts/neudesk-update.mjs    what neudesk-update.yml runs
 scripts/cloudflare/README.md  the deploys' secrets and variables
 .github/workflows/

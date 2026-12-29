@@ -1,0 +1,4 @@
+{
+  "$comment": "Whether the site is public. false: production stays behind Cloudflare Access and out of search engines. true, on launch day only (docs/kit/08-seo.md section 11): production must be open and indexable. Staging is private either way. scripts/guard.mjs and site/worker/config.test.mjs hold both Workers to it.",
+  "launched": false
+}
