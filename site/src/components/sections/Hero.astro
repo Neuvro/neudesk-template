@@ -4,6 +4,7 @@
 // Its picture may be a video where neudesk.json's `media.video` names the field (Media, guide 11.13).
 import Action from "../ui/Action.astro";
 import Media from "../ui/Media.astro";
+import { sizesOf } from "../../lib/images";
 import { nd } from "@neudesk-app/astro/runtime";
 import type { heroView } from "../../lib/content";
 import { component } from "../../lib/component";
@@ -22,7 +23,7 @@ const split = variant === "split";
       </div>
     </div>
     <div class:list={[split && "md:col-span-5"]} data-reveal>
-      <Media class="aspect-video w-full rounded-lg bg-surface" media={v.image} width={1600} loading="eager" />
+      <Media class="aspect-video w-full rounded-lg bg-surface" media={v.image} sizes={sizesOf(split ? { sm: 1 / 2, md: 5 / 12 } : {})} width={1600} loading="eager" />
     </div>
   </div>
 </section>

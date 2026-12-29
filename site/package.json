@@ -18,7 +18,7 @@
     "test": "node --test worker/*.test.mjs integrations/*.test.mjs scripts/*.test.mjs ../scripts/*.test.mjs",
     "guard": "node ../scripts/guard.mjs",
     "check:motion": "neudesk-motion-check",
-    "check:seo": "neudesk seo dist",
+    "check:seo": "neudesk seo dist && node scripts/check-pictures.mjs dist",
     "check:builds": "neudesk compare dist dist-review",
     "check:neudesk": "neudesk precheck .. --keys dist-review",
     "check:handover": "neudesk handover dist-review --dry-run",

@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/ui/Card.astro";
+import { sizesOf } from "../../../lib/images";
 import PageHeader from "../../../components/ui/PageHeader.astro";
 import { pagesIn, posts, metaOf, keyAt, localPath, regionsOf, regionParam, type Region } from "../../../lib/content";
 import { collectionLd } from "@neudesk-app/astro/runtime";
@@ -21,7 +22,7 @@ const abs = (p: string) => new URL(localPath(p, region), Astro.site).href;
       {posts.map(p => (
         <li>
           <Card href={localPath(p.path, region)} title={{ value: p.data.title, key: p.key("title") }} summary={{ value: p.data.summary, key: p.key("summary") }}
-            cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }}
+            cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }} sizes={sizesOf({ md: 1 / 3 })}
             eyebrow={[{ value: j.type_labels[p.data.type], key: keyAt(journal, `type_labels.${p.data.type}`) }, { value: p.data.date, key: p.key("date") }]} />
         </li>
       ))}

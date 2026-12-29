@@ -1,6 +1,7 @@
 ---
 // Selected work: the published projects as cards, two columns from 1024, with a link to all of them.
 import Card from "../ui/Card.astro";
+import { sizesOf } from "../../lib/images";
 import { nd, ndHidden } from "@neudesk-app/astro/runtime";
 import type { workView } from "../../lib/content";
 import { component } from "../../lib/component";
@@ -16,7 +17,7 @@ const { view: v, variant, heading: Heading = "h2" } = Astro.props;
     {v.projects.map(p => (
       <li>
         <Card href={p.href} title={{ value: p.data.title, key: p.key("title") }} summary={{ value: p.data.summary, key: p.key("summary") }}
-          cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }} />
+          cover={{ file: p.data.cover, alt: p.data.cover_alt, key: p.key("cover") }} sizes={sizesOf({ sm: 1 / 2 })} />
       </li>
     ))}
   </ul>

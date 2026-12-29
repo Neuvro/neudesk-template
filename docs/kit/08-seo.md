@@ -53,7 +53,8 @@ JSON-LD, built from what the page shows, never claiming anything the page doesn'
 ## 7. Pictures
 - Alt text from content, describing what the picture shows and why it's there (`09-copy.md` section 5). Decorative pictures: empty alt.
 - Descriptive file names (`harbour-identity-poster.webp`), not `IMG_0042`.
-- Astro's `<Image>` / `<Picture>` makes the sizes and modern formats; set `sizes` from the frame's widths; width and height always set; lazy below the first screen; the first screen's main picture loads eagerly with `fetchpriority="high"`.
+- Astro's `<Image>` / `<Picture>` makes the sizes and modern formats: `widths={WIDTHS}`, and `sizes={sizesOf({ sm: 1 / 2, md: 5 / 12 })}`, the picture's share of the page's width from each breakpoint, read off the frame (both in `src/lib/images.ts`; `Media` and `Card` take `sizes` from their caller). Width and height always set; lazy below the first screen; the first screen's main picture loads eagerly with `fetchpriority="high"` (`Media` adds it).
+- A picture or a font is a file of its own, never written into a page or a style as data (`assetsInlineLimit: 0` in `astro.config.mjs`). `npm run check:seo` fails on one that is, and on a picture in one width only.
 
 ## 8. Speed (it's part of search)
 Google's "good" thresholds for real visitors: **Largest Contentful Paint within 2.5 s, Interaction to Next Paint within 200 ms, Cumulative Layout Shift under 0.1.**

@@ -1,6 +1,7 @@
 ---
 // Media: one field that shows a picture or a video (guide 11.13; the field is named in neudesk.json's `media.video`).
-// A picture is Astro's Image, as before. A video is a <video> from media.dir with the value's options: muted and inline
+// A picture is Astro's Image, made at each of WIDTHS, the browser choosing by `sizes` (lib/images.ts, `sizesOf`); an eager
+// one, the first screen's, is fetched before anything else. A video is a <video> from media.dir with the value's options: muted and inline
 // whenever it plays by itself, its poster first, `start` and `end` as the media fragment, `fit` and `focus` as
 // object-fit and object-position. A `fade` above 0 is a seamless loop: a second copy of the video, crossfading at the
 // seam (../../scripts/parts/film.ts). It never starts itself for someone who asks for less motion (the poster shows, with
@@ -8,12 +9,12 @@
 // Play where it doesn't. The field's
 // key is on the element holding it, kind `image`, so Neudesk's editor finds the picture or the video there.
 import { Image, getImage } from "astro:assets";
-import { image } from "../../lib/images";
+import { WIDTHS, image } from "../../lib/images";
 import { isVideo, video } from "../../lib/videos";
 import { nd } from "@neudesk-app/astro/runtime";
 import { uiView, type Media } from "../../lib/content";
-interface Props { media: Media; class?: string; width?: number; loading?: "eager" | "lazy" }
-const { media: m, class: cls, width = 1600, loading = "lazy" } = Astro.props;
+interface Props { media: Media; /** How wide it's drawn: `sizesOf`. */ sizes: string; class?: string; width?: number; loading?: "eager" | "lazy" }
+const { media: m, sizes, class: cls, width = 1600, loading = "lazy" } = Astro.props;
 const o = m.options;
 const fit = o?.fit === "contain" ? "object-contain" : "object-cover";
 const focus = o && o.focus !== "50% 50%" ? o.focus : undefined;
@@ -44,7 +45,8 @@ const button = film && !o?.controls;
     )}
   </div>
 ) : (
-  <Image class:list={[fit, cls]} src={image(m.file)} alt={m.alt} width={width} loading={loading} data-focus={focus} {...nd(m.key, "image")} />
+  <Image class:list={[fit, cls]} src={image(m.file)} alt={m.alt} width={width} widths={WIDTHS} sizes={sizes} loading={loading}
+    fetchpriority={loading === "eager" ? "high" : undefined} data-focus={focus} {...nd(m.key, "image")} />
 )}
 <style>
   /* The twin waits under the film, unseen, until the seam; its fade is the value's own length (set by the script). */
