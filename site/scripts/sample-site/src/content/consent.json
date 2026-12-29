@@ -1,0 +1,177 @@
+{
+  "consent": 2,
+  "version": 1,
+  "askAgainFrom": 1,
+  "updated": "2026-12-21",
+  "categories": [
+    {
+      "id": "necessary",
+      "required": true
+    },
+    {
+      "id": "preferences"
+    },
+    {
+      "id": "analytics"
+    },
+    {
+      "id": "marketing"
+    }
+  ],
+  "services": [
+    {
+      "id": "neudesk-consent",
+      "name": "Cookie choice",
+      "provider": "",
+      "category": "necessary",
+      "policy": null,
+      "hosts": [],
+      "consentMode": [],
+      "advanced": false,
+      "cookies": [
+        {
+          "name": "nd-consent",
+          "pattern": false,
+          "kind": "localStorage",
+          "party": "first"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "everywhere",
+      "where": [
+        "*"
+      ],
+      "ask": "banner",
+      "months": 6,
+      "states": {
+        "necessary": "always",
+        "preferences": "until_yes",
+        "analytics": "until_yes",
+        "marketing": "until_yes"
+      }
+    }
+  ],
+  "signals": {
+    "ad_storage": "marketing",
+    "analytics_storage": "analytics",
+    "ad_user_data": "marketing",
+    "ad_personalization": "marketing",
+    "functionality_storage": "preferences",
+    "personalization_storage": "preferences"
+  },
+  "policy": {
+    "page": "/legal/cookies/",
+    "write": "own"
+  },
+  "translations": [
+    {
+      "languages_code": "en-US",
+      "title": "Sample cookie banner, supplied by the owner",
+      "body": "Sample words about cookies, supplied by the owner. Nothing but necessary storage is used until you choose, and you can change your choice at any time from the cookie settings link at the foot of every page.",
+      "accept": "Accept all",
+      "reject": "Reject all",
+      "choose": "Choose",
+      "save": "Save choices",
+      "reopen": "Cookie settings",
+      "policy_link": "Sample cookie policy",
+      "gpc": "Your browser sends Global Privacy Control, so everything but necessary storage is off.",
+      "reloading": "Updating the page to apply your choice",
+      "labels": {
+        "necessary": {
+          "name": "Necessary",
+          "description": "Sample description, supplied by the owner: keeps your cookie choices. Always on."
+        },
+        "preferences": {
+          "name": "Preferences",
+          "description": "Sample description, supplied by the owner: remembers choices such as a region. This sample site stores nothing in it yet."
+        },
+        "analytics": {
+          "name": "Analytics",
+          "description": "Sample description, supplied by the owner: counts visits. This sample site loads no analytics."
+        },
+        "marketing": {
+          "name": "Marketing",
+          "description": "Sample description, supplied by the owner: measures campaigns. This sample site loads no marketing."
+        }
+      },
+      "services": {
+        "neudesk-consent": {
+          "purpose": "Remembers your cookie choice.",
+          "durations": {
+            "nd-consent": "Until you change your choice"
+          }
+        }
+      },
+      "document": {
+        "table": {
+          "name": "Name",
+          "provider": "Provider",
+          "purpose": "Purpose",
+          "duration": "How long",
+          "party": "Set by",
+          "first": "This site",
+          "third": "Another company",
+          "unstated": "Not stated by the provider",
+          "always": "Always on",
+          "none": "This group uses no cookies."
+        }
+      }
+    },
+    {
+      "languages_code": "en-GB",
+      "title": "Sample UK cookie banner, supplied by the owner (a sample translation)",
+      "body": "Sample words about cookies, supplied by the owner. Nothing but necessary storage is used until you choose, and you can change your choice at any time from the cookie settings link at the foot of every page.",
+      "accept": "Accept all",
+      "reject": "Reject all",
+      "choose": "Choose",
+      "save": "Save choices",
+      "reopen": "Cookie settings",
+      "policy_link": "Sample cookie policy",
+      "gpc": "Your browser sends Global Privacy Control, so everything but necessary storage is off.",
+      "reloading": "Updating the page to apply your choice",
+      "labels": {
+        "necessary": {
+          "name": "Necessary",
+          "description": "Sample description, supplied by the owner: keeps your cookie choices. Always on."
+        },
+        "preferences": {
+          "name": "Preferences",
+          "description": "Sample description, supplied by the owner: remembers choices such as a region. This sample site stores nothing in it yet."
+        },
+        "analytics": {
+          "name": "Analytics",
+          "description": "Sample description, supplied by the owner: counts visits. This sample site loads no analytics."
+        },
+        "marketing": {
+          "name": "Marketing",
+          "description": "Sample description, supplied by the owner: measures campaigns. This sample site loads no marketing."
+        }
+      },
+      "services": {
+        "neudesk-consent": {
+          "purpose": "Remembers your cookie choice.",
+          "durations": {
+            "nd-consent": "Until you change your choice"
+          }
+        }
+      },
+      "document": {
+        "table": {
+          "name": "Name",
+          "provider": "Provider",
+          "purpose": "Purpose",
+          "duration": "How long",
+          "party": "Set by",
+          "first": "This site",
+          "third": "Another company",
+          "unstated": "Not stated by the provider",
+          "always": "Always on",
+          "none": "This group uses no cookies."
+        }
+      }
+    }
+  ]
+}

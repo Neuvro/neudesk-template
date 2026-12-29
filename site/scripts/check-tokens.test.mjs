@@ -14,7 +14,9 @@ function said(markup) {
   const root = mkdtempSync(join(tmpdir(), "tokens-"));
   try {
     for (const d of ["src/styles", "src/lib", "design", "scripts"]) mkdirSync(join(root, d), { recursive: true });
-    for (const f of ["design/tokens.json", "scripts/tokens.mjs", "scripts/check-tokens.mjs"]) cpSync(join(site, f), join(root, f));
+    // The sample's tokens, not the site's: people change those in Neudesk.
+    cpSync(join(site, "scripts/sample-site/design/tokens.json"), join(root, "design/tokens.json"));
+    for (const f of ["scripts/tokens.mjs", "scripts/check-tokens.mjs"]) cpSync(join(site, f), join(root, f));
     writeFileSync(join(root, "src/One.astro"), markup);
     const r = spawnSync(process.execPath, ["scripts/check-tokens.mjs"], { cwd: root, encoding: "utf8" });
     return r.status === 0 ? null : r.stderr;

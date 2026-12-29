@@ -1,0 +1,7 @@
+{
+ "$comment": "The site's regions, read by the build and by Neudesk (neudesk.json localization.regions): each region's code (the manifest's region and the consent file's region key), the address its pages are built under, its language (the code of its language row in content files), and the region whose words it takes where its row has none. The first is the source: its pages at the root, its language neudesk.json's content.languages.source. The names visitors read are in globals/site.json.",
+ "regions": [
+  { "code": "us", "prefix": "/", "language": "en-US" },
+  { "code": "uk", "prefix": "/uk/", "language": "en-GB", "follows": "us" }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "seo_title": "Sample contact page | Sample site name",
+ "seo_description": "Sample description of the contact page for search results and sharing, supplied by the owner.",
+ "share_title": "",
+ "share_description": "",
+ "share_image": { "file": null },
+ "share_image_alt": "",
+ "seo_noindex": false,
+ "seo_canonical": "",
+ "hidden": false,
+ "title": "Contact",
+ "intro": "Sample introduction to getting in touch, supplied by the owner.",
+ "form_note": "This is a sample form. It sends nothing anywhere, and nothing you type leaves this page: the owner connects it to their own system before the site goes live.",
+ "fields": {
+  "name": { "label": "Name", "hint": "", "error": "Enter your name." },
+  "email": { "label": "Email", "hint": "Sample hint, supplied by the owner: what the address is used for.", "error": "Enter an email address like name@example.com." },
+  "message": { "label": "Message", "hint": "", "error": "Enter a message." }
+ },
+ "submit_label": "Send the sample message",
+ "errors_title": "Check these before sending:",
+ "sent_title": "Nothing was sent.",
+ "sent_body": "This sample form posts nowhere: what you typed stayed on this page. The owner connects the form to their own system before the site goes live.",
+ "email_intro": "Or write to the sample address:"
+}

@@ -1,14 +1,21 @@
 // What people may do in Neudesk must build: neudesk.json offers each of these edits, so none may stop a publish or
-// leave a page broken. One copy of the site gets them all, and both builds are read.
+// leave a page broken. One copy of the site gets them all, and both builds are read. It's the site's code with the
+// sample content in sample-site/, never the site's own: people change that every day in Neudesk, and a test that knew
+// its words, its order or its addresses would stop their publish. Where the code asks for a new field
+// (src/lib/schema.ts), add it there too.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
+const sample = fileURLToPath(new URL("sample-site", import.meta.url));
+/** What people change in Neudesk (neudesk.json: content, media, downloads, site files, regions, design), and what a build makes. */
+const NOT_CODE = ["src/content", "src/assets/img", "src/config/regions.json", "design/tokens.json", "public", "scripts/sample-site",
+  "node_modules", "dist", "dist-review", ".astro", ".cache", ".wrangler"].map(p => join(site, p));
 let root;
 const at = (...p) => join(root, "site", ...p);
 const edit = (file, change) => {
@@ -20,11 +27,21 @@ const run = (...args) => {
   try { return execFileSync(process.execPath, args, { cwd: at(), stdio: "pipe", encoding: "utf8", env: { ...process.env, NEUDESK_REVIEW: "", ASTRO_TELEMETRY_DISABLED: "1" } }); }
   catch (e) { throw new Error(`${args.join(" ")}\n${`${e.stdout}\n${e.stderr}`.trim().split("\n").slice(-15).join("\n")}`); }
 };
+const build = () => { run("node_modules/astro/bin/astro.mjs", "build"); run("scripts/build-review.mjs"); };
 const page = (path, dist = "dist") => readFileSync(at(dist, path, "index.html"), "utf8");
+const plain = html => html.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;|&#38;/g, "&");
+const links = html => [...html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)].map(m => plain(m[1]));
 
 before(() => {
   root = mkdtempSync(join(tmpdir(), "site-edits-"));
-  cpSync(site, at(), { recursive: true, filter: f => !["node_modules", "dist", "dist-review", ".astro", ".cache", ".wrangler"].includes(basename(f)) });
+  cpSync(site, at(), { recursive: true, filter: f => !NOT_CODE.includes(f) });
+  cpSync(sample, at(), { recursive: true });
+  cpSync(join(site, "public/_headers"), at("public/_headers"));
+  // A video and documents: only their names matter to a build.
+  for (const f of ["src/assets/img/sample.mp4", "public/files/sample.pdf", "public/files/o'neill.pdf", "public/llms.txt"]) {
+    mkdirSync(dirname(at(f)), { recursive: true });
+    writeFileSync(at(f), "sample");
+  }
   // .gitignore too: Tailwind reads every file it doesn't name, a build's own output included.
   for (const f of ["neudesk.json", ".gitignore"]) cpSync(join(site, "..", f), join(root, f));
   // The review build names the commit it's of.
@@ -37,8 +54,8 @@ before(() => {
   // A link of each kind Neudesk's link editor writes, in each place it's offered.
   edit("pages/home.json", d => {
     d.pricing_href = "tel:+1 555 0100";
-    d.cta_primary.href = "mailto:name@example.com?subject=Hello%20there";
-    d.cta_secondary.href = "/files/sample-document-280c59a0.pdf";
+    d.cta_primary.href = 'mailto:name@example.com?subject=Hello "there" & all';
+    d.cta_secondary.href = "/files/o'neill.pdf";
   });
   edit("pages/landing.json", d => {
     d.hero_secondary_href = "https://www.example.com/a?b=c#d";
@@ -48,8 +65,7 @@ before(() => {
   edit("globals/footer.json", d => { d.columns[0].links[0].link = { type: "external", url: "tel:5550100" }; });
   // Three pages taken off the site.
   for (const p of ["work", "journal", "legal"]) edit(`pages/${p}.json`, d => { d.hidden = true; });
-  run("node_modules/astro/bin/astro.mjs", "build");
-  run("scripts/build-review.mjs");
+  build();
 });
 after(() => root && rmSync(root, { recursive: true, force: true }));
 
@@ -67,8 +83,7 @@ test("the two builds are the same page", () => {
 test("a link goes wherever Neudesk's link editor can send it, the same in every region", () => {
   for (const r of ["", "uk"]) {
     const home = page(r), landing = page(join(r, "landing"));
-    for (const href of ["tel:+1 555 0100", "mailto:name@example.com?subject=Hello%20there", "/files/sample-document-280c59a0.pdf", "tel:5550100"]) assert.ok(home.includes(`href="${href}"`), `${r}: ${href}`);
-    assert.match(home, /href="mailto:o(?:'|&#39;|&#x27;)name@example\.com"/);
+    for (const href of ["tel:+1 555 0100", 'mailto:name@example.com?subject=Hello "there" & all', "/files/o'neill.pdf", "tel:5550100", "mailto:o'name@example.com"]) assert.ok(links(home).includes(href), `${r}: ${href}`);
     assert.ok(landing.includes('href="/llms.txt"'), r);
   }
 });
@@ -81,13 +96,17 @@ test("a page off the site has no link left that the code made", () => {
   assert.match(page("work/sample-project-one", "dist-review"), /<a [^>]*href="\/work\/"[^>]*data-nd-hidden/);
 });
 
-test("a video that neither plays by itself nor has the browser's controls has a Play button", () => {
+test("a video with no controls has a Play button, and a page with every section hidden still has its heading", () => {
   edit("pages/landing.json", d => {
-    d.sections[0].hidden = false;
+    d.sections.find(s => s.section === "hero").hidden = false;
     Object.assign(d.hero_image, { autoplay: false, controls: false });
   });
-  run("node_modules/astro/bin/astro.mjs", "build");
-  const words = JSON.parse(readFileSync(at("src/content/globals/site.json"), "utf8")).ui;
+  edit("globals/site.json", d => { d.ui.film_play = "Sample play & more"; });
+  edit("pages/home.json", d => { for (const s of d.sections) s.hidden = true; });
+  build();
   const button = page("landing").match(/<button[^>]*data-film-toggle[\s\S]*?<\/button>/)?.[0];
-  assert.ok(button?.includes(`>${words.film_play}<`), button ?? "no button");
+  assert.ok(plain(button ?? "").includes(">Sample play & more<"), button ?? "no button");
+  for (const f of ["", "uk"]) assert.equal(page(f).match(/<h1\b/g)?.length, 1, f || "home");
+  run("node_modules/.bin/neudesk", "seo", "dist");
+  run("node_modules/.bin/neudesk", "compare", "dist", "dist-review");
 });
