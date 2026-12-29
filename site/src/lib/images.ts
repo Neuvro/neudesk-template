@@ -11,8 +11,9 @@ export const image = (file: string): ImageMetadata => {
   return img;
 };
 
-/** The widths every picture is made at, so each screen fetches one of about its own size; none wider than the file itself. */
-export const WIDTHS = [240, 480, 800, 1200, 1600, 2400];
+/** The widths every picture is made at, so each screen fetches one of about its own size; none wider than the file itself.
+ *  Each one more is made for every picture on the site, in every build: four, and no more. */
+export const WIDTHS = [480, 800, 1200, 1600];
 /** How wide a picture is drawn, for the browser to choose by (`sizes`): its share of the page's width, from each
  *  breakpoint where that changes (`{ base: 1, sm: 1 / 2, md: 5 / 12 }`: whole on phones, half from 640, five of twelve
  *  columns from 1024). Past the page's own widest it grows no more. */
