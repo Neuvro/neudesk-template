@@ -19,7 +19,7 @@ The prompt that starts this: `docs/kit/prompts/1-setup.md`.
 | A Figma account | The page designs and the style guide (phases 2 and 3) | The Figma MCP server's limits depend on the plan and seat: check Figma's current terms and note them |
 | Claude Code, or another coding agent | You | The owner's own |
 | A domain (can wait until launch) | The live address | The registrar's price |
-| An invitation to Neudesk from Neuvro | Editing and publishing once connected (phase 5) | As agreed with Neuvro |
+| An invitation to Neudesk from Novensum | Editing and publishing once connected (phase 5) | As agreed with Novensum |
 
 Neudesk hosts nothing and needs no key from the site: the live site runs on the owner's own Cloudflare account and the code lives in the owner's own GitHub. Neudesk is connected at phase 5 through its GitHub App.
 
@@ -74,14 +74,14 @@ Use the question tool (AGENTS.md, How to ask the owner). Record each answer in `
 4. Nothing else globally: Astro, Wrangler, Playwright and Lighthouse come with the project (`npm ci`).
 - **Check:** each command answers.
 
-## Step 4. The starter: a copy of Neuvro's template site
-The site starts as a copy of Neuvro's template site, `Neuvro/neudesk-template` (public, MIT): Astro, Tailwind, GSAP, the token system, the content loaders and schemas, Neudesk's keys and manifest, the cookie banner and its consent file, two regions, a sample form, a redirects file, a downloads folder, the staging gate, the security headers, the checks and the five workflows. Its `README.md` says where each part is and which check proves it. The site is in `site/`. Every word in it is sample content, which phases 1 to 4 replace.
+## Step 4. The starter: a copy of Novensum's template site
+The site starts as a copy of Novensum's template site, `Neuvro/neudesk-template` (public, MIT): Astro, Tailwind, GSAP, the token system, the content loaders and schemas, Neudesk's keys and manifest, the cookie banner and its consent file, two regions, a sample form, a redirects file, a downloads folder, the staging gate, the security headers, the checks and the five workflows. Its `README.md` says where each part is and which check proves it. The site is in `site/`. Every word in it is sample content, which phases 1 to 4 replace.
 1. **Get the template.** `git clone --depth 1 https://github.com/Neuvro/neudesk-template ../template`, then copy everything but its `.git` folder into the repository's root (`rsync -a --exclude .git ../template/ .`). Note the template's commit in `docs/project/accounts.md` (`git -C ../template rev-parse HEAD`): it says which kit the site started from. Then delete `../template`. If this folder already is the template's own clone (prompt 1), delete its `.git` folder after noting the commit, and make the repository from what is left.
 2. **Make it the owner's**, in one commit:
    - take the template's note (the quoted block under the first heading) out of `AGENTS.md` and `CLAUDE.md`, and rewrite the opening of `README.md` for the site (keep its tables: they are this site's map until phase 4 changes them);
    - the site's short name (step 1) for the template's: the Worker's `name` and its databases' names in `site/wrangler.production.jsonc`, the same with `-staging` in `site/wrangler.staging.jsonc`, `name` in `site/package.json` (then `npm install --package-lock-only` in `site/`), and the Workers' row in `README.md`;
    - the rate limits' numbers: every `namespace_id` in the two Worker files, each a number no other site on the owner's Cloudflare account has (a limit is counted per number for the whole account, so two sites with the template's numbers would block each other's visitors). The guard refuses the template's own;
-   - Neuvro's weekly job, which is the template's: delete `.github/workflows/weekly-packages.yml`, `scripts/weekly-packages.mjs` and `scripts/weekly-packages.test.mjs`, and its words in `README.md`;
+   - Novensum's weekly job, which is the template's: delete `.github/workflows/weekly-packages.yml`, `scripts/weekly-packages.mjs` and `scripts/weekly-packages.test.mjs`, and its words in `README.md`;
    - the newest Neudesk packages, if npm has newer ones than `site/package.json`: `npm outdated` in `site/` lists them, and Neudesk's site guide, `upgrade.md`, says how to install them and what each asks of a site;
    - the live address: `site` in `site/astro.config.mjs`, and the addresses in `site/public/robots.txt` and `site/public/llms.txt`, to the domain from step 1, or `https://<name>.<subdomain>.workers.dev` until launch (the subdomain is step 5's);
    - `LICENSE` is the template's (MIT). Move it into `docs/kit/`, beside the docs it covers, and give the site's own content no licence unless the owner wants one;
@@ -97,7 +97,7 @@ The site starts as a copy of Neuvro's template site, `Neuvro/neudesk-template` (
 3. **The API token** (the owner makes it; you never see it): Cloudflare dashboard, My Profile, API Tokens, Create Token, **Create Custom Token**, account permissions **Workers Scripts: Edit**, **D1: Edit**, **Access: Apps and Policies: Edit**, **Access: Organizations, Identity Providers, and Groups: Read**, **Cloudflare Pages: Edit** (for the domain the owner later types in Neudesk; without it the deploy still works and says `key_cannot`). Account resources: only their account. Name it `github-deploy-<name>`.
 4. The owner adds the **secrets** to GitHub, never to chat: the repository's Settings, Secrets and variables, Actions, **New repository secret**:
    - `CLOUDFLARE_API_TOKEN`: the token;
-   - `ACCESS_ALLOWED_EMAILS`: who may open the site before launch, comma-separated (the owner, and Neuvro's reviewers if they review).
+   - `ACCESS_ALLOWED_EMAILS`: who may open the site before launch, comma-separated (the owner, and Novensum's reviewers if they review).
 5. Repository **variables** (not secrets; the owner or you with `gh variable set`):
    - `CLOUDFLARE_ACCOUNT_ID`: the account's id (the dashboard's Workers and Pages overview shows it). Nothing deploys until it is set.
    - `ACCESS_TEAM_DOMAIN`: the team domain from 5.2.
@@ -110,7 +110,7 @@ The site starts as a copy of Neuvro's template site, `Neuvro/neudesk-template` (
 - **Check:** `gh secret list` shows `CLOUDFLARE_API_TOKEN` and `ACCESS_ALLOWED_EMAILS` (the names only); `gh variable list` shows `CLOUDFLARE_ACCOUNT_ID`, `ACCESS_TEAM_DOMAIN`, `LIVE_URL` and `STAGING_URL`.
 
 ## Step 6. Figma and the Figma MCP server
-1. The owner makes a Figma file for the site (name: the site's name) and shares it with edit access with Neuvro for the design reviews. Record its file key (the part after `/design/` in its address) in `accounts.md`.
+1. The owner makes a Figma file for the site (name: the site's name) and shares it with edit access with Novensum for the design reviews. Record its file key (the part after `/design/` in its address) in `accounts.md`.
 2. Connect the official Figma MCP server to the agent:
    - **Claude Code:** `claude mcp add --transport http figma https://mcp.figma.com/mcp`, then `/mcp` in Claude Code and sign in to Figma in the browser. If Figma's own Claude Code plugin is offered, install it too (it brings the skills `figma-use`, `figma-design-to-code`, `figma-generate-library`).
    - **Other agents:** add the same server address (`https://mcp.figma.com/mcp`) in the agent's MCP settings, as its documentation says, and sign in.
@@ -119,10 +119,10 @@ The site starts as a copy of Neuvro's template site, `Neuvro/neudesk-template` (
 
 ## Step 7. Neudesk
 Nothing to install now, and no Neudesk secret ever.
-1. Neuvro makes the owner's Neudesk workspace and invites the owner by email. The owner accepts and sets up two-step sign-in. Record the workspace's address in `accounts.md`.
+1. Novensum makes the owner's Neudesk workspace and invites the owner by email. The owner accepts and sets up two-step sign-in. Record the workspace's address in `accounts.md`.
 2. The site's Neudesk origin is `https://next.neudesk.app`. The starter already names it (the workflows' `NEUDESK_ORIGIN`).
 3. The review-build workflow runs from the first push and passes, sending nothing, until Neudesk knows the repository (phase 5); Neudesk then asks for the first build itself.
-- **Check:** the owner can sign in to Neudesk (or `progress.md` says the invitation is waiting on Neuvro).
+- **Check:** the owner can sign in to Neudesk (or `progress.md` says the invitation is waiting on Novensum).
 
 ## Step 8. Other services
 None now. Anything the site will use (a form destination, analytics, a newsletter, embeds) is decided in phase 1 (`docs/project/integrations.md`) with the owner's written OK, then set up with its own secret in its own store (`docs/kit/12-security-privacy.md`).

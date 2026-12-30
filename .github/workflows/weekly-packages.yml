@@ -1,8 +1,8 @@
 # Tries newer small versions of this template's packages together, once a week, for Neudesk: the versions it offers
-# customers' sites are the ones this template passed every check on. On since December 26, 2026, by Neuvro's owner; the repository variable
+# customers' sites are the ones this template passed every check on. On since December 26, 2026, by Novensum's owner; the repository variable
 # WEEKLY_PACKAGES set to "off" stops it (Settings, Secrets and variables, Actions, Variables). A set that passes waits as
 # a pull request: a person merges it, and nothing here reaches a customer's site.
-# It is Neuvro's own, for the template: in a site made from the template it never runs, and this file can be deleted.
+# It is Novensum's own, for the template: in a site made from the template it never runs, and this file can be deleted.
 #
 # The packages' code runs only in the first job, which can read this public repository and nothing else. The second can
 # write, and runs none of it.

@@ -2,7 +2,7 @@
 
 How to build the site so that, once it is connected, the owner edits every word, picture, page setting, project and link in Neudesk, publishes in one click, and the live site never carries anything of Neudesk. This is Neudesk's site contract, version 1, written for this kit. "The starter" is this repository as you copied it: it meets every rule here; when you add to it, keep meeting them. Paths are inside `site/`, as everywhere in the kit (`README.md`), except in `neudesk.json` itself, which names them from the repository's root.
 
-When this file and Neudesk's checker disagree, the checker wins: tell the owner, who tells Neuvro.
+When this file and Neudesk's checker disagree, the checker wins: tell the owner, who tells Novensum.
 
 ## 1. What Neudesk does with the site
 1. **Reads.** Once connected, on every push to `main`, Neudesk reads `neudesk.json` and the content files it names (only those, and only files that changed), and keeps a copy of their values, one per key (`pages/home.json#hero_title`).
@@ -330,7 +330,7 @@ Publish to Staging puts the owner's drafts on a second, private address while pr
 1. `wrangler.staging.jsonc`: the production Worker's configuration, its name ending `-staging`, with the gate's own database.
 2. `.github/workflows/deploy-staging.yml`: runs on a push to `neudesk/staging`, builds the site as production is, never indexed, puts it behind Cloudflare Access and Neudesk's staging password, and declares `environment: staging`.
 3. The repository variable `STAGING_URL` (the staging address), and in GitHub's Settings, Environments, `staging`: deployment branches limited to `neudesk/staging`.
-4. **The gate:** Cloudflare Access on the staging address (the owner's email, and Neuvro's), then the password Neudesk makes (`stagingGate` in `@neudesk-app/worker`); until there is one, staging answers 403.
+4. **The gate:** Cloudflare Access on the staging address (the owner's email, and Novensum's), then the password Neudesk makes (`stagingGate` in `@neudesk-app/worker`); until there is one, staging answers 403.
 5. Forms on staging send to a test destination or nowhere, never the live one.
 
 ## 10. Headers, privacy and forms (what Neudesk asks)
@@ -355,9 +355,9 @@ Publish to Staging puts the owner's drafts on a second, private address while pr
 
 ## 12. Connecting (phase 5)
 In order; each step's check before the next.
-1. **Neuvro says Neudesk's production is open for connections** and the owner's workspace exists. Until then, everything below waits; the site keeps building and deploying on its own.
+1. **Novensum says Neudesk's production is open for connections** and the owner's workspace exists. Until then, everything below waits; the site keeps building and deploying on its own.
 2. **Before connecting:** `npm run verify` passes on `main`, and the production deploy records its deployment (`00-setup.md` step 9).
-3. **Install Neudesk's GitHub App** (the owner, on GitHub): in Neudesk, Global Website Settings, Repository, **Connect GitHub**. GitHub opens Neudesk's app, **Neudesk Manager** (production's; "Neudesk staging" is Neuvro's own and never goes on a client's repository): choose the account, then **Only select repositories** and this one repository, then install. GitHub returns to Neudesk, which reads the site at once. If the App is already installed on that account for another project's repository (a second project in the same workspace), add this repository to that installation instead; back in Neudesk, choose this repository from the list it shows. One repository connects to one project. The app asks for Contents and Pull requests (read and write), Commit statuses (read and write), Deployments (read) and Metadata (read), never Administration, Workflows, Secrets or Actions.
+3. **Install Neudesk's GitHub App** (the owner, on GitHub): in Neudesk, Global Website Settings, Repository, **Connect GitHub**. GitHub opens Neudesk's app, **Neudesk Manager** (production's; "Neudesk staging" is Novensum's own and never goes on a client's repository): choose the account, then **Only select repositories** and this one repository, then install. GitHub returns to Neudesk, which reads the site at once. If the App is already installed on that account for another project's repository (a second project in the same workspace), add this repository to that installation instead; back in Neudesk, choose this repository from the list it shows. One repository connects to one project. The app asks for Contents and Pull requests (read and write), Commit statuses (read and write), Deployments (read) and Metadata (read), never Administration, Workflows, Secrets or Actions.
 4. **The checker:** Global Website Settings, Repository, **Check again**. Every check it runs passes; those it can't run yet say "Not checked yet". Fix anything it reports before going on.
 5. **The first build:** nothing to set or run. Once connected, Neudesk asks GitHub to run the review workflow (`neudesk-build`); within a few minutes the run is green and Neudesk shows the build: Pages lists every page with its picture, the visual editor shows the site.
 6. **Staging** (optional): section 9.3, then the staging protection in Neudesk's Settings, Publishing.

@@ -1,7 +1,7 @@
 # Progress
 Last changed: Dec 29 2026
 
-The template site: a website of sample content with every site feature Neudesk has. Owner: Neuvro. No interview and no
+The template site: a website of sample content with every site feature Neudesk has. Owner: Novensum. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
 motion as they are.
 

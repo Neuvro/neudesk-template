@@ -1,6 +1,6 @@
 # Prompt 6: connecting to Neudesk
 
-When Neuvro says Neudesk is ready for your site. Paste everything between the lines.
+When Novensum says Neudesk is ready for your site. Paste everything between the lines.
 
 ---
 

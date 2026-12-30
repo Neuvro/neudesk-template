@@ -9,17 +9,17 @@
 > - **Layout:** the site is in `site/` (the kit's layout one folder down): run the kit's commands there. `neudesk.json`,
 >   `.github/` and `scripts/` stay at the root. What the template holds, and the check that proves each part:
 >   `README.md`.
-> - **Changing the template itself:** its owner is Neuvro and there's no interview, so skip phases 0 to 3. No invented
+> - **Changing the template itself:** its owner is Novensum and there's no interview, so skip phases 0 to 3. No invented
 >   company, person, number, quote or claim: every word says it is sample content supplied by the owner. `docs/project/`
 >   holds the template's own notes; a site built from it replaces them in its phase 1.
 
-This repository is a website that its owner runs with **Neudesk**, Neuvro's tool for editing, publishing and running a site without touching code. You build it so that the day it is connected to Neudesk, every word, picture, page setting, project and link is editable there, and nothing about the live site changes.
+This repository is a website that its owner runs with **Neudesk**, Novensum's tool for editing, publishing and running a site without touching code. You build it so that the day it is connected to Neudesk, every word, picture, page setting, project and link is editable there, and nothing about the live site changes.
 
-Every model reads this file (Claude Code reads it through `CLAUDE.md`; Codex, Cursor, Gemini, Copilot and others read `AGENTS.md`). It is the instruction set. The detail lives in `docs/kit/` (Neuvro's kit, the same for every site) and `docs/project/` (this site's own facts, written with the owner).
+Every model reads this file (Claude Code reads it through `CLAUDE.md`; Codex, Cursor, Gemini, Copilot and others read `AGENTS.md`). It is the instruction set. The detail lives in `docs/kit/` (Novensum's kit, the same for every site) and `docs/project/` (this site's own facts, written with the owner).
 
 ## Who is who
 - **The owner:** the person whose site this is. Every decision about the site, its words and its look is theirs. You work for them.
-- **Neuvro:** makes Neudesk and this kit. Neuvro reviews the Figma designs with the owner and connects the site to Neudesk.
+- **Novensum:** makes Neudesk and this kit. Novensum reviews the Figma designs with the owner and connects the site to Neudesk.
 - **You:** the builder. You design in Figma with the owner, build the code, check it, and keep the docs current.
 
 ## Start of every session, in this order
@@ -38,10 +38,10 @@ Do them in order. Each ends at a gate: the owner sees the result and says it pas
 |---|---|---|---|---|
 | 0 | **Setup** | Accounts, repository, tools, secrets in their stores, the scaffold, the first deploy | `docs/kit/00-setup.md` | CI green on a pull request; the site live on its `workers.dev` address; `docs/project/accounts.md` written |
 | 1 | **Project docs** | The interview: who the owner is, the site's goals, brand, voice, pages, content, design direction | `docs/kit/expected-files.md`, prompt `docs/kit/prompts/2-project-docs.md` | Every required file in `docs/project/` filled or its gaps listed; the owner approves `brief.md` and `sitemap.md` |
-| 2 | **Page designs in Figma** | Every page in the sitemap at 1440 (desktop) and 390 (phone), from the real content | `docs/kit/10-figma.md` sections 1 to 4 | The owner (and Neuvro) approve each page's frames |
+| 2 | **Page designs in Figma** | Every page in the sitemap at 1440 (desktop) and 390 (phone), from the real content | `docs/kit/10-figma.md` sections 1 to 4 | The owner (and Novensum) approve each page's frames |
 | 3 | **The style guide in Figma** | Variables, text styles and components pulled out of the approved pages; the pages rebound to them | `docs/kit/10-figma.md` section 5, `04-foundations.md`, `05-components.md` | No unbound value left in any page frame; the owner approves the style guide |
 | 4 | **Code** | Tokens from the variables, components, the content model, pages, motion, SEO, the checks | `02-stack.md` to `09-copy.md`, `11-quality.md` | Every page matches its frames at every check size; every check in `11-quality.md` passes |
-| 5 | **Connect to Neudesk** | Neuvro opens the workspace; the owner installs Neudesk's GitHub App; the first review build reaches Neudesk; a test publish | `docs/kit/03-neudesk.md` section 12 | Neudesk's checker passes; a test publish goes live and is put back |
+| 5 | **Connect to Neudesk** | Novensum opens the workspace; the owner installs Neudesk's GitHub App; the first review build reaches Neudesk; a test publish | `docs/kit/03-neudesk.md` section 12 | Neudesk's checker passes; a test publish goes live and is put back |
 | 6 | **Launch** | The domain, search engines, the last checks | `docs/kit/08-seo.md` section 11, `11-quality.md` | The owner says launch |
 
 Each phase has a prompt that starts it: `docs/kit/prompts/` (1 setup to 7 launch; the map is `docs/kit/README.md`).
@@ -91,7 +91,7 @@ Build to the Neudesk contract from the first line of code (phase 4), not at phas
 - Propose in a sentence or two, then build. Show results: a preview link, screenshots, a recorded timeline. Not descriptions.
 - After every step, run the checks the step names. A failed check stops the work until it passes. Never weaken a check to make it pass.
 - Keep `docs/project/progress.md` current as you go (Done, Next, Blocked), so any session, with any model, can pick up where you left off.
-- When a kit rule and a project doc disagree, ask the owner. When two kit docs disagree, `03-neudesk.md` wins on anything Neudesk reads or writes, and say so in `progress.md` so Neuvro can fix the kit.
+- When a kit rule and a project doc disagree, ask the owner. When two kit docs disagree, `03-neudesk.md` wins on anything Neudesk reads or writes, and say so in `progress.md` so Novensum can fix the kit.
 
 ## Which source wins
 1. The Neudesk contract (`docs/kit/03-neudesk.md`, and the spec it links) on anything Neudesk reads or writes.
@@ -110,4 +110,4 @@ A page, section or component is done when:
 - CI is green and `progress.md` says what changed.
 
 ## The kit itself
-`docs/kit/` is Neuvro's and changes with Neudesk (its `README.md` names the version). Don't edit it. Put this site's own choices in `docs/project/decisions.md`. If the kit is wrong or unclear, write it in `progress.md` under Blocked and tell the owner, who tells Neuvro.
+`docs/kit/` is Novensum's and changes with Neudesk (its `README.md` names the version). Don't edit it. Put this site's own choices in `docs/project/decisions.md`. If the kit is wrong or unclear, write it in `progress.md` under Blocked and tell the owner, who tells Novensum.

@@ -1,4 +1,4 @@
-// Screenshots of every section, at the sizes Neuvro reviews at (Neudesk's CLAUDE.md, "The bar for anything a person
+// Screenshots of every section, at the sizes Novensum reviews at (Neudesk's CLAUDE.md, "The bar for anything a person
 // sees": 2560 x 1300 at 1.5x, 1920 x 1080, 1440 x 900, 1366 x 657), after every load-in has played: each page is
 // scrolled through first, then each [data-section] is taken on its own, then the whole page, then the cookie banner.
 //   node scripts/screens.mjs <base url> <out dir> [paths...]      paths default to every page the sitemap lists

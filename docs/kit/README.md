@@ -1,13 +1,13 @@
 # The Neudesk site kit
 
-Neuvro's kit for building a website that runs on Neudesk: the instruction set for the builder (a person or an AI agent), the rules, the best practices, the templates for the site's own docs, the prompts that start each phase, and a working starter.
+Novensum's kit for building a website that runs on Neudesk: the instruction set for the builder (a person or an AI agent), the rules, the best practices, the templates for the site's own docs, the prompts that start each phase, and a working starter.
 
 **Version:** Dec 28 2026, for Neudesk site contract version 1. What changed since, and what a site already built does about it, is in Neudesk's site guide, `changelog.md`; how to take a newer kit and newer packages, `upgrade.md`.
 
-Don't edit the kit. This site's own choices go in `docs/project/`; problems with the kit go in `docs/project/progress.md` for Neuvro.
+Don't edit the kit. This site's own choices go in `docs/project/`; problems with the kit go in `docs/project/progress.md` for Novensum.
 
 ## Where the kit lives
-This folder is the kit's one copy. Neuvro keeps it here, in its public template site `Neuvro/neudesk-template`, and Neudesk's
+This folder is the kit's one copy. Novensum keeps it here, in its public template site `Neuvro/neudesk-template`, and Neudesk's
 site guide links to it; a site built from the template carries the copy it started from, and takes a newer one by
 copying this folder again (the guide's changelog says when and what changed).
 
@@ -22,7 +22,7 @@ AGENTS.md                     The instruction set. Every model reads it first.
 CLAUDE.md                     Claude Code's entry: imports AGENTS.md, adds Claude Code notes.
 neudesk.json                  Neudesk's contract file.
 docs/
-  kit/                        Neuvro's kit (this folder). The same for every site.
+  kit/                        Novensum's kit (this folder). The same for every site.
     README.md                 This map.
     00-setup.md               Phase 0: accounts, repository, tools, secrets, the starter, the first deploy.
     01-workflow.md            How work flows: branches, pull requests, gates, sessions, Neudesk's publishes.
