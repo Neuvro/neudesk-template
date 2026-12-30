@@ -51,7 +51,7 @@ Check every page at each of these (Playwright viewports), with no horizontal scr
 | 768 x 1024, 1024 x 1366 (touch) | Tablets |
 | 1366 x 657, 1440 x 900 | Laptops (657 is a short laptop window) |
 | 1920 x 1080 | Desktop |
-| 2560 x 1300 at 1.5x | A large 4K monitor at 150% scaling (how Neuvro reviews) |
+| 2560 x 1300 at 1.5x | A large 4K monitor at 150% scaling (how Novensum reviews) |
 Plus keyboard only, reduced motion, and the browser's zoom at 200% on one desktop size (text reflows, nothing lost).
 
 ## 7. Frame parity

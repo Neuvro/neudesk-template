@@ -24,7 +24,7 @@ Last changed: <date>
 ## Practical
 - Live domain (or Open):
 - Target launch date (or Open):
-- Neudesk workspace (from Neuvro):
+- Neudesk workspace (from Novensum):
 - Who approves designs and content:
 
 ## Open

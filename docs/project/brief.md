@@ -1,7 +1,7 @@
 # Brief
 Last changed: Dec 22 2026
 
-- **Who:** Neuvro, the maker of Neudesk. The site is Neudesk's template, not an owner's site: a new site starts as a
+- **Who:** Novensum, the maker of Neudesk. The site is Neudesk's template, not an owner's site: a new site starts as a
   copy of it.
 - **What it is for:** a complete Astro site that already works with every Neudesk feature: every word, picture, link,
   list, section, style and setting an owner's site would have.

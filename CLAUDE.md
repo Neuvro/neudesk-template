@@ -7,7 +7,7 @@
 > - **Layout:** the site is in `site/` (the kit's layout one folder down): run the kit's commands there. `neudesk.json`,
 >   `.github/` and `scripts/` stay at the root. What the template holds, and the check that proves each part:
 >   `README.md`.
-> - **Changing the template itself:** its owner is Neuvro and there's no interview, so skip phases 0 to 3. No invented
+> - **Changing the template itself:** its owner is Novensum and there's no interview, so skip phases 0 to 3. No invented
 >   company, person, number, quote or claim: every word says it is sample content supplied by the owner. `docs/project/`
 >   holds the template's own notes; a site built from it replaces them in its phase 1.
 

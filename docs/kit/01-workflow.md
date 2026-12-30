@@ -28,7 +28,7 @@ One pull request open at a time is the default: it keeps the owner's review and 
 ## 3. Gates
 - A gate is the owner's yes, in words, recorded in `docs/project/decisions.md` with the date.
 - Show the evidence with the request: screenshots at the check sizes, the preview address, the recorded motion, the check output.
-- Neuvro reviews the designs at phases 2 and 3 with the owner. Ask the owner to share the frames with Neuvro when a page is ready for review.
+- Novensum reviews the designs at phases 2 and 3 with the owner. Ask the owner to share the frames with Novensum when a page is ready for review.
 - A change to an approved frame after its gate goes back through the owner (and is noted in `figma.md`).
 
 ## 4. When the site is connected to Neudesk (phase 5 onwards)

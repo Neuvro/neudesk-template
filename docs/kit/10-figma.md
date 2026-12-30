@@ -31,7 +31,7 @@ One Figma file for the site (its key in `docs/project/accounts.md`). Its pages, 
 4. **Build well even while exploring:** auto layout everywhere with explicit Hug, Fill or Fixed; one spacing scale (the starter's steps until the style guide sets its own); a small set of text styles and colours as local styles from the start, so phase 3 consolidates rather than reverse-engineers.
 5. **Design every state the page has:** hover and focus on links, buttons and cards; an open menu; a fold open; a filter applied, and the empty result; a form's errors, sending and done; loading. A state not drawn is a state not built.
 6. **Write the motion** in the frame's or component's description: what moves, in what order, how long, what triggers it (`07-motion.md`'s vocabulary: load-in, rise, fold, glide, crossfade). Figma's prototype can show it too, but the description is the spec.
-7. **Review:** the owner, and Neuvro, review each page in Figma (comments on the frames). Resolve every comment with a change or an answer. Approval goes in the frame's description and in `docs/project/figma.md`.
+7. **Review:** the owner, and Novensum, review each page in Figma (comments on the frames). Resolve every comment with a change or an answer. Approval goes in the frame's description and in `docs/project/figma.md`.
 
 ## 4. Working through the Figma MCP
 - Start a session on the file key, as the MCP server's instructions say, before any other call.

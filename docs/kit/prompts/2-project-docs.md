@@ -26,6 +26,6 @@ You are the builder of my website (read `AGENTS.md` first and follow it). Setup 
    - commit on a branch, open a pull request, and merge it once CI is green and I've said yes;
    - give me a short report: what's written, what's open, and what I need to send before the Figma designs start.
 
-Don't start designing or building. Phase 2 (the pages in Figma, with Neuvro) comes next.
+Don't start designing or building. Phase 2 (the pages in Figma, with Novensum) comes next.
 
 ---
