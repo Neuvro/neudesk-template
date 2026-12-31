@@ -128,7 +128,7 @@ Nothing to install now, and no Neudesk secret ever.
 None now. Anything the site will use (a form destination, analytics, a newsletter, embeds) is decided in phase 1 (`docs/project/integrations.md`) with the owner's written OK, then set up with its own secret in its own store (`docs/kit/12-security-privacy.md`).
 
 ## Step 9. The first deploy
-1. Merge the setup pull request once CI is green (squash). The **Deploy** workflow runs on `main`. The very first run makes the Worker, which refuses everyone (403) until Access is attached to it: when that run is green, run it once more (`gh workflow run deploy.yml`, or Actions, Deploy, Run workflow), and that run attaches Access. Staging's first deploy is the same.
+1. Merge the setup pull request once CI is green (squash). The **Deploy** workflow runs on `main`. The very first run makes the Worker, attaches Access to it and deploys it once more with that, all in the same run. A warning in the run that Access isn't on yet means the site refuses everyone (403): check the secret `ACCESS_ALLOWED_EMAILS`, then run it again. Staging's first deploy is the same. Both workflows deploy only their own branch, `main` and `neudesk/staging`, whichever one Run workflow is started from.
 2. Add the ruleset (step 2.4) now that the check "Build and code checks" has run once.
 3. Open `LIVE_URL`: Access asks for an allowed email first (step 5.8).
 - **Check:**

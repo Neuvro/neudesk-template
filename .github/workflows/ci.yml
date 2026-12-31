@@ -25,7 +25,7 @@ jobs:
     name: Build and code checks
     # Playwright has no browser for ubuntu-latest (26.04) yet, and the consent scan runs one: stay on 24.04 until it does
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25   # the browser and the scan at their limits, and 12 minutes for the rest
     defaults:
       run:
         working-directory: site
@@ -102,6 +102,7 @@ jobs:
           exit "$(cat "$RUNNER_TEMP/browser.exit")"
       - name: "The consent scan: Neudesk's rules on the consent file, with what each page loads and stores"
         continue-on-error: ${{ steps.change.outputs.publish == 'true' && steps.change.outputs.consent == 'false' }}
+        timeout-minutes: 8
         run: npm run consent:scan
       - name: The review build is within the hand-over's limits
         continue-on-error: ${{ steps.change.outputs.publish == 'true' }}
