@@ -197,7 +197,7 @@ Two Workers on the owner's account, each from its own file: `wrangler.production
 | `npm run check:handover` | The review build within the hand-over's limits |
 | `npm run verify` | All of the above, in order |
 | `npm run serve` | Serves `dist/` on `http://localhost:8787` as the Worker does, with the real headers and no login (after `npm run build`) |
-| `npx neudesk doctor dist-review` | Every value on every page nobody could edit, by page and key (after `npm run build:review`) |
+| `npx --no-install neudesk doctor dist-review` | Every value on every page nobody could edit, by page and key (after `npm run build:review`) |
 | `npm run check:pages` | Every built page in a browser at 7 sizes, axe (against `npm run serve`) |
 | `npm run motion -- <url>` | The load-ins as a timeline |
 | `npm run interaction -- <base url> <part>` | A part's changes of state as a timeline (`marquee`, `tabs`, `carousel`, `accordion` and the rest `scripts/record-interaction.mjs` lists) |
