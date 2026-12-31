@@ -31,7 +31,8 @@ env:
 jobs:
   deploy:
     name: Deploy production
-    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    # Run workflow offers every branch: from any but main nothing is deployed.
+    if: vars.CLOUDFLARE_ACCOUNT_ID != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # GitHub records each run as a deployment of this commit to production, with the live address: how Neudesk knows
@@ -86,7 +87,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       # The first deploy has no Access app yet (the Worker doesn't exist until now): it deploys failing closed (403 to
-      # everyone) and the next run attaches Access.
+      # everyone), and the two steps after this one attach Access in the same run.
       - name: Deploy the production Worker
         run: |
           args=()
@@ -97,6 +98,36 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TEAM: ${{ steps.access.outputs.team }}
           AUD: ${{ steps.access.outputs[steps.worker.outputs.aud] }}
+
+      # The first deploy only. Access can't go on a Worker that isn't there yet, so the one above refuses everyone (403).
+      # Now it's there: Access goes on, and the Worker is deployed once more, knowing it. Every later run skips both steps.
+      - name: "The first deploy only: Access on the new Worker"
+        id: first
+        if: steps.access.outputs.team != '' && steps.access.outputs[steps.worker.outputs.aud] == ''
+        run: |
+          for pause in 0 5 15; do
+            sleep "$pause"
+            npx neudesk access
+            if grep -q "^$AUD_NAME=." "$GITHUB_OUTPUT"; then exit 0; fi
+          done
+          echo "::warning::Access isn't on the Worker yet, so it refuses everyone. Check ACCESS_ALLOWED_EMAILS, then run this again."
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AUD_NAME: ${{ steps.worker.outputs.aud }}
+          WORKERS: ${{ steps.worker.outputs.name }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_LOGIN_METHOD: ${{ vars.ACCESS_LOGIN_METHOD || 'onetimepin' }}
+          ACCESS_POLICY_NAME: ${{ steps.worker.outputs.name }} reviewers
+          ACCESS_ALLOWED_EMAILS: ${{ secrets.ACCESS_ALLOWED_EMAILS }}
+      - name: "The first deploy only: the production Worker again, with Access"
+        if: steps.first.outputs[steps.worker.outputs.aud] != ''
+        run: |
+          args=(--var "ACCESS_TEAM_DOMAIN:$TEAM" --var "ACCESS_AUD:$AUD")
+          npx wrangler deploy -c wrangler.production.deploy.json "${args[@]}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TEAM: ${{ steps.first.outputs.team }}
+          AUD: ${{ steps.first.outputs[steps.worker.outputs.aud] }}
 
       # The site's own domain, typed in Neudesk (.neudesk/domain.json, Neudesk's file): a small Pages project hands its
       # visits to the Worker. It does nothing while the file names no domain, never opens a site behind Access, and never
