@@ -17,9 +17,9 @@ Nothing is done until it is checked. Scale the checks to the change, run them af
 | C10 | Frame parity | `10-figma.md` section 7 | Every difference over 4px fixed or written up and agreed |
 | C11 | Motion | `npm run motion -- <url> "<selector>"` for load-ins; `npm run interaction -- <base url> <part>` for a change of state (`07-motion.md` section 9) | The order, timing and end state as designed; interrupted runs recover from where they are; no single-frame swap; `--reduce` shows everything at rest; no console error |
 | C12 | Keyboard and screen reader | By hand (section 3) | Everything reachable, visible focus, names make sense |
-| C13 | Speed | `npx neudesk speed dist-review /` | Performance 90 or more on desktop; mobile as agreed with the owner; no layout shift |
+| C13 | Speed | `npx --no-install neudesk speed dist-review /` | Performance 90 or more on desktop; mobile as agreed with the owner; no layout shift |
 | C14 | Security headers | `curl -sI <address>` against `npm run serve` or the deployed site | HSTS, CSP, nosniff, referrer and permissions policies present; `frame-ancestors 'none'` in production |
-| C15 | Editing in Neudesk | `npm run build:review && npx neudesk doctor dist-review` | Nothing failed: every value a page shows can be selected and changed, every section named, every state moves. Each line under Attention looked at |
+| C15 | Editing in Neudesk | `npm run build:review && npx --no-install neudesk doctor dist-review` | Nothing failed: every value a page shows can be selected and changed, every section named, every state moves. Each line under Attention looked at |
 
 `npm run verify` runs C1 to C8 in order, with the guard, the consent check and the tests; CI runs them on every pull request. C9 to C15 are yours to run before a merge: CI starts no browser for the pages by itself.
 

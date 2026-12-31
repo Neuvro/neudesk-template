@@ -12,8 +12,8 @@ Search engines and AI assistants should understand who the owner is, what they d
 | Canonical, Open Graph and card tags, `lang` | `src/layouts/Base.astro`, from the page's settings | Code |
 | Structured data (JSON-LD) | Built from the page's visible content (`Base.astro`'s `jsonLd`) | Code; its words come from content |
 | `sitemap.xml` | `src/pages/sitemap.xml.ts`, from the route table (`routes` in `src/lib/content.ts`): every page, in every region, but the noindex ones and the 404 | Generated |
-| `robots.txt`, `llms.txt` | `public/`, named in `siteFiles` | The owner, in Neudesk's Global Website Settings |
-| Redirects | `src/content/redirects.json`, added to `public/_redirects`' own at the build | The owner, in Neudesk's Global Website Settings, Redirects; rules in `public/_redirects` are code, and Neudesk lists them read only |
+| `robots.txt`, `llms.txt` | `public/`, named in `siteFiles` | The owner, in Neudesk's Website settings |
+| Redirects | `src/content/redirects.json`, added to `public/_redirects`' own at the build | The owner, in Neudesk's Website settings, Redirects; rules in `public/_redirects` are code, and Neudesk lists them read only |
 
 ## 2. Titles and descriptions
 - **Every page has its own title,** 30 to 60 characters (`npm run check:seo` warns outside that): the page's subject first, then the name: `Harbour identity | Jane Doe`. Home names who and what: `Jane Doe, brand and product designer`.
@@ -39,7 +39,7 @@ Search engines and AI assistants should understand who the owner is, what they d
 ## 5. Sitemap, robots.txt and llms.txt
 - The sitemap lists every public page, in the site's order, from the route table that also orders Neudesk's manifest: a page whose `seo_noindex` is true (internal pages such as `/system/`, a page the owner hides from search in Neudesk) and the 404 stay out, and the same flag writes the page's `<meta name="robots" content="noindex">`, so the two never disagree. A new page goes into `routes` in its place.
 - `robots.txt` allows everything public and names the sitemap: `Sitemap: https://<domain>/sitemap.xml`. Neudesk writes this file whole from its settings, so keep it plain; until the site's address is set in Neudesk, it keeps this `Sitemap:` line as it is.
-- `llms.txt`: a short plain-text summary of who the owner is and the site's key pages, for AI assistants; written by the owner (Neudesk's Global Website Settings, SEO). Empty until written; an empty file isn't a problem.
+- `llms.txt`: a short plain-text summary of who the owner is and the site's key pages, for AI assistants; written by the owner (Neudesk's Website settings, Search appearance). Empty until written; an empty file isn't a problem.
 - Staging and pre-launch addresses are never indexed (Access in front, `X-Robots-Tag: noindex`, `Disallow: /`).
 
 ## 6. Structured data

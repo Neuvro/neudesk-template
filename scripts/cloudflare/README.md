@@ -6,9 +6,9 @@ account, after the guard (`scripts/guard.mjs`). The steps are Neudesk's publishe
 
 | Step | What | Run by |
 |---|---|---|
-| `npx neudesk access` | Puts each Worker named in `WORKERS` behind Cloudflare Access (an app attached to the Worker, the reviewers' policy, Cloudflare's emailed code as the only login unless `ACCESS_LOGIN_METHOD` says otherwise) and prints each app's audience tag for the deploy step. Idempotent. | both deploys |
-| `npx neudesk d1 <config> <deploy config>` | Finds each D1 database a Worker config names, or creates it in the EU jurisdiction with read replication off, and writes a deploy copy of the config with the real id. Stops on a database outside the EU or with replicas. | both deploys |
-| `npx neudesk domain <config>` | Connects the domain an owner typed in Neudesk (`.neudesk/domain.json`, which only Neudesk writes) through a small Pages project. Does nothing while the file names none, and never opens a site behind Access. | production's deploy |
+| `npx --no-install neudesk access` | Puts each Worker named in `WORKERS` behind Cloudflare Access (an app attached to the Worker, the reviewers' policy, Cloudflare's emailed code as the only login unless `ACCESS_LOGIN_METHOD` says otherwise) and prints each app's audience tag for the deploy step. Idempotent. | both deploys |
+| `npx --no-install neudesk d1 <config> <deploy config>` | Finds each D1 database a Worker config names, or creates it in the EU jurisdiction with read replication off, and writes a deploy copy of the config with the real id. Stops on a database outside the EU or with replicas. | both deploys |
+| `npx --no-install neudesk domain <config>` | Connects the domain an owner typed in Neudesk (`.neudesk/domain.json`, which only Neudesk writes) through a small Pages project. Does nothing while the file names none, and never opens a site behind Access. | production's deploy |
 
 ## Secrets and variables
 | Name | Kind | What |

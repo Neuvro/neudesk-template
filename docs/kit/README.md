@@ -2,7 +2,7 @@
 
 Novensum's kit for building a website that runs on Neudesk: the instruction set for the builder (a person or an AI agent), the rules, the best practices, the templates for the site's own docs, the prompts that start each phase, and a working starter.
 
-**Version:** Dec 28 2026, for Neudesk site contract version 1. What changed since, and what a site already built does about it, is in Neudesk's site guide, `changelog.md`; how to take a newer kit and newer packages, `upgrade.md`.
+**Version:** Dec 31 2026, for Neudesk site contract version 1. What changed since, and what a site already built does about it, is in Neudesk's site guide, `changelog.md`; how to take a newer kit and newer packages, `upgrade.md`.
 
 Don't edit the kit. This site's own choices go in `docs/project/`; problems with the kit go in `docs/project/progress.md` for Novensum.
 
