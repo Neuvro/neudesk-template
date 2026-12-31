@@ -34,7 +34,9 @@ jobs:
     name: Review build to Neudesk
     # Playwright has no browser for ubuntu-latest (26.04) yet: stay on 24.04 until it does (Neudesk's site guide 7.6)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # More than every optional step at its own limit and 15 minutes for the rest: a slow one can never end the job before the
+    # hand-over, the last step (scripts/workflows.test.mjs). A usual run takes a few minutes.
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: site
@@ -61,6 +63,8 @@ jobs:
         run: npm run check:neudesk
       - name: Production build (the consent scan reads its pages)
         run: npm run build
+        continue-on-error: true   # only the scan reads it: a fault in it stops the pull request in CI, never the hand-over
+        timeout-minutes: 5
       # Pictures and page speeds are optional for Neudesk: either may fail without stopping the hand-over.
       - name: "Browser for the consent scan, pictures and page speeds: ready"
         continue-on-error: true
@@ -78,12 +82,12 @@ jobs:
         run: npm run consent:scan
       - name: Page pictures (the top of each page at 1440 x 900, /__neudesk/pictures/)
         continue-on-error: true
-        timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over (the job has 20)
+        timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over
         run: npx neudesk pictures dist-review
       - name: Page speeds, lab results on main only (Lighthouse on four pages, /__neudesk/speed.json)
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
-        timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over (the job has 20)
+        timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over
         # The review build's first four pages in the site's own order (its manifest), so the list follows the site's pages.
         run: npx neudesk speed dist-review $(node -e 'console.log(require("./dist-review/__neudesk/manifest.json").pages.slice(0, 4).map(p => p.path).join(" "))')
       # Neudesk's site check (its site guide 18.1): what a score out of 10 rests on, measured on this build and read by
