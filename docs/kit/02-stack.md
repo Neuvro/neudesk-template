@@ -179,7 +179,7 @@ Two Workers on the owner's account, each from its own file: `wrangler.production
 - **deploy.yml** runs on every push to `main`, and deploys no other branch, also when it's started by hand: the guard, the build, Access, the databases, `wrangler deploy`. Its job declares `environment: production` with `url: ${{ vars.LIVE_URL }}`. Its secrets and variables: `scripts/cloudflare/README.md`.
 - **deploy-staging.yml** does the same for staging on every push to `neudesk/staging`, with `environment: staging` and `STAGING_URL`.
 - **neudesk-update.yml** does nothing until Neudesk asks for a package update. npm then writes `package.json` and the lockfile without running any package's code (`ignore-scripts=true` in `site/.npmrc`: keep it), and Neudesk checks both before it opens a pull request.
-- **neudesk-review.yml** runs on every push to `main` and `neudesk/**` (never `neudesk/nue/**` or `neudesk/update-*`), and on Neudesk's `neudesk-build` event; it sends nothing until the repository is connected (`03-neudesk.md` section 8).
+- **neudesk-review.yml** runs on every push to any branch (never `neudesk/nue/**`, `neudesk/update-*`, `dependabot/**` or `renovate/**`), and on Neudesk's `neudesk-build` event; it sends nothing until the repository is connected (`03-neudesk.md` section 8).
 
 ## 9. Commands
 | Command | Does |

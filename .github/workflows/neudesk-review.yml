@@ -1,6 +1,6 @@
 # The review build for Neudesk (docs/kit/03-neudesk.md section 8; neudesk.json's build.workflow names this file). On
-# every push to main and to Neudesk's branches (never neudesk/nue/**, or a package update's
-# neudesk/update-*: Neudesk refuses their builds, and new packages must not run beside GitHub's token): the
+# every push to any branch (never neudesk/nue/** or a package update's neudesk/update-*, whose builds Neudesk refuses,
+# and which must not run new packages beside GitHub's token): the
 # production build plus Neudesk's keys and manifest, framed only by Neudesk's app, with the consent scan, page
 # pictures and, on main, lab page speeds, handed to Neudesk with GitHub's own OIDC token. No secret is stored.
 # Neudesk shows main's build as the site, neudesk/staging's as Staging, and keeps the others as versions. The hand-over
@@ -12,7 +12,7 @@ name: Neudesk review build
 
 on:
   push:
-    branches: [main, "neudesk/**", "!neudesk/nue/**", "!neudesk/update-*"]
+    branches: ["**", "!neudesk/nue/**", "!neudesk/update-*", "!dependabot/**", "!renovate/**"]   # every branch: Neudesk shows work before it's live
   repository_dispatch:   # Neudesk asks for the site's first build once it's connected (Neudesk's site guide 8.6)
     types: [neudesk-build]
   workflow_dispatch:   # send a build again by hand
@@ -28,6 +28,9 @@ permissions:
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
   NEUDESK_ORIGIN: https://next.neudesk.app
+  # What only the live site, staging and Neudesk's own changes need: the scan, pictures and scores. Any other branch goes
+  # without, so what somebody works on shows in Neudesk about a minute after each push. Its pull request still runs every check.
+  FULL: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/neudesk/') }}
 
 jobs:
   handover:
@@ -55,6 +58,7 @@ jobs:
       # The browser takes 15 to 25 seconds, most of it system packages, and nothing before the scan needs it: it installs
       # beside the steps in between, and "ready" waits for what's left of it and fails when it failed.
       - name: "Browser for the consent scan, pictures and page speeds: started"
+        if: env.FULL == 'true'
         run: |
           nohup bash -c 'npx playwright install --with-deps --only-shell chromium; echo $? > "$RUNNER_TEMP/browser.exit"' > "$RUNNER_TEMP/browser.log" 2>&1 &
       - name: Review build (production's, framed only by Neudesk's app, with Neudesk's keys and manifest)
@@ -62,11 +66,13 @@ jobs:
       - name: Every key points at a value
         run: npm run check:neudesk
       - name: Production build (the consent scan reads its pages)
+        if: env.FULL == 'true'
         run: npm run build
         continue-on-error: true   # only the scan reads it: a fault in it stops the pull request in CI, never the hand-over
         timeout-minutes: 5
       # Pictures and page speeds are optional for Neudesk: either may fail without stopping the hand-over.
       - name: "Browser for the consent scan, pictures and page speeds: ready"
+        if: env.FULL == 'true'
         continue-on-error: true
         timeout-minutes: 5
         run: |
@@ -77,10 +83,12 @@ jobs:
       # carries /__neudesk/consent-scan.json: Neudesk keeps it and refuses at publish a consent file it refuses. A
       # refusal here never holds the hand-over back (CI stops the pull request instead).
       - name: "The consent scan: what each page loads and stores, under each location rule and with GPC"
+        if: env.FULL == 'true'
         continue-on-error: true
         timeout-minutes: 8
         run: npm run consent:scan
       - name: Page pictures (the top of each page at 1440 x 900, /__neudesk/pictures/)
+        if: env.FULL == 'true'
         continue-on-error: true
         timeout-minutes: 8   # a hang costs pictures or speeds, never the hand-over
         run: npx neudesk pictures dist-review
