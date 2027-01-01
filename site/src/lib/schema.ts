@@ -263,7 +263,8 @@ const itemsOf = <T extends z.ZodType>(item: T) => z.object({ items: z.array(z.un
 const project = z.object({
   id: z.number().int().positive(), status: z.literal("published"), slug,
   title: words, summary: words, cover: words, cover_alt: text, body: rich,
-  seo_title: words, seo_description: words,
+  /** Left empty, a search engine is given the title and the summary (`itemMeta`, lib/content.ts). */
+  seo_title: text, seo_description: text,
 });
 export const projects = itemsOf(project);
 export type Project = z.infer<typeof project>;
