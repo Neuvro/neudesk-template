@@ -34,12 +34,13 @@ function schema(sql) {
   return out;
 }
 
-// The parts of the D1 binding the Worker uses: prepare().bind().run(), batch() in one transaction.
+// The parts of the D1 binding the Worker uses: prepare().bind().run() and .all(), batch() in one transaction.
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec(sqlIn(new URL("migrations/", site)));
   const stmt = (sql, args = []) => ({
     bind: (...a) => stmt(sql, a),
+    all: async () => ({ success: true, results: db.prepare(sql).all(...args) }),
     run: async () => { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: Number(r.changes) } }; },
   });
   return { raw: db, prepare: sql => stmt(sql), batch: async list => { db.exec("BEGIN"); try { const o = []; for (const s of list) o.push(await s.run()); db.exec("COMMIT"); return o; } catch (e) { db.exec("ROLLBACK"); throw e; } } };
