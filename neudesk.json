@@ -109,10 +109,27 @@
       }
     ],
     "collections": [
-      { "name": "posts", "path": "posts.json", "id": "id", "items": "neudesk" },
+      {
+        "name": "posts", "path": "posts.json", "id": "id", "items": "neudesk",
+        "fields": {
+          "title": { "kind": "text", "required": true },
+          "slug": { "kind": "slug", "required": true },
+          "type": { "kind": "option", "values": ["article", "release"], "required": true },
+          "date": { "kind": "date", "required": true },
+          "summary": { "kind": "text", "required": true },
+          "cover": { "kind": "image", "alt": "cover_alt", "required": true }
+        }
+      },
       { "name": "projects", "path": "projects.json", "id": "id" },
       { "name": "legal-documents", "path": "legal-documents.json", "id": "id" },
-      { "name": "documents", "path": "documents.json", "id": "id", "items": "neudesk" }
+      {
+        "name": "documents", "path": "documents.json", "id": "id", "items": "neudesk",
+        "fields": {
+          "title": { "kind": "text", "required": true },
+          "date": { "kind": "date", "required": true },
+          "category": { "kind": "option", "values": ["report", "guide"], "required": true }
+        }
+      }
     ]
   },
   "localization": { "regions": "site/src/config/regions.json", "overrides": "rows" },

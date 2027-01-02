@@ -1,5 +1,5 @@
 # Progress
-Last changed: Dec 31 2026
+Last changed: Jan 1 2027
 
 The template site: a website of sample content with every site feature Neudesk has. Owner: Novensum. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
@@ -19,6 +19,7 @@ Nothing.
 ## Done
 | Date | What | Pull request |
 |---|---|---|
+| Jan 1 2027 | A post always publishes whole: Neudesk asks for the title, address, type, date, summary and cover before one goes live (`fields` in `neudesk.json`), where the site's build used to refuse it afterwards. The title and description for search may be left empty: the post's own title and summary stand in. |  |
 | Dec 31 2026 | The workflows, repaired: a slow check can't stop a build before it reaches Neudesk, a new site's first deploy attaches Access in the same run, and only `main` and `neudesk/staging` are deployed when a deploy is started by hand (`scripts/workflows.test.mjs`) |  |
 | Dec 29 2026 | A line break typed in Neudesk is one on the page: every heading, paragraph, list entry, label, link and button draws the `\n` its content holds (`src/styles/global.css`). Every page of the build measures the same as before at 390 and 1440. |  |
 | Dec 29 2026 | What an owner can change no longer breaks a page: a page whose hero is taken out keeps a main heading, a link can be an email, a phone number or a document, a page taken off the site leaves no link behind, and a region's code can be up to 8 letters. The last line of a page always comes in, a press on a button that is still rising counts, the wheel scrolls an open dialog and not the page behind, a video always has a button to play it, and pictures come at the size a screen needs. The launch is said in one file (`scripts/launched.json`). The checks catch more: words inside expressions, a picture or a font written into a page, a recording that couldn't be made. The button's ring and the row's pace are tokens. |  |

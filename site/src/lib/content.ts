@@ -221,10 +221,11 @@ export const metaOf = (p: PageFile): Meta => {
     },
   };
 };
-/** A detail page's settings: its item's title and description, its address from the item's slug (guide 13.5); its
- *  picture (a cover) is its share picture unless a share image layout draws a card for it. */
-export const itemMeta = (x: { data: { seo_title: string; seo_description: string }; key: (f: string) => string }, picture: string | null, collection: string): Meta => ({
-  values: { title: x.data.seo_title, description: x.data.seo_description, shareTitle: "", shareDescription: "", shareImage: null, shareImageAlt: "", noindex: false, canonical: "" },
+/** A detail page's settings: its item's title and description for search, or its own title and summary where those are
+ *  empty, its address from the item's slug (guide 13.5); its picture (a cover) is its share picture unless a share image
+ *  layout draws a card for it. */
+export const itemMeta = (x: { data: { title: string; summary?: string; seo_title: string; seo_description: string }; key: (f: string) => string }, picture: string | null, collection: string): Meta => ({
+  values: { title: x.data.seo_title || x.data.title, description: x.data.seo_description || (x.data.summary ?? ""), shareTitle: "", shareDescription: "", shareImage: null, shareImageAlt: "", noindex: false, canonical: "" },
   keys: { title: x.key("seo_title"), description: x.key("seo_description"), slug: x.key("slug") },
   collection, picture,
 });
