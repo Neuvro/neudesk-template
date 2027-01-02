@@ -1,5 +1,5 @@
 # Progress
-Last changed: Jan 1 2027
+Last changed: Jan 2 2027
 
 The template site: a website of sample content with every site feature Neudesk has. Owner: Novensum. No interview and no
 Figma file: the kit's phases 0 to 3 are skipped (AGENTS.md), and the site is built with the kit's sample tokens and
@@ -19,6 +19,7 @@ Nothing.
 ## Done
 | Date | What | Pull request |
 |---|---|---|
+| Jan 2 2027 | Every build writes `/licenses.txt`, the licenses of the code and fonts the site sends to its visitors, and GSAP's own notice stays in the script (`site/integrations/licenses.mjs`) |  |
 | Jan 1 2027 | A post always publishes whole: Neudesk asks for the title, address, type, date, summary and cover before one goes live (`fields` in `neudesk.json`), where the site's build used to refuse it afterwards. The title and description for search may be left empty: the post's own title and summary stand in. |  |
 | Dec 31 2026 | The workflows, repaired: a slow check can't stop a build before it reaches Neudesk, a new site's first deploy attaches Access in the same run, and only `main` and `neudesk/staging` are deployed when a deploy is started by hand (`scripts/workflows.test.mjs`) |  |
 | Dec 29 2026 | A line break typed in Neudesk is one on the page: every heading, paragraph, list entry, label, link and button draws the `\n` its content holds (`src/styles/global.css`). Every page of the build measures the same as before at 390 and 1440. |  |

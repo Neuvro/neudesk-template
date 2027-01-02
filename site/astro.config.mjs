@@ -5,6 +5,7 @@ import neudesk from "@neudesk-app/astro";
 import securityHeaders from "@neudesk-app/headers/astro";
 import redirects, { downloads } from "@neudesk-app/redirects/astro";
 import shareImages from "@neudesk-app/share-images/astro";
+import licenses from "./integrations/licenses.mjs";
 import tokens from "./integrations/tokens.mjs";
 
 // Neudesk's review build (NEUDESK_REVIEW=1 only; nothing in any other build): keys, the manifest (with the consent
@@ -31,6 +32,6 @@ export default defineConfig({
   // No script goes into a page: Astro would write a small one there, and the security headers refuse it.
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
   // In this order: the styles are made from design/tokens.json before anything reads them, the manifest takes its blocks out of the pages, then the redirects and the headers are written, then
-  // the downloads are checked against the headers.
-  integrations: [tokens(), review, shareImages(), redirects(), headers, downloads()],
+  // the downloads are checked against the headers. licenses() writes /licenses.txt: whose code and fonts the site sends.
+  integrations: [tokens(), licenses(), review, shareImages(), redirects(), headers, downloads()],
 });
