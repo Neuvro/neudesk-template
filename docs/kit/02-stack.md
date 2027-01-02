@@ -9,7 +9,7 @@ The versions here are those of the day this was written; `site/package.json` has
 |---|---|---|
 | **Astro** | in `site/package.json` | Builds every page to plain HTML at build time (`output: "static"`). No server, no client router. |
 | **Tailwind CSS** | 4.3.5 (with `@tailwindcss/vite` 4.3.5) | Styling through utility classes, with a **closed theme**: only the design's tokens exist (`04-foundations.md`). |
-| **GSAP** | 3.15.1 | Motion: ScrollTrigger, CustomEase, SplitText, Flip and the other plugins ship in the one npm package, free under GSAP's standard licence. Bundled with the site, never from a CDN. |
+| **GSAP** | 3.15.1 | Motion: ScrollTrigger, CustomEase, SplitText, Flip and the other plugins ship in the one npm package, free for any website under GSAP's own license, which isn't an open source one (section 6). Bundled with the site, never from a CDN. |
 | **Lenis** | 1.3.27 (optional) | Smooth scrolling, if the design asks for it (`07-motion.md` section 6). Off under reduced motion. |
 | **TypeScript** | 6.0.3 | Types for the loaders, schemas and scripts. `astro check` runs it (it accepts TypeScript 5 and 6). |
 | **Zod** | the one Astro ships (`astro/zod`) | The content's schemas: a wrong value fails the build. |
@@ -114,6 +114,7 @@ Internal pages (a live style guide at `/system/`, `05-components.md`) are marked
 - `site`: the live address (canonical links, the sitemap, sharing tags).
 - `output: "static"`, `trailingSlash: "always"`, `build.format: "directory"`: every page is `/<path>/index.html`, served at `/<path>/`. Neudesk's manifest and page settings name pages by these addresses.
 - `build.inlineStylesheets: "never"`: styles are files, so the CSP stays strict.
+- `licenses()` (`integrations/licenses.mjs`) writes `/licenses.txt` in every build: the license of each package in the site's scripts, read from what is installed, and of each font with its license beside it in `src/assets/fonts`. Most open source licenses ask for it, so leave it in.
 - Integrations in this order: `neudesk()` (`@neudesk-app/astro`), `shareImages()` (`@neudesk-app/share-images/astro`), `redirects()` (`@neudesk-app/redirects/astro`), `securityHeaders({ style })` (`@neudesk-app/headers/astro`; headers after them, so they see the final HTML), then `downloads()` (`@neudesk-app/redirects/astro`, which checks the downloads against the headers). The sitemap is the site's own page (`src/pages/sitemap.xml.ts`), from the route table, so it leaves out the pages marked `noindex` (`08-seo.md` section 5).
 
 **Pages read content only through loaders.** A page imports from `src/lib/content.ts` and never reads a JSON file itself. `content.ts` **imports** the JSON files (`import homeJson from "../content/pages/home.json"`), never Astro's `getEntry()` or `getCollection()`: Neudesk's build step keys only what is imported. A loader validates its file with its schema and returns `{ data, key }`: the values, and each field's Neudesk key (`pages/home.json#hero_title`). Components get words through props and pass keys to `nd()`.
@@ -159,6 +160,7 @@ const { data: h, key: k } = home;
 - In CSS files outside `tokens.css`, use `var(--token)` only.
 
 ## 6. GSAP
+- **Its license** ([gsap.com](https://gsap.com/community/standard-license/)) lets any website use it for free, asks that its notice stays in the code, and forbids it in tools where people build animations without code that compete with Webflow's. The build keeps the notice (`integrations/licenses.mjs`).
 - Import from the package, register only the plugins a module uses: `import { gsap } from "gsap"; import { ScrollTrigger } from "gsap/ScrollTrigger"; gsap.registerPlugin(ScrollTrigger);`.
 - Durations, eases and staggers come from `src/scripts/motion/tokens.ts` (built from the generated `src/lib/tokens.ts`; the eases are CustomEase curves of the token beziers, so CSS and GSAP move alike).
 - Every module starts inside `gsap.matchMedia()` with `(prefers-reduced-motion: no-preference)`, so reduced motion gets nothing and everything shows at rest. The patterns: `07-motion.md`.
