@@ -26,7 +26,7 @@ env:
 jobs:
   try:
     name: Newer versions, tried together
-    if: github.repository == 'Neuvro/neudesk-template' && vars.WEEKLY_PACKAGES != 'off'
+    if: github.repository == 'novensum/neudesk-template' && vars.WEEKLY_PACKAGES != 'off'
     runs-on: ubuntu-24.04   # Playwright has no browser for ubuntu-latest (26.04) yet
     timeout-minutes: 20
     permissions:
@@ -97,7 +97,7 @@ jobs:
           { echo "Small steps that have each been out for a week. Together they passed every check the site has (\`npm run verify\`), in the run that opened this."; echo; cat "$SET/list.md"; echo; echo "Once it's merged, renew the set Neudesk offers sites, in Neudesk's repository: \`node packages/compat/scripts/set.mjs <a copy of this template>\`."; } > "$RUNNER_TEMP/body.md"
           if [ "$(gh pr list --head packages/weekly --state open --json number --jq length)" = "0" ]; then
             gh pr create --head packages/weekly --base main --title "Newer package versions, tried together" --body-file "$RUNNER_TEMP/body.md" \
-              || echo "::warning::GitHub didn't let this open the pull request (Settings, Actions, General, Workflow permissions). The set is on its branch: https://github.com/Neuvro/neudesk-template/compare/main...packages/weekly?expand=1"
+              || echo "::warning::GitHub didn't let this open the pull request (Settings, Actions, General, Workflow permissions). The set is on its branch: https://github.com/novensum/neudesk-template/compare/main...packages/weekly?expand=1"
           else
             gh pr edit packages/weekly --body-file "$RUNNER_TEMP/body.md"
           fi

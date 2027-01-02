@@ -1,6 +1,6 @@
 # Instructions for the agent building this site
 
-> **This is Neudesk's template site (`Neuvro/neudesk-template`), not an owner's site.** Every word in it is sample
+> **This is Neudesk's template site (`novensum/neudesk-template`), not an owner's site.** Every word in it is sample
 > content, and every site feature Neudesk has is built into it. A new site starts as a copy of this repository in the
 > owner's own GitHub, deployed on the owner's own Cloudflare account. **If you are building a site from it, take this
 > note out** (`docs/kit/00-setup.md` step 4) and start at phase 0. Until launch a site is served only behind Cloudflare

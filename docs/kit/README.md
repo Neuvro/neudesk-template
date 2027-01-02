@@ -7,7 +7,7 @@ Novensum's kit for building a website that runs on Neudesk: the instruction set 
 Don't edit the kit. This site's own choices go in `docs/project/`; problems with the kit go in `docs/project/progress.md` for Novensum.
 
 ## Where the kit lives
-This folder is the kit's one copy. Novensum keeps it here, in its public template site `Neuvro/neudesk-template`, and Neudesk's
+This folder is the kit's one copy. Novensum keeps it here, in its public template site `novensum/neudesk-template`, and Neudesk's
 site guide links to it; a site built from the template carries the copy it started from, and takes a newer one by
 copying this folder again (the guide's changelog says when and what changed).
 

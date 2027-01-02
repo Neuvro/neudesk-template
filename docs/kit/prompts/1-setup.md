@@ -1,6 +1,6 @@
 # Prompt 1: set everything up
 
-Put a copy of Novensum's template site in a new, empty folder (`git clone --depth 1 https://github.com/Neuvro/neudesk-template <folder>`, or Code, Download ZIP on its GitHub page), open your coding agent in that folder (Claude Code: `claude`), and paste everything between the lines.
+Put a copy of Novensum's template site in a new, empty folder (`git clone --depth 1 https://github.com/novensum/neudesk-template <folder>`, or Code, Download ZIP on its GitHub page), open your coding agent in that folder (Claude Code: `claude`), and paste everything between the lines.
 
 ---
 
